@@ -1,0 +1,11 @@
+node_modules/
+dist/
+site/node_modules/
+site/dist/
+site/.astro/
+worker/.wrangler/
+worker/node_modules/
+.env
+.env.local
+*.log
+*.tgz

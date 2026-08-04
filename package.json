@@ -1,0 +1,52 @@
+{
+  "name": "@ignitrondev/mcp-satusehat",
+  "version": "1.0.0",
+  "description": "Unofficial open-source MCP Server for Indonesia's SATUSEHAT FHIR R4 platform — full Kemenkes playbook workflows, 27 FHIR resource specs, terminology lookup, payload validator, and optional Sandbox/KFA API tools. Built by IgnitronDev (PT Ignitron Infrastruktur Teknologi).",
+  "license": "MIT",
+  "author": "PT Ignitron Infrastruktur Teknologi (IgnitronDev)",
+  "homepage": "https://satusehat-mcp.ignitrondev.space",
+  "keywords": [
+    "satusehat",
+    "fhir",
+    "fhir-r4",
+    "mcp",
+    "model-context-protocol",
+    "kemenkes",
+    "simrs",
+    "emr",
+    "rme",
+    "healthcare",
+    "indonesia",
+    "ignitrondev"
+  ],
+  "type": "module",
+  "main": "dist/index.js",
+  "bin": {
+    "mcp-satusehat": "dist/index.js",
+    "ignitron-satusehat-mcp": "dist/index.js"
+  },
+  "files": [
+    "dist",
+    "README.md",
+    "LICENSE"
+  ],
+  "scripts": {
+    "clean": "rm -rf dist",
+    "build": "rm -rf dist && tsc",
+    "dev": "tsx src/index.ts",
+    "start": "node dist/index.js",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "prepublishOnly": "npm run build && npm test"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "^1.25.2",
+    "zod": "^3.25.0"
+  },
+  "devDependencies": {
+    "@types/node": "^22.15.0",
+    "tsx": "^4.19.4",
+    "typescript": "^5.8.3",
+    "vitest": "^3.1.3"
+  }
+}
