@@ -1,0 +1,187 @@
+<section id="install">
+  <div class="section-head">
+    <div class="section-tag">01 / QUICK SETUP</div>
+    <h2>Pasang di AI IDE Favorit dalam 30 Detik</h2>
+    <p>
+      Mendukung <strong>Bun (`bunx`)</strong>, <strong>Node (`npx`)</strong>, dan <strong>Remote Streamable HTTP</strong> (nol install) untuk Antigravity, Cursor, Claude Code, &amp; Claude Desktop.
+    </p>
+  </div>
+
+  <div class="bento-2">
+    <div class="card">
+      <div class="tabs" id="configTabs">
+        <button class="tab-btn active" type="button" data-tab="bunx">Bun (bunx)</button>
+        <button class="tab-btn" type="button" data-tab="npx">Node (npx)</button>
+        <button class="tab-btn" type="button" data-tab="remote">Remote HTTP</button>
+      </div>
+      <pre id="configCode"></pre>
+      <div class="config-footer">
+        <span class="mono hint" id="configPathHint"></span>
+        <button class="btn btn-primary btn-sm" type="button" id="copyConfigBtn">Copy JSON</button>
+      </div>
+    </div>
+
+    <div class="card info-card">
+      <div>
+        <h3>Arsitektur Local-First &amp; Patuh UU PDP</h3>
+        <p class="desc">
+          Kredensial <code>CLIENT_SECRET</code> dan NIK pasien bersifat sensitif (UU PDP No. 27/2022).
+          Saat jalan lokal dengan <code>bunx</code> atau <code>npx</code>:
+        </p>
+        <ul class="bullet-list">
+          <li>OAuth2 token &amp; query NIK langsung ke server Kemenkes RI (tanpa proxy pihak ketiga).</li>
+          <li>Default environment <code>staging</code>; operasi <code>POST/PUT</code> ke <code>production</code> diblokir permanen.</li>
+          <li>Endpoint remote <code>/mcp</code> bersifat stateless (hanya dokumentasi, terminologi, &amp; payload validator).</li>
+        </ul>
+      </div>
+      <div class="remote-badge mono">
+        Remote MCP Endpoint: https://satusehat-mcp.ignitrondev.space/mcp
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+  .config-footer {
+    margin-top: 12px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+
+  .hint {
+    font-size: 11.5px;
+    color: var(--muted);
+  }
+
+  .info-card {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 16px;
+  }
+
+  .info-card h3 {
+    font-size: 18px;
+    margin-bottom: 8px;
+  }
+
+  .desc {
+    font-size: 14px;
+    color: var(--muted);
+  }
+
+  .bullet-list {
+    margin: 12px 0 0 18px;
+    color: #d4d4d8;
+    font-size: 13.5px;
+    display: grid;
+    gap: 6px;
+  }
+
+  .remote-badge {
+    font-size: 12px;
+    padding: 10px;
+    border: 1.5px dashed var(--accent);
+    color: #6ee7b7;
+    word-break: break-all;
+  }
+</style>
+
+<script>
+  const CONFIGS: Record<string, { hint: string; code: string }> = {
+    bunx: {
+      hint: 'Antigravity (~/.gemini/config/mcp_config.json) / Cursor (.cursor/mcp.json)',
+      code: JSON.stringify(
+        {
+          mcpServers: {
+            satusehat: {
+              command: 'bunx',
+              args: ['@ignitrondev/mcp-satusehat'],
+              env: {
+                SATUSEHAT_ENV: 'staging',
+                SATUSEHAT_ORG_ID: '',
+                SATUSEHAT_CLIENT_ID: '',
+                SATUSEHAT_CLIENT_SECRET: '',
+              },
+            },
+          },
+        },
+        null,
+        2,
+      ),
+    },
+    npx: {
+      hint: 'Antigravity / Cursor / Claude Desktop (Node.js >= 20)',
+      code: JSON.stringify(
+        {
+          mcpServers: {
+            satusehat: {
+              command: 'npx',
+              args: ['-y', '@ignitrondev/mcp-satusehat'],
+              env: {
+                SATUSEHAT_ENV: 'staging',
+                SATUSEHAT_ORG_ID: '',
+                SATUSEHAT_CLIENT_ID: '',
+                SATUSEHAT_CLIENT_SECRET: '',
+              },
+            },
+          },
+        },
+        null,
+        2,
+      ),
+    },
+    remote: {
+      hint: 'Streamable HTTP MCP — Knowledge & Validator (Zero Install, Zero PHI)',
+      code: JSON.stringify(
+        {
+          mcpServers: {
+            'satusehat-docs': {
+              url: 'https://satusehat-mcp.ignitrondev.space/mcp',
+            },
+          },
+        },
+        null,
+        2,
+      ),
+    },
+  };
+
+  let activeKey = 'bunx';
+  const codeEl = document.getElementById('configCode');
+  const hintEl = document.getElementById('configPathHint');
+  const copyBtn = document.getElementById('copyConfigBtn');
+
+  function render(key: string) {
+    const item = CONFIGS[key];
+    if (!item || !codeEl || !hintEl) return;
+    activeKey = key;
+    codeEl.textContent = item.code;
+    hintEl.textContent = item.hint;
+  }
+
+  document.querySelectorAll<HTMLButtonElement>('#configTabs .tab-btn').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('#configTabs .tab-btn').forEach((b) => b.classList.remove('active'));
+      btn.classList.add('active');
+      if (btn.dataset.tab) render(btn.dataset.tab);
+    });
+  });
+
+  copyBtn?.addEventListener('click', () => {
+    const item = CONFIGS[activeKey];
+    if (!item || !copyBtn) return;
+    navigator.clipboard.writeText(item.code).then(() => {
+      const orig = copyBtn.textContent;
+      copyBtn.textContent = 'Copied ✓';
+      setTimeout(() => {
+        copyBtn.textContent = orig;
+      }, 1500);
+    });
+  });
+
+  render('bunx');
+</script>

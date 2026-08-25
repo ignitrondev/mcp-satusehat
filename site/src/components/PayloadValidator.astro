@@ -1,0 +1,164 @@
+<section id="validator">
+  <div class="section-head">
+    <div class="section-tag">04 / INTERACTIVE PAYLOAD VALIDATOR</div>
+    <h2>Tangkap Error FHIR R4 Sebelum Ditolak SATUSEHAT</h2>
+    <p>
+      Uji langsung jebakan klasik: <code>MedicationDispense.context</code> vs <code>encounter</code>, <code>Immunization.patient</code> vs <code>subject</code>,
+      <code>Encounter.finished</code> tanpa <code>diagnosis[]</code>, timestamp UTC <code>Z</code>, dan URI <code>http</code> vs <code>https</code>.
+    </p>
+  </div>
+
+  <div class="card">
+    <div class="tabs" id="sampleTabs">
+      <button class="tab-btn active" type="button" data-sample="dispenseTrap">Jebakan MedicationDispense</button>
+      <button class="tab-btn" type="button" data-sample="encounterFinished">Encounter Finished Error</button>
+      <button class="tab-btn" type="button" data-sample="immunizationOk">Immunization Valid</button>
+    </div>
+
+    <textarea id="validatorInput" spellcheck="false"></textarea>
+
+    <div class="val-actions">
+      <button class="btn btn-primary btn-sm" type="button" id="runValidateBtn">Validasi Payload</button>
+      <span class="mono val-hint">100% lokal di browser (nol penyimpanan). Gunakan data dummy — jangan tempel NIK/data pasien asli.</span>
+    </div>
+
+    <div id="validatorOutput" class="validator-out mono" hidden></div>
+  </div>
+</section>
+
+<style>
+  textarea {
+    width: 100%;
+    min-height: 220px;
+    background: #070709;
+    color: #e4e4e7;
+    border: 2px solid var(--border-strong);
+    padding: 14px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 12.5px;
+    resize: vertical;
+  }
+
+  textarea:focus {
+    outline: none;
+    border-color: var(--accent);
+  }
+
+  .val-actions {
+    margin-top: 12px;
+    display: flex;
+    gap: 10px;
+    align-items: center;
+    flex-wrap: wrap;
+  }
+
+  .val-hint {
+    font-size: 12px;
+    color: var(--muted);
+  }
+
+  .validator-out {
+    margin-top: 12px;
+    padding: 14px;
+    border: 2px solid var(--border);
+    background: #070709;
+    font-size: 13px;
+    white-space: pre-wrap;
+  }
+
+  .validator-out.ok-box {
+    border-color: var(--accent);
+    color: #6ee7b7;
+  }
+
+  .validator-out.err-box {
+    border-color: var(--rose);
+    color: #fda4af;
+  }
+</style>
+
+<script>
+  import { validateSatusehatPayload } from '../../../src/services/payloadValidator';
+
+  const SAMPLES: Record<string, Record<string, unknown>> = {
+    dispenseTrap: {
+      resourceType: 'MedicationDispense',
+      status: 'completed',
+      medicationReference: { reference: 'Medication/med-001' },
+      subject: { reference: 'Patient/P00000000001' },
+      encounter: { reference: 'Encounter/enc-001' },
+      whenHandedOver: '2026-12-27T09:00:00Z',
+    },
+    encounterFinished: {
+      resourceType: 'Encounter',
+      status: 'finished',
+      class: { system: 'http://terminology.hl7.org/CodeSystem/v3-ActCode', code: 'IMP' },
+      subject: { reference: 'Patient/P00000000001' },
+      serviceProvider: { reference: 'Organization/10000004' },
+      period: { start: '2026-12-27T08:00:00+07:00' },
+      location: [{ location: { reference: 'Location/loc-01' } }],
+    },
+    immunizationOk: {
+      resourceType: 'Immunization',
+      status: 'completed',
+      vaccineCode: {
+        coding: [{ system: 'http://sys-ids.kemkes.go.id/kfa', code: 'VG17', display: 'Vaksin Hepatitis B (HB-0)' }],
+      },
+      patient: { reference: 'Patient/P00000000999' },
+      encounter: { reference: 'Encounter/enc-baby-001' },
+      occurrenceDateTime: '2026-12-27T11:30:00+07:00',
+      primarySource: true,
+      protocolApplied: [{ doseNumberPositiveInt: 1 }],
+    },
+  };
+
+  const inputEl = document.getElementById('validatorInput') as HTMLTextAreaElement | null;
+  const outputEl = document.getElementById('validatorOutput');
+  const runBtn = document.getElementById('runValidateBtn');
+
+  if (inputEl) {
+    inputEl.value = JSON.stringify(SAMPLES.dispenseTrap, null, 2);
+  }
+
+  document.querySelectorAll<HTMLButtonElement>('#sampleTabs .tab-btn').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('#sampleTabs .tab-btn').forEach((b) => b.classList.remove('active'));
+      btn.classList.add('active');
+      const key = btn.dataset.sample;
+      if (key && SAMPLES[key] && inputEl) {
+        inputEl.value = JSON.stringify(SAMPLES[key], null, 2);
+        if (outputEl) outputEl.hidden = true;
+      }
+    });
+  });
+
+  runBtn?.addEventListener('click', () => {
+    if (!inputEl || !outputEl) return;
+    let parsed: unknown;
+    try {
+      parsed = JSON.parse(inputEl.value);
+    } catch (err: unknown) {
+      outputEl.hidden = false;
+      outputEl.className = 'validator-out mono err-box';
+      outputEl.textContent = `JSON Parse Error: ${err instanceof Error ? err.message : String(err)}`;
+      return;
+    }
+
+    const result = validateSatusehatPayload(parsed);
+    outputEl.hidden = false;
+    outputEl.className = `validator-out mono ${result.valid ? 'ok-box' : 'err-box'}`;
+
+    const lines: string[] = [];
+    if (result.valid) {
+      lines.push(`✓ VALID (${result.resourceType}) — Payload siap dikirim ke SATUSEHAT FHIR R4.`);
+    } else {
+      lines.push(`✗ INVALID (${result.resourceType ?? 'unknown'}):`);
+      result.errors.forEach((e) => lines.push(`  • [${e.path}] ${e.message}`));
+    }
+    if (result.warnings.length > 0) {
+      lines.push('\n⚠ Warnings:');
+      result.warnings.forEach((w) => lines.push(`  • [${w.path}] ${w.message}`));
+    }
+    outputEl.textContent = lines.join('\n');
+  });
+</script>

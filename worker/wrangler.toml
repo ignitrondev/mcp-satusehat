@@ -1,0 +1,12 @@
+name = "satusehat-mcp-ignitrondev"
+main = "src/worker.ts"
+compatibility_date = "2025-04-01"
+
+[assets]
+directory = "../site/dist"
+binding = "ASSETS"
+
+# Custom domain (aktifkan setelah zona ignitrondev.space terhubung di Cloudflare):
+# routes = [
+#   { pattern = "satusehat-mcp.ignitrondev.space", custom_domain = true }
+# ]
