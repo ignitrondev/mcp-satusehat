@@ -15,16 +15,33 @@ Dibangun oleh **IgnitronDev (PT Ignitron Infrastruktur Teknologi)** — [satuseh
 - **FHIR R4 Payload Validator** (mendeteksi `+07:00`, jebakan `context` vs `encounter` di `MedicationDispense`/`MedicationAdministration`, `patient` vs `subject` di `Immunization`/`AllergyIntolerance`, `Encounter.finished`, & `Bundle` transaction).
 - **13 MCP Tools + 4 MCP Resources** (6 offline knowledge/validator + 7 live API staging/KFA/Consent dengan proteksi production write-block).
 
-## Quick Start (Local Stdio MCP)
+---
 
-```bash
-npm install
-npm run build
-npm test
+## Quick Start
+
+### 1. Local Stdio MCP (Direkomendasikan — Mendukung Live Sandbox & KFA v2)
+
+Tambahkan ke konfigurasi MCP client Anda (`~/.gemini/config/mcp_config.json`, `.cursor/mcp.json`, atau `claude_desktop_config.json`):
+
+**Menggunakan Bun (`bunx`):**
+```json
+{
+  "mcpServers": {
+    "satusehat": {
+      "command": "bunx",
+      "args": ["@ignitrondev/mcp-satusehat"],
+      "env": {
+        "SATUSEHAT_ENV": "staging",
+        "SATUSEHAT_ORG_ID": "",
+        "SATUSEHAT_CLIENT_ID": "",
+        "SATUSEHAT_CLIENT_SECRET": ""
+      }
+    }
+  }
+}
 ```
 
-### Konfigurasi `mcp_config.json` (Antigravity / Cursor / Claude Desktop)
-
+**Menggunakan Node.js (`npx`):**
 ```json
 {
   "mcpServers": {
@@ -42,7 +59,9 @@ npm test
 }
 ```
 
-### Remote Streamable HTTP MCP (Knowledge & Validator — Tanpa Kredensial)
+> **Catatan Keamanan:** Tanpa `SATUSEHAT_CLIENT_ID` & `SATUSEHAT_CLIENT_SECRET`, 6 tools knowledge, terminologi, playbook, blueprint SIMRS, & payload validator tetap berjalan 100% offline. Operasi `POST`/`PUT` (`satusehat_sandbox_write`) diblokir permanen pada `SATUSEHAT_ENV=production`.
+
+### 2. Remote Streamable HTTP MCP (Tanpa Install — Knowledge & Validator Only)
 
 ```json
 {
@@ -54,11 +73,33 @@ npm test
 }
 ```
 
-## Deploy Landing Page + Remote `/mcp` ke Cloudflare Workers (Gratis)
+---
+
+## Daftar Tools
+
+| Tool | Mode | Deskripsi |
+| :--- | :--- | :--- |
+| `satusehat_get_workflow` | Offline | Alur bisnis & urutan FHIR R4 untuk 16 Playbook Kemenkes |
+| `satusehat_list_endpoints` | Offline | Katalog 35+ endpoint OAuth2, FHIR R4, KFA v2, Consent, KYC |
+| `satusehat_get_resource_spec` | Offline | Field wajib, pitfalls, & contoh JSON valid 27 resource FHIR R4 |
+| `satusehat_get_terminology` | Offline | Lookup LOINC, SNOMED-CT, ICD-10, DICOM, Vaksin, & URI Kemkes |
+| `satusehat_validate_payload` | Offline | Validasi payload JSON FHIR R4 sebelum kirim ke SATUSEHAT |
+| `satusehat_get_simrs_blueprint` | Offline | Blueprint integrasi SIMRS & pola Transactional Outbox |
+| `satusehat_check_config` | Local | Cek environment aktif & kesiapan kredensial (tanpa leak secret) |
+| `satusehat_test_auth` | Live | Uji OAuth2 `client_credentials` token & expiry |
+| `satusehat_fhir_get` | Live | Query `GET` read-only FHIR R4 (lookup Patient/Practitioner/dll) |
+| `satusehat_kfa_search` | Live | Pencarian kode produk obat/alkes dari KFA v2 |
+| `satusehat_kfa_detail` | Live | Detail satu kode produk KFA v2 |
+| `satusehat_consent_get` | Live | Cek status General Consent (`OPTIN`/`OPTOUT`) |
+| `satusehat_sandbox_write` | Sandbox | Uji `POST`/`PUT` ke staging/dev (diblokir di production) |
+
+## Development
 
 ```bash
-cd worker
-npx wrangler deploy
+npm install
+npm run build
+npm test
 ```
 
-Lalu bind custom domain `satusehat-mcp.ignitrondev.space` di Cloudflare Workers Routes / Custom Domains.
+## Lisensi
+[MIT](LICENSE) © 2026 PT Ignitron Infrastruktur Teknologi (IgnitronDev)
