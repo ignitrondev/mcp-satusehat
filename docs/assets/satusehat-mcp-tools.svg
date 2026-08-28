@@ -1,169 +1,75 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 520" width="1120" height="520" role="img" aria-label="Arsitektur dan daftar tools @ignitrondev/mcp-satusehat untuk SATUSEHAT FHIR R4">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 440" width="960" height="440" role="img" aria-label="@ignitrondev/mcp-satusehat tool preview">
   <defs>
-    <pattern id="dots" width="24" height="24" patternUnits="userSpaceOnUse">
-      <circle cx="2" cy="2" r="1" fill="#1f1f29"/>
-    </pattern>
-    <marker id="arrow-green" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
-      <path d="M 0 1 L 9 5 L 0 9 z" fill="#10b981"/>
-    </marker>
-    <marker id="arrow-amber" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
-      <path d="M 0 1 L 9 5 L 0 9 z" fill="#f59e0b"/>
-    </marker>
     <style>
-      .sans { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; }
       .mono { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; }
-      .title { fill: #fafafa; font-size: 18px; font-weight: 700; }
-      .sub { fill: #a1a1aa; font-size: 12px; }
-      .sec-label { fill: #10b981; font-size: 11px; font-weight: 700; letter-spacing: 0.08em; }
-      .sec-amber { fill: #f59e0b; font-size: 11px; font-weight: 700; letter-spacing: 0.08em; }
-      .box-title { fill: #f4f4f5; font-size: 14px; font-weight: 700; }
-      .tool-name { fill: #e4e4e7; font-size: 11.5px; font-weight: 600; }
-      .tool-meta { fill: #71717a; font-size: 10.5px; }
-      .ep-title { fill: #f4f4f5; font-size: 13px; font-weight: 700; }
-      .ep-path { fill: #6ee7b7; font-size: 11px; }
-      .ep-desc { fill: #a1a1aa; font-size: 10.5px; }
+      .sans { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; }
     </style>
   </defs>
 
-  <!-- Canvas -->
-  <rect width="1120" height="520" fill="#09090b" rx="12"/>
-  <rect width="1120" height="520" fill="url(#dots)" rx="12"/>
-  <rect x="1" y="1" width="1118" height="518" fill="none" stroke="#272730" stroke-width="2" rx="12"/>
+  <!-- Outer subtle frame -->
+  <rect width="960" height="440" rx="12" fill="#0a0a0a"/>
+  <rect x="0.5" y="0.5" width="959" height="439" rx="12" fill="none" stroke="#222226"/>
 
-  <!-- Top Bar -->
-  <rect x="28" y="22" width="32" height="32" fill="#10b981" stroke="#d1fae5" stroke-width="1.5"/>
-  <text x="44" y="43" text-anchor="middle" fill="#041d15" class="mono" font-size="13" font-weight="700">SS</text>
-  <text x="74" y="38" class="sans title">@ignitrondev/mcp-satusehat</text>
-  <text x="74" y="54" class="mono sub">Unofficial SATUSEHAT FHIR R4 MCP Server | 16 Playbooks | 27 Resources | 13 Tools</text>
-  <rect x="920" y="24" width="172" height="28" fill="#111115" stroke="#272730" stroke-width="1.5"/>
-  <text x="1006" y="42" text-anchor="middle" fill="#a1a1aa" class="mono" font-size="11">MIT | IgnitronDev</text>
+  <!-- Window top bar -->
+  <rect x="1" y="1" width="958" height="38" rx="11" fill="#111113"/>
+  <line x1="1" y1="39" x2="959" y2="39" stroke="#222226"/>
+  <circle cx="22" cy="20" r="5" fill="#2b2b30"/>
+  <circle cx="38" cy="20" r="5" fill="#2b2b30"/>
+  <circle cx="54" cy="20" r="5" fill="#2b2b30"/>
+  <text x="480" y="24" text-anchor="middle" fill="#71717a" class="mono" font-size="11.5">@ignitrondev/mcp-satusehat  |  stdio / streamable-http</text>
 
-  <!-- LEFT: AI Clients -->
-  <rect x="28" y="84" width="218" height="388" fill="#111115" stroke="#272730" stroke-width="2"/>
-  <text x="46" y="110" class="mono sec-label">01 / AI CLIENTS</text>
-  <text x="46" y="130" class="sans box-title">MCP Host / IDE</text>
+  <!-- Left Pane: Tools List -->
+  <line x1="318" y1="39" x2="318" y2="439" stroke="#222226"/>
+  <text x="24" y="68" fill="#71717a" class="mono" font-size="10.5" letter-spacing="0.08em">TOOLS (13)</text>
 
-  <rect x="46" y="148" width="182" height="56" fill="#18181f" stroke="#3f3f4e" stroke-width="1.5"/>
-  <text x="60" y="172" class="sans ep-title">Antigravity / Cursor</text>
-  <text x="60" y="190" class="mono tool-meta">Claude Code / Desktop</text>
+  <!-- Active tool highlight -->
+  <rect x="14" y="80" width="290" height="28" rx="6" fill="#18181b" stroke="#27272a"/>
+  <circle cx="28" cy="94" r="3" fill="#10b981"/>
+  <text x="40" y="98" fill="#f4f4f5" class="mono" font-size="12">satusehat_validate_payload</text>
 
-  <rect x="46" y="222" width="182" height="84" fill="#0f1714" stroke="#10b981" stroke-width="1.5"/>
-  <text x="60" y="244" class="mono" fill="#6ee7b7" font-size="11" font-weight="700">LOCAL STDIO</text>
-  <text x="60" y="264" class="mono tool-name">bunx @ignitrondev/</text>
-  <text x="60" y="279" class="mono tool-name">mcp-satusehat</text>
-  <text x="60" y="296" class="sans tool-meta">Offline + Live Sandbox</text>
+  <text x="40" y="126" fill="#a1a1aa" class="mono" font-size="12">satusehat_get_workflow</text>
+  <text x="240" y="126" fill="#52525b" class="mono" font-size="10.5">16 playbooks</text>
 
-  <rect x="46" y="324" width="182" height="84" fill="#17140d" stroke="#f59e0b" stroke-width="1.5"/>
-  <text x="60" y="346" class="mono" fill="#fcd34d" font-size="11" font-weight="700">REMOTE HTTP</text>
-  <text x="60" y="366" class="mono tool-name">/mcp (Stateless)</text>
-  <text x="60" y="384" class="sans tool-meta">Docs &amp; Validator only</text>
-  <text x="60" y="398" class="sans tool-meta">Zero PHI / Zero Secrets</text>
+  <text x="40" y="152" fill="#a1a1aa" class="mono" font-size="12">satusehat_get_resource_spec</text>
+  <text x="240" y="152" fill="#52525b" class="mono" font-size="10.5">27 schemas</text>
 
-  <text x="46" y="452" class="mono tool-meta">JSON-RPC 2.0 Transport</text>
+  <text x="40" y="178" fill="#a1a1aa" class="mono" font-size="12">satusehat_list_endpoints</text>
+  <text x="240" y="178" fill="#52525b" class="mono" font-size="10.5">35+ APIs</text>
 
-  <!-- Connector Left -> Center -->
-  <line x1="246" y1="264" x2="292" y2="264" stroke="#10b981" stroke-width="2" marker-end="url(#arrow-green)"/>
-  <line x1="246" y1="366" x2="292" y2="366" stroke="#f59e0b" stroke-width="2" stroke-dasharray="5,4" marker-end="url(#arrow-amber)"/>
+  <text x="40" y="204" fill="#a1a1aa" class="mono" font-size="12">satusehat_get_terminology</text>
+  <text x="240" y="204" fill="#52525b" class="mono" font-size="10.5">LOINC/KFA</text>
 
-  <!-- CENTER: MCP Server Tools -->
-  <rect x="298" y="84" width="516" height="388" fill="#111115" stroke="#10b981" stroke-width="2"/>
-  <text x="318" y="110" class="mono sec-label">02 / MCP SERVER TOOLS (13 TOOLS + 4 RESOURCES)</text>
+  <text x="40" y="230" fill="#a1a1aa" class="mono" font-size="12">satusehat_get_simrs_blueprint</text>
 
-  <!-- Center Top: Offline Tools -->
-  <rect x="316" y="124" width="480" height="162" fill="#18181f" stroke="#272730" stroke-width="1.5"/>
-  <text x="332" y="146" class="mono" fill="#6ee7b7" font-size="11" font-weight="700">OFFLINE KNOWLEDGE &amp; VALIDATION (NO CREDENTIALS NEEDED)</text>
+  <line x1="24" y1="250" x2="294" y2="250" stroke="#1e1e22"/>
+  <text x="24" y="272" fill="#71717a" class="mono" font-size="10.5" letter-spacing="0.08em">LIVE SANDBOX / KFA V2 (LOCAL)</text>
 
-  <!-- Row 1 -->
-  <rect x="332" y="158" width="218" height="34" fill="#0d0d11" stroke="#3f3f4e" stroke-width="1"/>
-  <text x="342" y="173" class="mono tool-name">satusehat_get_workflow</text>
-  <text x="342" y="186" class="sans tool-meta">16 Playbooks: Rajal, IGD, Ranap, KIA, TB</text>
+  <text x="40" y="298" fill="#a1a1aa" class="mono" font-size="12">satusehat_test_auth</text>
+  <text x="40" y="322" fill="#a1a1aa" class="mono" font-size="12">satusehat_fhir_get</text>
+  <text x="40" y="346" fill="#a1a1aa" class="mono" font-size="12">satusehat_kfa_search</text>
+  <text x="40" y="370" fill="#a1a1aa" class="mono" font-size="12">satusehat_kfa_detail</text>
+  <text x="40" y="394" fill="#a1a1aa" class="mono" font-size="12">satusehat_consent_get</text>
+  <text x="40" y="418" fill="#71717a" class="mono" font-size="12">satusehat_sandbox_write</text>
+  <text x="228" y="418" fill="#52525b" class="mono" font-size="10">stg only</text>
 
-  <rect x="562" y="158" width="218" height="34" fill="#0d0d11" stroke="#3f3f4e" stroke-width="1"/>
-  <text x="572" y="173" class="mono tool-name">satusehat_get_resource_spec</text>
-  <text x="572" y="186" class="sans tool-meta">27 FHIR R4 schemas &amp; JSON examples</text>
+  <!-- Right Pane: Real JSON-RPC Tool Call & Response -->
+  <text x="344" y="68" fill="#71717a" class="mono" font-size="10.5" letter-spacing="0.08em">TOOL CALL</text>
+  <rect x="344" y="80" width="590" height="122" rx="8" fill="#111113" stroke="#222226"/>
+  <text x="362" y="104" fill="#71717a" class="mono" font-size="11.5">&gt; satusehat_validate_payload({</text>
+  <text x="378" y="124" fill="#d4d4d8" class="mono" font-size="11.5">"resourceType": <tspan fill="#a7f3d0">"MedicationDispense"</tspan>,</text>
+  <text x="378" y="142" fill="#d4d4d8" class="mono" font-size="11.5">"subject": { "reference": <tspan fill="#a7f3d0">"Patient/P00000000001"</tspan> },</text>
+  <text x="378" y="160" fill="#d4d4d8" class="mono" font-size="11.5">"encounter": { "reference": <tspan fill="#fca5a5">"Encounter/enc-001"</tspan> },</text>
+  <text x="378" y="178" fill="#d4d4d8" class="mono" font-size="11.5">"whenHandedOver": <tspan fill="#fde68a">"2026-08-25T09:00:00Z"</tspan></text>
+  <text x="362" y="194" fill="#71717a" class="mono" font-size="11.5">})</text>
 
-  <!-- Row 2 -->
-  <rect x="332" y="200" width="218" height="34" fill="#0d0d11" stroke="#3f3f4e" stroke-width="1"/>
-  <text x="342" y="215" class="mono tool-name">satusehat_list_endpoints</text>
-  <text x="342" y="228" class="sans tool-meta">35+ OAuth2, FHIR, KFA, Consent APIs</text>
-
-  <rect x="562" y="200" width="218" height="34" fill="#0d0d11" stroke="#3f3f4e" stroke-width="1"/>
-  <text x="572" y="215" class="mono tool-name">satusehat_get_terminology</text>
-  <text x="572" y="228" class="sans tool-meta">LOINC, ICD-10/9, SNOMED, DICOM, KFA</text>
-
-  <!-- Row 3 -->
-  <rect x="332" y="242" width="218" height="34" fill="#0d0d11" stroke="#10b981" stroke-width="1"/>
-  <text x="342" y="257" class="mono tool-name">satusehat_validate_payload</text>
-  <text x="342" y="270" class="sans tool-meta">+07:00, context/patient trap, Bundle</text>
-
-  <rect x="562" y="242" width="218" height="34" fill="#0d0d11" stroke="#3f3f4e" stroke-width="1"/>
-  <text x="572" y="257" class="mono tool-name">satusehat_get_simrs_blueprint</text>
-  <text x="572" y="270" class="sans tool-meta">SIMRS tables &amp; Outbox worker pattern</text>
-
-  <!-- Center Bottom: Live Tools -->
-  <rect x="316" y="300" width="480" height="156" fill="#18181f" stroke="#272730" stroke-width="1.5"/>
-  <text x="332" y="322" class="mono sec-amber">LOCAL LIVE API TOOLS (STAGING DEFAULT | PROD WRITE BLOCKED)</text>
-
-  <!-- Live Row 1 -->
-  <rect x="332" y="334" width="144" height="34" fill="#0d0d11" stroke="#3f3f4e" stroke-width="1"/>
-  <text x="342" y="349" class="mono tool-name">check_config</text>
-  <text x="342" y="362" class="sans tool-meta">Safe env status</text>
-
-  <rect x="484" y="334" width="144" height="34" fill="#0d0d11" stroke="#3f3f4e" stroke-width="1"/>
-  <text x="494" y="349" class="mono tool-name">test_auth</text>
-  <text x="494" y="362" class="sans tool-meta">OAuth2 token cache</text>
-
-  <rect x="636" y="334" width="144" height="34" fill="#0d0d11" stroke="#3f3f4e" stroke-width="1"/>
-  <text x="646" y="349" class="mono tool-name">fhir_get</text>
-  <text x="646" y="362" class="sans tool-meta">Read-only FHIR R4</text>
-
-  <!-- Live Row 2 -->
-  <rect x="332" y="376" width="144" height="34" fill="#0d0d11" stroke="#3f3f4e" stroke-width="1"/>
-  <text x="342" y="391" class="mono tool-name">kfa_search</text>
-  <text x="342" y="404" class="sans tool-meta">Search KFA v2</text>
-
-  <rect x="484" y="376" width="144" height="34" fill="#0d0d11" stroke="#3f3f4e" stroke-width="1"/>
-  <text x="494" y="391" class="mono tool-name">kfa_detail</text>
-  <text x="494" y="404" class="sans tool-meta">Detail kode KFA</text>
-
-  <rect x="636" y="376" width="144" height="34" fill="#0d0d11" stroke="#3f3f4e" stroke-width="1"/>
-  <text x="646" y="391" class="mono tool-name">consent_get</text>
-  <text x="646" y="404" class="sans tool-meta">OPTIN/OPTOUT check</text>
-
-  <!-- Live Row 3 -->
-  <rect x="332" y="416" width="448" height="28" fill="#191215" stroke="#f43f5e" stroke-width="1"/>
-  <text x="342" y="434" class="mono" fill="#fda4af" font-size="11" font-weight="600">satusehat_sandbox_write (POST/PUT Sandbox only, permanently blocked on production)</text>
-
-  <!-- Connector Center -> Right -->
-  <line x1="814" y1="368" x2="862" y2="368" stroke="#f59e0b" stroke-width="2" marker-end="url(#arrow-amber)"/>
-  <line x1="814" y1="210" x2="862" y2="210" stroke="#10b981" stroke-width="1.5" stroke-dasharray="4,4" marker-end="url(#arrow-green)"/>
-
-  <!-- RIGHT: SATUSEHAT API Gateway -->
-  <rect x="868" y="84" width="224" height="388" fill="#111115" stroke="#272730" stroke-width="2"/>
-  <text x="886" y="110" class="mono sec-amber">03 / KEMENKES API</text>
-  <text x="886" y="130" class="sans box-title">SATUSEHAT Gateway</text>
-
-  <rect x="886" y="148" width="188" height="62" fill="#18181f" stroke="#3f3f4e" stroke-width="1.5"/>
-  <text x="898" y="170" class="sans ep-title">OAuth2 Token</text>
-  <text x="898" y="187" class="mono ep-path">/oauth2/v1/accesstoken</text>
-  <text x="898" y="201" class="sans ep-desc">client_credentials</text>
-
-  <rect x="886" y="224" width="188" height="72" fill="#18181f" stroke="#10b981" stroke-width="1.5"/>
-  <text x="898" y="246" class="sans ep-title">FHIR R4 Clinical</text>
-  <text x="898" y="263" class="mono ep-path">/fhir-r4/v1/{Resource}</text>
-  <text x="898" y="278" class="sans ep-desc">Encounter, Condition, Obs,</text>
-  <text x="898" y="290" class="sans ep-desc">Lab, Rad, Farmasi, KIA, TB</text>
-
-  <rect x="886" y="310" width="188" height="62" fill="#18181f" stroke="#3f3f4e" stroke-width="1.5"/>
-  <text x="898" y="332" class="sans ep-title">KFA v2 Dictionary</text>
-  <text x="898" y="349" class="mono ep-path">/kfa-v2/products</text>
-  <text x="898" y="363" class="sans ep-desc">Master Obat &amp; Alkes RI</text>
-
-  <rect x="886" y="386" width="188" height="62" fill="#18181f" stroke="#3f3f4e" stroke-width="1.5"/>
-  <text x="898" y="408" class="sans ep-title">Consent &amp; KYC</text>
-  <text x="898" y="425" class="mono ep-path">/consent/v1 | /kyc/v1</text>
-  <text x="898" y="439" class="sans ep-desc">General Consent OPTIN</text>
-
-  <!-- Footer Strip -->
-  <text x="28" y="498" class="mono tool-meta">satusehat-mcp.ignitrondev.space | Local-First Architecture (UU PDP Safe) | Dev / Staging / Prod Base URLs</text>
+  <text x="344" y="230" fill="#71717a" class="mono" font-size="10.5" letter-spacing="0.08em">RESPONSE</text>
+  <rect x="344" y="242" width="590" height="174" rx="8" fill="#111113" stroke="#222226"/>
+  <text x="362" y="266" fill="#d4d4d8" class="mono" font-size="11.5">{</text>
+  <text x="378" y="286" fill="#d4d4d8" class="mono" font-size="11.5">"valid": <tspan fill="#fca5a5">false</tspan>,</text>
+  <text x="378" y="306" fill="#d4d4d8" class="mono" font-size="11.5">"resourceType": <tspan fill="#a7f3d0">"MedicationDispense"</tspan>,</text>
+  <text x="378" y="326" fill="#d4d4d8" class="mono" font-size="11.5">"errors": [</text>
+  <text x="394" y="346" fill="#fca5a5" class="mono" font-size="11">{ "path": "context", "message": "Use context.reference, not encounter" }</text>
+  <text x="378" y="366" fill="#d4d4d8" class="mono" font-size="11.5">],</text>
+  <text x="378" y="386" fill="#d4d4d8" class="mono" font-size="11.5">"warnings": [ <tspan fill="#fde68a">"Use explicit +07:00 timezone offset instead of Z"</tspan> ]</text>
+  <text x="362" y="404" fill="#d4d4d8" class="mono" font-size="11.5">}</text>
 </svg>

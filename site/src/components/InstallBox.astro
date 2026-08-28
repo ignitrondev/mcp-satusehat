@@ -1,0 +1,165 @@
+<div class="panel" id="install">
+  <div class="bar">
+    <div class="tabs" id="installTabs">
+      <button type="button" class="tab active" data-tab="bun">Bun</button>
+      <button type="button" class="tab" data-tab="npx">Node</button>
+      <button type="button" class="tab" data-tab="claude">Claude Code</button>
+      <button type="button" class="tab" data-tab="remote">Remote HTTP</button>
+    </div>
+    <button type="button" class="btn-copy" id="installCopy">Copy</button>
+  </div>
+  <pre class="code" id="installCode"></pre>
+  <div class="foot mono" id="installHint"></div>
+</div>
+
+<style>
+  .bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 8px 12px;
+    border-bottom: 1px solid var(--border);
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+
+  .tabs {
+    display: flex;
+    gap: 4px;
+    flex-wrap: wrap;
+  }
+
+  .tab {
+    background: transparent;
+    border: 1px solid transparent;
+    border-radius: 5px;
+    color: var(--muted);
+    padding: 4px 10px;
+    font-size: 12px;
+    font-family: 'JetBrains Mono', monospace;
+    cursor: pointer;
+  }
+
+  .tab:hover {
+    color: var(--text);
+  }
+
+  .tab.active {
+    background: #1b1b1f;
+    border-color: var(--border);
+    color: var(--text);
+  }
+
+  .code {
+    padding: 16px;
+    font-size: 12.5px;
+    line-height: 1.6;
+    color: #d4d4d8;
+    overflow-x: auto;
+    background: #0c0c0e;
+  }
+
+  .foot {
+    padding: 8px 14px;
+    border-top: 1px solid var(--border-subtle);
+    font-size: 11.5px;
+    color: var(--subtle);
+  }
+</style>
+
+<script>
+  const SNIPPETS: Record<string, { hint: string; code: string }> = {
+    bun: {
+      hint: '~/.gemini/config/mcp_config.json or .cursor/mcp.json (credentials optional for offline tools)',
+      code: JSON.stringify(
+        {
+          mcpServers: {
+            satusehat: {
+              command: 'bunx',
+              args: ['@ignitrondev/mcp-satusehat'],
+              env: {
+                SATUSEHAT_ENV: 'staging',
+                SATUSEHAT_CLIENT_ID: '',
+                SATUSEHAT_CLIENT_SECRET: '',
+              },
+            },
+          },
+        },
+        null,
+        2,
+      ),
+    },
+    npx: {
+      hint: '~/.cursor/mcp.json or claude_desktop_config.json (Node.js >= 20)',
+      code: JSON.stringify(
+        {
+          mcpServers: {
+            satusehat: {
+              command: 'npx',
+              args: ['-y', '@ignitrondev/mcp-satusehat'],
+              env: {
+                SATUSEHAT_ENV: 'staging',
+                SATUSEHAT_CLIENT_ID: '',
+                SATUSEHAT_CLIENT_SECRET: '',
+              },
+            },
+          },
+        },
+        null,
+        2,
+      ),
+    },
+    claude: {
+      hint: 'Run in terminal to connect the stateless remote endpoint',
+      code: 'claude mcp add -t http satusehat https://satusehat-mcp.ignitrondev.space/mcp',
+    },
+    remote: {
+      hint: 'Stateless Streamable HTTP endpoint (offline knowledge & payload validator only, zero PHI)',
+      code: JSON.stringify(
+        {
+          mcpServers: {
+            'satusehat-docs': {
+              url: 'https://satusehat-mcp.ignitrondev.space/mcp',
+            },
+          },
+        },
+        null,
+        2,
+      ),
+    },
+  };
+
+  let current = 'bun';
+  const codeEl = document.getElementById('installCode');
+  const hintEl = document.getElementById('installHint');
+  const copyBtn = document.getElementById('installCopy');
+
+  function selectTab(key: string) {
+    const item = SNIPPETS[key];
+    if (!item || !codeEl || !hintEl) return;
+    current = key;
+    codeEl.textContent = item.code;
+    hintEl.textContent = item.hint;
+  }
+
+  document.querySelectorAll<HTMLButtonElement>('#installTabs .tab').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('#installTabs .tab').forEach((b) => b.classList.remove('active'));
+      btn.classList.add('active');
+      if (btn.dataset.tab) selectTab(btn.dataset.tab);
+    });
+  });
+
+  copyBtn?.addEventListener('click', () => {
+    const item = SNIPPETS[current];
+    if (!item || !copyBtn) return;
+    navigator.clipboard.writeText(item.code).then(() => {
+      copyBtn.textContent = 'Copied';
+      setTimeout(() => {
+        copyBtn.textContent = 'Copy';
+      }, 1400);
+    });
+  });
+
+  selectTab('bun');
+</script>

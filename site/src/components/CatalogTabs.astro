@@ -1,0 +1,307 @@
+---
+import { SATUSEHAT_WORKFLOWS } from '../../../src/knowledge/workflows';
+import { SATUSEHAT_RESOURCES } from '../../../src/knowledge/resources';
+
+const workflows = Object.values(SATUSEHAT_WORKFLOWS);
+const resources = Object.values(SATUSEHAT_RESOURCES);
+
+const tools = [
+  { name: 'satusehat_get_workflow', mode: 'offline', desc: 'FHIR R4 resource sequence for 16 Kemenkes playbooks' },
+  { name: 'satusehat_list_endpoints', mode: 'offline', desc: 'Search 35+ OAuth2, FHIR R4, KFA v2, Consent, and KYC endpoints' },
+  { name: 'satusehat_get_resource_spec', mode: 'offline', desc: 'Required fields, pitfalls, and valid JSON for 27 FHIR R4 resources' },
+  { name: 'satusehat_get_terminology', mode: 'offline', desc: 'LOINC, SNOMED-CT, ICD-10/9-CM, DICOM, vaccines, and Kemkes URIs' },
+  { name: 'satusehat_validate_payload', mode: 'offline', desc: 'Validate FHIR R4 JSON (+07:00, context/patient fields, Bundle)' },
+  { name: 'satusehat_get_simrs_blueprint', mode: 'offline', desc: 'Generic SIMRS table mapping and Transactional Outbox pattern' },
+  { name: 'satusehat_check_config', mode: 'local', desc: 'Check active environment and OAuth2 credential readiness safely' },
+  { name: 'satusehat_test_auth', mode: 'live', desc: 'Verify OAuth2 client_credentials token acquisition and expiry' },
+  { name: 'satusehat_fhir_get', mode: 'live', desc: 'Read-only FHIR R4 GET lookup (Patient, Practitioner, Location)' },
+  { name: 'satusehat_kfa_search', mode: 'live', desc: 'Search medication and medical device products from KFA v2' },
+  { name: 'satusehat_kfa_detail', mode: 'live', desc: 'Fetch detailed attributes for a single KFA v2 code' },
+  { name: 'satusehat_consent_get', mode: 'live', desc: 'Inspect patient OPTIN/OPTOUT status via Consent v1' },
+  { name: 'satusehat_sandbox_write', mode: 'sandbox', desc: 'Test POST/PUT in staging/dev (blocked permanently on production)' },
+];
+---
+
+<section id="tools">
+  <h2>Tools ({tools.length})</h2>
+  <p class="lead">Offline knowledge tools run without credentials. Live API tools run locally via stdio using your own SATUSEHAT credentials.</p>
+
+  <div class="panel">
+    <table class="tbl">
+      <thead>
+        <tr>
+          <th>Tool</th>
+          <th>Mode</th>
+          <th>Description</th>
+        </tr>
+      </thead>
+      <tbody>
+        {tools.map((tool) => (
+          <tr>
+            <td class="mono name">{tool.name}</td>
+            <td><span class={`pill ${tool.mode}`}>{tool.mode}</span></td>
+            <td class="muted">{tool.desc}</td>
+          </tr>
+        ))}
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<hr class="divider" />
+
+<section id="playbooks">
+  <h2>Playbooks ({workflows.length})</h2>
+  <p class="lead">Expand a playbook to inspect its exact FHIR R4 call order.</p>
+
+  <div class="panel list">
+    {workflows.map((wf) => (
+      <details class="row">
+        <summary>
+          <span class="mono id">{wf.id}</span>
+          <span class="title">{wf.title}</span>
+          <span class="mono meta">{wf.steps.length} steps</span>
+        </summary>
+        <div class="body">
+          <p class="muted">{wf.summary}</p>
+          <ol class="steps">
+            {wf.steps.map((step) => (
+              <li>
+                <span class="mono method">{step.method} {step.endpointPath}</span>
+                <span class="sep">·</span>
+                <span>{step.stage}</span>
+                <span class="muted"> ({step.fhirResource})</span>
+              </li>
+            ))}
+          </ol>
+        </div>
+      </details>
+    ))}
+  </div>
+</section>
+
+<hr class="divider" />
+
+<section id="resources">
+  <div class="head-row">
+    <div>
+      <h2>FHIR R4 Resources ({resources.length})</h2>
+      <p class="lead">Schemas, mandatory fields, and example payloads bundled in the server.</p>
+    </div>
+    <input
+      type="search"
+      id="resourceSearch"
+      class="search mono"
+      placeholder="Filter resource..."
+      aria-label="Filter FHIR resources"
+    />
+  </div>
+
+  <div class="res-grid" id="resourceGrid">
+    {resources.map((res) => (
+      <div class="res-item" data-search={`${res.resourceType} ${res.indonesianName} ${res.category}`.toLowerCase()}>
+        <div class="mono res-name">{res.resourceType}</div>
+        <div class="res-sub">{res.indonesianName}</div>
+        <div class="mono res-ep">{res.allowedMethods.join(' ')} {res.endpoint}</div>
+      </div>
+    ))}
+  </div>
+</section>
+
+<style>
+  .tbl {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 13px;
+  }
+
+  .tbl th {
+    text-align: left;
+    font-weight: 500;
+    font-size: 11.5px;
+    color: var(--subtle);
+    padding: 10px 14px;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .tbl td {
+    padding: 10px 14px;
+    border-bottom: 1px solid var(--border-subtle);
+    vertical-align: top;
+  }
+
+  .tbl tr:last-child td {
+    border-bottom: 0;
+  }
+
+  .name {
+    color: var(--text);
+    font-size: 12.5px;
+    white-space: nowrap;
+  }
+
+  .muted {
+    color: var(--muted);
+  }
+
+  .pill {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10.5px;
+    padding: 2px 6px;
+    border-radius: 4px;
+    border: 1px solid var(--border);
+    color: var(--muted);
+  }
+
+  .pill.offline {
+    color: var(--green);
+    border-color: rgba(52, 211, 153, 0.25);
+  }
+
+  .pill.sandbox {
+    color: var(--amber);
+    border-color: rgba(251, 191, 36, 0.25);
+  }
+
+  .list .row {
+    border-bottom: 1px solid var(--border-subtle);
+  }
+
+  .list .row:last-child {
+    border-bottom: 0;
+  }
+
+  .row summary {
+    padding: 11px 14px;
+    cursor: pointer;
+    display: grid;
+    grid-template-columns: 200px 1fr auto;
+    gap: 12px;
+    align-items: center;
+    list-style: none;
+    font-size: 13px;
+  }
+
+  .row summary:hover {
+    background: var(--surface-hover);
+  }
+
+  .row .id {
+    color: var(--green);
+    font-size: 12px;
+  }
+
+  .row .title {
+    color: var(--text);
+  }
+
+  .row .meta {
+    color: var(--subtle);
+    font-size: 11.5px;
+  }
+
+  .row .body {
+    padding: 0 14px 14px 14px;
+    font-size: 12.5px;
+  }
+
+  .steps {
+    margin: 10px 0 0 18px;
+    display: grid;
+    gap: 5px;
+  }
+
+  .method {
+    font-size: 11.5px;
+    color: #d4d4d8;
+  }
+
+  .sep {
+    color: var(--subtle);
+    margin: 0 6px;
+  }
+
+  .head-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 12px;
+    flex-wrap: wrap;
+  }
+
+  .search {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    color: var(--text);
+    padding: 6px 10px;
+    font-size: 12px;
+    width: 210px;
+  }
+
+  .search:focus {
+    outline: none;
+    border-color: #3f3f46;
+  }
+
+  .res-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 1px;
+    background: var(--border-subtle);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    overflow: hidden;
+  }
+
+  .res-item {
+    background: var(--surface);
+    padding: 12px 14px;
+    display: grid;
+    gap: 3px;
+  }
+
+  .res-name {
+    font-size: 12.5px;
+    font-weight: 500;
+    color: var(--text);
+  }
+
+  .res-sub {
+    font-size: 12px;
+    color: var(--muted);
+  }
+
+  .res-ep {
+    font-size: 10.5px;
+    color: var(--subtle);
+    margin-top: 2px;
+  }
+
+  @media (max-width: 720px) {
+    .row summary {
+      grid-template-columns: 1fr;
+      gap: 4px;
+    }
+    .res-grid {
+      grid-template-columns: 1fr;
+    }
+    .tbl td:nth-child(2),
+    .tbl th:nth-child(2) {
+      display: none;
+    }
+  }
+</style>
+
+<script>
+  const searchInput = document.getElementById('resourceSearch') as HTMLInputElement | null;
+  const items = document.querySelectorAll<HTMLElement>('#resourceGrid .res-item');
+
+  searchInput?.addEventListener('input', () => {
+    const q = searchInput.value.trim().toLowerCase();
+    items.forEach((el) => {
+      const text = el.dataset.search ?? '';
+      el.style.display = !q || text.includes(q) ? '' : 'none';
+    });
+  });
+</script>
