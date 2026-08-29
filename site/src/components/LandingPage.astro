@@ -1,0 +1,171 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import InstallBox from './InstallBox.astro';
+import CatalogTabs from './CatalogTabs.astro';
+import ValidatorBox from './ValidatorBox.astro';
+import { COPY, type Locale } from '../i18n/translations';
+
+interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+const copy = COPY[locale];
+---
+
+<BaseLayout lang={locale} title={copy.pageTitle} description={copy.pageDesc}>
+  <header class="topbar">
+    <div class="wrap topbar-inner">
+      <a href={locale === 'id' ? '/id' : '/'} class="brand mono">
+        <span class="dot"></span>
+        <span>@ignitrondev/mcp-satusehat</span>
+        <span class="ver">v1.0.0</span>
+      </a>
+      <nav class="nav">
+        <a href="#tools">{copy.nav.tools}</a>
+        <a href="#playbooks">{copy.nav.playbooks}</a>
+        <a href="#resources">{copy.nav.resources}</a>
+        <a href="#validator">{copy.nav.validator}</a>
+        <a href="https://github.com/ignitrondev/mcp-satusehat" target="_blank" rel="noreferrer">GitHub ↗</a>
+        <span class="lang-switch mono">
+          <a href="/" class={locale === 'en' ? 'active' : ''}>EN</a>
+          <span class="slash">/</span>
+          <a href="/id" class={locale === 'id' ? 'active' : ''}>ID</a>
+        </span>
+      </nav>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <section class="hero">
+      <h1>{copy.hero.title}</h1>
+      <p class="sub">{copy.hero.subtitle}</p>
+      <InstallBox copy={copy.install} />
+    </section>
+
+    <hr class="divider" />
+    <CatalogTabs copy={copy} />
+    <hr class="divider" />
+    <ValidatorBox copy={copy.validatorSection} />
+  </main>
+
+  <footer class="footer">
+    <div class="wrap footer-inner">
+      <span>MIT License · IgnitronDev</span>
+      <span>{copy.footer.disclaimer}</span>
+    </div>
+  </footer>
+</BaseLayout>
+
+<style>
+  .topbar {
+    border-bottom: 1px solid var(--border-subtle);
+    position: sticky;
+    top: 0;
+    background: rgba(10, 10, 10, 0.85);
+    backdrop-filter: blur(8px);
+    z-index: 30;
+  }
+
+  .topbar-inner {
+    height: 54px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+  }
+
+  .brand {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 13px;
+    font-weight: 500;
+  }
+
+  .dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: var(--green);
+  }
+
+  .ver {
+    color: var(--subtle);
+    font-size: 11.5px;
+  }
+
+  .nav {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    font-size: 13px;
+    color: var(--muted);
+  }
+
+  .nav a:hover {
+    color: var(--text);
+  }
+
+  .lang-switch {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    font-size: 11.5px;
+    border: 1px solid var(--border);
+    border-radius: 5px;
+    padding: 2px 7px;
+  }
+
+  .lang-switch a.active {
+    color: var(--text);
+    font-weight: 600;
+  }
+
+  .lang-switch .slash {
+    color: var(--subtle);
+  }
+
+  .hero {
+    padding-top: 64px;
+  }
+
+  .hero h1 {
+    font-size: clamp(1.75rem, 3.6vw, 2.35rem);
+    font-weight: 600;
+    letter-spacing: -0.03em;
+    line-height: 1.15;
+    margin-bottom: 12px;
+  }
+
+  .sub {
+    color: var(--muted);
+    font-size: 15px;
+    max-width: 640px;
+    margin-bottom: 28px;
+  }
+
+  .footer {
+    border-top: 1px solid var(--border-subtle);
+    margin-top: 72px;
+    padding: 28px 0 44px;
+    font-size: 12px;
+    color: var(--subtle);
+  }
+
+  .footer-inner {
+    display: flex;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+
+  @media (max-width: 680px) {
+    .nav a:not(.lang-switch a) {
+      display: none;
+    }
+    .hero {
+      padding-top: 40px;
+    }
+  }
+</style>

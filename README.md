@@ -1,6 +1,8 @@
 # @ignitrondev/mcp-satusehat
 
-Model Context Protocol (MCP) server for **SATUSEHAT FHIR R4** (Kemenkes RI). Gives coding agents accurate FHIR R4 schemas, Kemenkes clinical playbooks, LOINC/ICD/KFA terminologies, payload validation, and optional local sandbox lookups.
+English | [Bahasa Indonesia](./README.id.md)
+
+Model Context Protocol (MCP) server for **SATUSEHAT FHIR R4** (Ministry of Health of Indonesia). Gives coding agents accurate FHIR R4 schemas, Kemenkes clinical playbooks, LOINC/ICD/KFA terminologies, payload validation, and optional local sandbox lookups.
 
 ![@ignitrondev/mcp-satusehat preview](./docs/assets/satusehat-mcp-tools.svg)
 
@@ -87,9 +89,14 @@ Credentials are optional. Without `SATUSEHAT_CLIENT_ID` and `SATUSEHAT_CLIENT_SE
 ## Covered Playbooks (16)
 
 - **Foundation:** `master_org_location`, `patient_practitioner_lookup` (`nik` & `nik-ibu`), `consent_kyc`
-- **Core RME:** `outpatient` (`AMB`), `emergency` (`EMER`), `inpatient` (`IMP`)
+- **Core EMR:** `outpatient` (`AMB`), `emergency` (`EMER`), `inpatient` (`IMP`)
 - **Diagnostics & Pharmacy:** `laboratory`, `radiology` (`ImagingStudy`), `pharmacy` (KFA v2, NC/SD compounds)
-- **KIA & National Programs:** `anc_pregnancy`, `inc_delivery`, `pnc_postnatal`, `immunization`, `tuberculosis`, `stunting_nutrition`, `ptm_chronic`
+- **MCH & National Programs:** `anc_pregnancy`, `inc_delivery`, `pnc_postnatal`, `immunization`, `tuberculosis`, `stunting_nutrition`, `ptm_chronic`
+
+## Documentation
+
+- Architecture: [English](./docs/architecture.en.md) | [Bahasa Indonesia](./docs/architecture.md)
+- Business Flows: [English](./docs/business-flows.en.md) | [Bahasa Indonesia](./docs/business-flows.md)
 
 ## Development
 

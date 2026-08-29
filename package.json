@@ -27,8 +27,9 @@
   },
   "files": [
     "dist",
-    "docs/assets",
+    "docs",
     "README.md",
+    "README.id.md",
     "LICENSE"
   ],
   "scripts": {

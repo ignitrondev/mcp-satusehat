@@ -1,46 +1,52 @@
 ---
+import type { SiteCopy } from '../i18n/translations';
 import { SATUSEHAT_WORKFLOWS } from '../../../src/knowledge/workflows';
 import { SATUSEHAT_RESOURCES } from '../../../src/knowledge/resources';
 
+interface Props {
+  copy: SiteCopy;
+}
+
+const { copy } = Astro.props;
 const workflows = Object.values(SATUSEHAT_WORKFLOWS);
 const resources = Object.values(SATUSEHAT_RESOURCES);
 
-const tools = [
-  { name: 'satusehat_get_workflow', mode: 'offline', desc: 'FHIR R4 resource sequence for 16 Kemenkes playbooks' },
-  { name: 'satusehat_list_endpoints', mode: 'offline', desc: 'Search 35+ OAuth2, FHIR R4, KFA v2, Consent, and KYC endpoints' },
-  { name: 'satusehat_get_resource_spec', mode: 'offline', desc: 'Required fields, pitfalls, and valid JSON for 27 FHIR R4 resources' },
-  { name: 'satusehat_get_terminology', mode: 'offline', desc: 'LOINC, SNOMED-CT, ICD-10/9-CM, DICOM, vaccines, and Kemkes URIs' },
-  { name: 'satusehat_validate_payload', mode: 'offline', desc: 'Validate FHIR R4 JSON (+07:00, context/patient fields, Bundle)' },
-  { name: 'satusehat_get_simrs_blueprint', mode: 'offline', desc: 'Generic SIMRS table mapping and Transactional Outbox pattern' },
-  { name: 'satusehat_check_config', mode: 'local', desc: 'Check active environment and OAuth2 credential readiness safely' },
-  { name: 'satusehat_test_auth', mode: 'live', desc: 'Verify OAuth2 client_credentials token acquisition and expiry' },
-  { name: 'satusehat_fhir_get', mode: 'live', desc: 'Read-only FHIR R4 GET lookup (Patient, Practitioner, Location)' },
-  { name: 'satusehat_kfa_search', mode: 'live', desc: 'Search medication and medical device products from KFA v2' },
-  { name: 'satusehat_kfa_detail', mode: 'live', desc: 'Fetch detailed attributes for a single KFA v2 code' },
-  { name: 'satusehat_consent_get', mode: 'live', desc: 'Inspect patient OPTIN/OPTOUT status via Consent v1' },
-  { name: 'satusehat_sandbox_write', mode: 'sandbox', desc: 'Test POST/PUT in staging/dev (blocked permanently on production)' },
+const toolModes: Array<{ name: string; mode: string }> = [
+  { name: 'satusehat_get_workflow', mode: 'offline' },
+  { name: 'satusehat_list_endpoints', mode: 'offline' },
+  { name: 'satusehat_get_resource_spec', mode: 'offline' },
+  { name: 'satusehat_get_terminology', mode: 'offline' },
+  { name: 'satusehat_validate_payload', mode: 'offline' },
+  { name: 'satusehat_get_simrs_blueprint', mode: 'offline' },
+  { name: 'satusehat_check_config', mode: 'local' },
+  { name: 'satusehat_test_auth', mode: 'live' },
+  { name: 'satusehat_fhir_get', mode: 'live' },
+  { name: 'satusehat_kfa_search', mode: 'live' },
+  { name: 'satusehat_kfa_detail', mode: 'live' },
+  { name: 'satusehat_consent_get', mode: 'live' },
+  { name: 'satusehat_sandbox_write', mode: 'sandbox' },
 ];
 ---
 
 <section id="tools">
-  <h2>Tools ({tools.length})</h2>
-  <p class="lead">Offline knowledge tools run without credentials. Live API tools run locally via stdio using your own SATUSEHAT credentials.</p>
+  <h2>{copy.toolsSection.heading} ({toolModes.length})</h2>
+  <p class="lead">{copy.toolsSection.lead}</p>
 
   <div class="panel">
     <table class="tbl">
       <thead>
         <tr>
-          <th>Tool</th>
-          <th>Mode</th>
-          <th>Description</th>
+          <th>{copy.toolsSection.colTool}</th>
+          <th>{copy.toolsSection.colMode}</th>
+          <th>{copy.toolsSection.colDesc}</th>
         </tr>
       </thead>
       <tbody>
-        {tools.map((tool) => (
+        {toolModes.map((tool) => (
           <tr>
             <td class="mono name">{tool.name}</td>
             <td><span class={`pill ${tool.mode}`}>{tool.mode}</span></td>
-            <td class="muted">{tool.desc}</td>
+            <td class="muted">{copy.toolsSection.descriptions[tool.name]}</td>
           </tr>
         ))}
       </tbody>
@@ -51,8 +57,8 @@ const tools = [
 <hr class="divider" />
 
 <section id="playbooks">
-  <h2>Playbooks ({workflows.length})</h2>
-  <p class="lead">Expand a playbook to inspect its exact FHIR R4 call order.</p>
+  <h2>{copy.playbooksSection.heading} ({workflows.length})</h2>
+  <p class="lead">{copy.playbooksSection.lead}</p>
 
   <div class="panel list">
     {workflows.map((wf) => (
@@ -60,7 +66,7 @@ const tools = [
         <summary>
           <span class="mono id">{wf.id}</span>
           <span class="title">{wf.title}</span>
-          <span class="mono meta">{wf.steps.length} steps</span>
+          <span class="mono meta">{wf.steps.length} {copy.playbooksSection.stepsLabel}</span>
         </summary>
         <div class="body">
           <p class="muted">{wf.summary}</p>
@@ -85,15 +91,15 @@ const tools = [
 <section id="resources">
   <div class="head-row">
     <div>
-      <h2>FHIR R4 Resources ({resources.length})</h2>
-      <p class="lead">Schemas, mandatory fields, and example payloads bundled in the server.</p>
+      <h2>{copy.resourcesSection.heading} ({resources.length})</h2>
+      <p class="lead">{copy.resourcesSection.lead}</p>
     </div>
     <input
       type="search"
       id="resourceSearch"
       class="search mono"
-      placeholder="Filter resource..."
-      aria-label="Filter FHIR resources"
+      placeholder={copy.resourcesSection.placeholder}
+      aria-label={copy.resourcesSection.placeholder}
     />
   </div>
 

@@ -1,17 +1,21 @@
 ---
+import type { Locale } from '../i18n/translations';
+
 interface Props {
+  lang?: Locale;
   title?: string;
   description?: string;
 }
 
 const {
-  title = '@ignitrondev/mcp-satusehat — SATUSEHAT FHIR R4 MCP Server',
+  lang = 'en',
+  title = '@ignitrondev/mcp-satusehat | SATUSEHAT FHIR R4 MCP Server',
   description = 'Open-source Model Context Protocol (MCP) server for SATUSEHAT FHIR R4: 16 Kemenkes playbooks, 27 FHIR R4 schemas, terminology lookup, payload validator, and local sandbox/KFA v2 tools.',
 } = Astro.props;
 ---
 
 <!doctype html>
-<html lang="en" class="dark">
+<html lang={lang} class="dark">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />

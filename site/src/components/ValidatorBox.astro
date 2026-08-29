@@ -1,17 +1,25 @@
+---
+import type { SiteCopy } from '../i18n/translations';
+
+interface Props {
+  copy: SiteCopy['validatorSection'];
+}
+
+const { copy } = Astro.props;
+---
+
 <section id="validator">
-  <h2>Payload Validator</h2>
-  <p class="lead">
-    Test the built-in FHIR R4 validator directly in your browser. Use dummy data only; nothing is sent or stored.
-  </p>
+  <h2>{copy.heading}</h2>
+  <p class="lead">{copy.lead}</p>
 
   <div class="panel">
     <div class="bar">
       <div class="tabs" id="valTabs">
-        <button type="button" class="tab active" data-sample="dispense">MedicationDispense (error)</button>
-        <button type="button" class="tab" data-sample="encounter">Encounter finished (error)</button>
-        <button type="button" class="tab" data-sample="immunization">Immunization (valid)</button>
+        <button type="button" class="tab active" data-sample="dispense">{copy.sampleDispense}</button>
+        <button type="button" class="tab" data-sample="encounter">{copy.sampleEncounter}</button>
+        <button type="button" class="tab" data-sample="immunization">{copy.sampleImmunization}</button>
       </div>
-      <button type="button" class="btn-solid" id="valRun">Validate</button>
+      <button type="button" class="btn-solid" id="valRun">{copy.validateBtn}</button>
     </div>
 
     <textarea id="valInput" class="editor mono" spellcheck="false"></textarea>

@@ -1,4 +1,23 @@
-<div class="panel" id="install">
+---
+import type { SiteCopy } from '../i18n/translations';
+
+interface Props {
+  copy: SiteCopy['install'];
+}
+
+const { copy } = Astro.props;
+---
+
+<div
+  class="panel"
+  id="install"
+  data-copy-label={copy.copy}
+  data-copied-label={copy.copied}
+  data-hint-bun={copy.hints.bun}
+  data-hint-npx={copy.hints.npx}
+  data-hint-claude={copy.hints.claude}
+  data-hint-remote={copy.hints.remote}
+>
   <div class="bar">
     <div class="tabs" id="installTabs">
       <button type="button" class="tab active" data-tab="bun">Bun</button>
@@ -6,7 +25,7 @@
       <button type="button" class="tab" data-tab="claude">Claude Code</button>
       <button type="button" class="tab" data-tab="remote">Remote HTTP</button>
     </div>
-    <button type="button" class="btn-copy" id="installCopy">Copy</button>
+    <button type="button" class="btn-copy" id="installCopy">{copy.copy}</button>
   </div>
   <pre class="code" id="installCode"></pre>
   <div class="foot mono" id="installHint"></div>
@@ -68,9 +87,14 @@
 </style>
 
 <script>
+  const root = document.getElementById('install');
+  const codeEl = document.getElementById('installCode');
+  const hintEl = document.getElementById('installHint');
+  const copyBtn = document.getElementById('installCopy');
+
   const SNIPPETS: Record<string, { hint: string; code: string }> = {
     bun: {
-      hint: '~/.gemini/config/mcp_config.json or .cursor/mcp.json (credentials optional for offline tools)',
+      hint: root?.dataset.hintBun ?? '',
       code: JSON.stringify(
         {
           mcpServers: {
@@ -90,7 +114,7 @@
       ),
     },
     npx: {
-      hint: '~/.cursor/mcp.json or claude_desktop_config.json (Node.js >= 20)',
+      hint: root?.dataset.hintNpx ?? '',
       code: JSON.stringify(
         {
           mcpServers: {
@@ -110,11 +134,11 @@
       ),
     },
     claude: {
-      hint: 'Run in terminal to connect the stateless remote endpoint',
+      hint: root?.dataset.hintClaude ?? '',
       code: 'claude mcp add -t http satusehat https://satusehat-mcp.ignitrondev.space/mcp',
     },
     remote: {
-      hint: 'Stateless Streamable HTTP endpoint (offline knowledge & payload validator only, zero PHI)',
+      hint: root?.dataset.hintRemote ?? '',
       code: JSON.stringify(
         {
           mcpServers: {
@@ -130,9 +154,8 @@
   };
 
   let current = 'bun';
-  const codeEl = document.getElementById('installCode');
-  const hintEl = document.getElementById('installHint');
-  const copyBtn = document.getElementById('installCopy');
+  const copyLabel = root?.dataset.copyLabel ?? 'Copy';
+  const copiedLabel = root?.dataset.copiedLabel ?? 'Copied';
 
   function selectTab(key: string) {
     const item = SNIPPETS[key];
@@ -154,9 +177,9 @@
     const item = SNIPPETS[current];
     if (!item || !copyBtn) return;
     navigator.clipboard.writeText(item.code).then(() => {
-      copyBtn.textContent = 'Copied';
+      copyBtn.textContent = copiedLabel;
       setTimeout(() => {
-        copyBtn.textContent = 'Copy';
+        copyBtn.textContent = copyLabel;
       }, 1400);
     });
   });
