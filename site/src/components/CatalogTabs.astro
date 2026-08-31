@@ -11,7 +11,7 @@ const { copy } = Astro.props;
 const workflows = Object.values(SATUSEHAT_WORKFLOWS);
 const resources = Object.values(SATUSEHAT_RESOURCES);
 
-const toolModes: Array<{ name: string; mode: string }> = [
+const toolModes: Array<{ name: string; mode: 'offline' | 'local' | 'live' | 'sandbox' }> = [
   { name: 'satusehat_get_workflow', mode: 'offline' },
   { name: 'satusehat_list_endpoints', mode: 'offline' },
   { name: 'satusehat_get_resource_spec', mode: 'offline' },
@@ -26,13 +26,43 @@ const toolModes: Array<{ name: string; mode: string }> = [
   { name: 'satusehat_consent_get', mode: 'live' },
   { name: 'satusehat_sandbox_write', mode: 'sandbox' },
 ];
+
+const WORKFLOW_GROUP: Record<string, 'foundation' | 'core' | 'ancillary' | 'kia'> = {
+  master_org_location: 'foundation',
+  patient_practitioner_lookup: 'foundation',
+  consent_kyc: 'foundation',
+  outpatient: 'core',
+  emergency: 'core',
+  inpatient: 'core',
+  laboratory: 'ancillary',
+  radiology: 'ancillary',
+  pharmacy: 'ancillary',
+  anc_pregnancy: 'kia',
+  inc_delivery: 'kia',
+  pnc_postnatal: 'kia',
+  immunization: 'kia',
+  tuberculosis: 'kia',
+  stunting_nutrition: 'kia',
+  ptm_chronic: 'kia',
+};
 ---
 
-<section id="tools">
-  <h2>{copy.toolsSection.heading} ({toolModes.length})</h2>
-  <p class="lead">{copy.toolsSection.lead}</p>
+<section class="section-gap" id="tools">
+  <div class="head-row">
+    <div>
+      <h2>{copy.toolsSection.heading} ({toolModes.length})</h2>
+      <p class="lead">{copy.toolsSection.lead}</p>
+    </div>
+    <div class="filter-group" id="toolFilters" role="group" aria-label="Filter tools by runtime mode">
+      <button type="button" class="f-pill active" data-tool-filter="all">{copy.toolsSection.filterAll}</button>
+      <button type="button" class="f-pill" data-tool-filter="offline">offline</button>
+      <button type="button" class="f-pill" data-tool-filter="local">local</button>
+      <button type="button" class="f-pill" data-tool-filter="live">live</button>
+      <button type="button" class="f-pill" data-tool-filter="sandbox">sandbox</button>
+    </div>
+  </div>
 
-  <div class="panel">
+  <div class="panel table-wrap">
     <table class="tbl">
       <thead>
         <tr>
@@ -41,9 +71,9 @@ const toolModes: Array<{ name: string; mode: string }> = [
           <th>{copy.toolsSection.colDesc}</th>
         </tr>
       </thead>
-      <tbody>
+      <tbody id="toolsBody">
         {toolModes.map((tool) => (
-          <tr>
+          <tr data-mode={tool.mode}>
             <td class="mono name">{tool.name}</td>
             <td><span class={`pill ${tool.mode}`}>{tool.mode}</span></td>
             <td class="muted">{copy.toolsSection.descriptions[tool.name]}</td>
@@ -54,15 +84,24 @@ const toolModes: Array<{ name: string; mode: string }> = [
   </div>
 </section>
 
-<hr class="divider" />
+<section class="section-gap" id="playbooks">
+  <div class="head-row">
+    <div>
+      <h2>{copy.playbooksSection.heading} ({workflows.length})</h2>
+      <p class="lead">{copy.playbooksSection.lead}</p>
+    </div>
+    <div class="filter-group" id="playbookFilters" role="group" aria-label="Filter playbooks by clinical domain">
+      <button type="button" class="f-pill active" data-wf-filter="all">{copy.playbooksSection.categories.all}</button>
+      <button type="button" class="f-pill" data-wf-filter="foundation">{copy.playbooksSection.categories.foundation}</button>
+      <button type="button" class="f-pill" data-wf-filter="core">{copy.playbooksSection.categories.core}</button>
+      <button type="button" class="f-pill" data-wf-filter="ancillary">{copy.playbooksSection.categories.ancillary}</button>
+      <button type="button" class="f-pill" data-wf-filter="kia">{copy.playbooksSection.categories.kia}</button>
+    </div>
+  </div>
 
-<section id="playbooks">
-  <h2>{copy.playbooksSection.heading} ({workflows.length})</h2>
-  <p class="lead">{copy.playbooksSection.lead}</p>
-
-  <div class="panel list">
+  <div class="panel list" id="playbookList">
     {workflows.map((wf) => (
-      <details class="row">
+      <details class="row" data-wf-group={WORKFLOW_GROUP[wf.id] ?? 'core'}>
         <summary>
           <span class="mono id">{wf.id}</span>
           <span class="title">{wf.title}</span>
@@ -73,7 +112,8 @@ const toolModes: Array<{ name: string; mode: string }> = [
           <ol class="steps">
             {wf.steps.map((step) => (
               <li>
-                <span class="mono method">{step.method} {step.endpointPath}</span>
+                <span class={`mono m-tag ${step.method.toLowerCase()}`}>{step.method}</span>
+                <span class="mono path">{step.endpointPath}</span>
                 <span class="sep">·</span>
                 <span>{step.stage}</span>
                 <span class="muted"> ({step.fhirResource})</span>
@@ -86,9 +126,7 @@ const toolModes: Array<{ name: string; mode: string }> = [
   </div>
 </section>
 
-<hr class="divider" />
-
-<section id="resources">
+<section class="section-gap" id="resources">
   <div class="head-row">
     <div>
       <h2>{copy.resourcesSection.heading} ({resources.length})</h2>
@@ -106,15 +144,66 @@ const toolModes: Array<{ name: string; mode: string }> = [
   <div class="res-grid" id="resourceGrid">
     {resources.map((res) => (
       <div class="res-item" data-search={`${res.resourceType} ${res.indonesianName} ${res.category}`.toLowerCase()}>
-        <div class="mono res-name">{res.resourceType}</div>
+        <div class="res-top">
+          <span class="mono res-name">{res.resourceType}</span>
+          <span class="mono res-cat">{res.category}</span>
+        </div>
         <div class="res-sub">{res.indonesianName}</div>
-        <div class="mono res-ep">{res.allowedMethods.join(' ')} {res.endpoint}</div>
+        <div class="mono res-ep">{res.allowedMethods.join(' · ')} {res.endpoint}</div>
       </div>
     ))}
   </div>
+  <p class="empty-msg mono" id="resourceEmpty" hidden>{copy.resourcesSection.emptyText}</p>
 </section>
 
 <style>
+  .head-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+    gap: 16px;
+    flex-wrap: wrap;
+    margin-bottom: 14px;
+  }
+
+  .head-row .lead {
+    margin-bottom: 0;
+  }
+
+  .filter-group {
+    display: flex;
+    gap: 6px;
+    flex-wrap: wrap;
+  }
+
+  .f-pill {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    color: var(--muted);
+    padding: 5px 10px;
+    font-size: 12px;
+    font-family: 'JetBrains Mono', monospace;
+    cursor: pointer;
+    transition: color 0.15s, border-color 0.15s, background 0.15s;
+  }
+
+  .f-pill:hover {
+    color: var(--text);
+    border-color: var(--border-strong);
+  }
+
+  .f-pill.active {
+    background: var(--text);
+    border-color: var(--text);
+    color: var(--bg);
+    font-weight: 500;
+  }
+
+  .table-wrap {
+    overflow-x: auto;
+  }
+
   .tbl {
     width: 100%;
     border-collapse: collapse;
@@ -126,18 +215,23 @@ const toolModes: Array<{ name: string; mode: string }> = [
     font-weight: 500;
     font-size: 11.5px;
     color: var(--subtle);
-    padding: 10px 14px;
+    padding: 11px 16px;
     border-bottom: 1px solid var(--border);
+    background: #0e0e12;
   }
 
   .tbl td {
-    padding: 10px 14px;
+    padding: 11px 16px;
     border-bottom: 1px solid var(--border-subtle);
     vertical-align: top;
   }
 
   .tbl tr:last-child td {
     border-bottom: 0;
+  }
+
+  .tbl tbody tr:hover {
+    background: var(--surface-hover);
   }
 
   .name {
@@ -153,20 +247,23 @@ const toolModes: Array<{ name: string; mode: string }> = [
   .pill {
     font-family: 'JetBrains Mono', monospace;
     font-size: 10.5px;
-    padding: 2px 6px;
+    padding: 2px 7px;
     border-radius: 4px;
     border: 1px solid var(--border);
     color: var(--muted);
+    display: inline-block;
   }
 
   .pill.offline {
     color: var(--green);
-    border-color: rgba(52, 211, 153, 0.25);
+    background: var(--green-soft);
+    border-color: var(--green-border);
   }
 
   .pill.sandbox {
     color: var(--amber);
-    border-color: rgba(251, 191, 36, 0.25);
+    background: var(--amber-soft);
+    border-color: var(--amber-border);
   }
 
   .list .row {
@@ -178,14 +275,18 @@ const toolModes: Array<{ name: string; mode: string }> = [
   }
 
   .row summary {
-    padding: 11px 14px;
+    padding: 12px 16px;
     cursor: pointer;
     display: grid;
-    grid-template-columns: 200px 1fr auto;
+    grid-template-columns: 220px 1fr auto;
     gap: 12px;
     align-items: center;
     list-style: none;
     font-size: 13px;
+  }
+
+  .row summary::-webkit-details-marker {
+    display: none;
   }
 
   .row summary:hover {
@@ -199,6 +300,7 @@ const toolModes: Array<{ name: string; mode: string }> = [
 
   .row .title {
     color: var(--text);
+    font-weight: 500;
   }
 
   .row .meta {
@@ -207,19 +309,44 @@ const toolModes: Array<{ name: string; mode: string }> = [
   }
 
   .row .body {
-    padding: 0 14px 14px 14px;
+    padding: 4px 16px 16px 16px;
     font-size: 12.5px;
+    border-top: 1px solid var(--border-subtle);
+    background: #0d0d10;
   }
 
   .steps {
-    margin: 10px 0 0 18px;
+    margin: 12px 0 0 18px;
     display: grid;
-    gap: 5px;
+    gap: 6px;
   }
 
-  .method {
+  .m-tag {
+    font-size: 10.5px;
+    padding: 1px 5px;
+    border-radius: 4px;
+    border: 1px solid var(--border);
+    margin-right: 6px;
+  }
+
+  .m-tag.post {
+    color: var(--green);
+    border-color: var(--green-border);
+  }
+
+  .m-tag.put,
+  .m-tag.patch {
+    color: var(--amber);
+    border-color: var(--amber-border);
+  }
+
+  .m-tag.get {
+    color: #d4d4dc;
+  }
+
+  .path {
     font-size: 11.5px;
-    color: #d4d4d8;
+    color: #e4e4ec;
   }
 
   .sep {
@@ -227,27 +354,19 @@ const toolModes: Array<{ name: string; mode: string }> = [
     margin: 0 6px;
   }
 
-  .head-row {
-    display: flex;
-    justify-content: space-between;
-    align-items: flex-start;
-    gap: 12px;
-    flex-wrap: wrap;
-  }
-
   .search {
     background: var(--surface);
     border: 1px solid var(--border);
     border-radius: 6px;
     color: var(--text);
-    padding: 6px 10px;
+    padding: 7px 12px;
     font-size: 12px;
-    width: 210px;
+    width: 240px;
   }
 
   .search:focus {
     outline: none;
-    border-color: #3f3f46;
+    border-color: var(--green);
   }
 
   .res-grid {
@@ -256,21 +375,38 @@ const toolModes: Array<{ name: string; mode: string }> = [
     gap: 1px;
     background: var(--border-subtle);
     border: 1px solid var(--border);
-    border-radius: 8px;
+    border-radius: var(--radius-md);
     overflow: hidden;
   }
 
   .res-item {
     background: var(--surface);
-    padding: 12px 14px;
+    padding: 14px 16px;
     display: grid;
-    gap: 3px;
+    gap: 4px;
+    transition: background 0.15s;
+  }
+
+  .res-item:hover {
+    background: var(--surface-hover);
+  }
+
+  .res-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
   }
 
   .res-name {
-    font-size: 12.5px;
+    font-size: 13px;
     font-weight: 500;
     color: var(--text);
+  }
+
+  .res-cat {
+    font-size: 10px;
+    color: var(--subtle);
   }
 
   .res-sub {
@@ -284,30 +420,76 @@ const toolModes: Array<{ name: string; mode: string }> = [
     margin-top: 2px;
   }
 
-  @media (max-width: 720px) {
+  .empty-msg {
+    margin-top: 14px;
+    font-size: 12px;
+    color: var(--muted);
+    text-align: center;
+    padding: 20px;
+    border: 1px dashed var(--border);
+    border-radius: var(--radius-md);
+  }
+
+  @media (max-width: 820px) {
+    .res-grid {
+      grid-template-columns: repeat(2, 1fr);
+    }
     .row summary {
       grid-template-columns: 1fr;
       gap: 4px;
     }
+  }
+
+  @media (max-width: 560px) {
     .res-grid {
       grid-template-columns: 1fr;
     }
-    .tbl td:nth-child(2),
-    .tbl th:nth-child(2) {
-      display: none;
+    .search {
+      width: 100%;
     }
   }
 </style>
 
 <script>
+  const toolFilterBtns = document.querySelectorAll<HTMLButtonElement>('#toolFilters [data-tool-filter]');
+  const toolRows = document.querySelectorAll<HTMLTableRowElement>('#toolsBody tr');
+
+  toolFilterBtns.forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const mode = btn.dataset.toolFilter ?? 'all';
+      toolFilterBtns.forEach((b) => b.classList.toggle('active', b === btn));
+      toolRows.forEach((row) => {
+        row.hidden = mode !== 'all' && row.dataset.mode !== mode;
+      });
+    });
+  });
+
+  const wfFilterBtns = document.querySelectorAll<HTMLButtonElement>('#playbookFilters [data-wf-filter]');
+  const wfRows = document.querySelectorAll<HTMLElement>('#playbookList .row');
+
+  wfFilterBtns.forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const group = btn.dataset.wfFilter ?? 'all';
+      wfFilterBtns.forEach((b) => b.classList.toggle('active', b === btn));
+      wfRows.forEach((row) => {
+        row.hidden = group !== 'all' && row.dataset.wfGroup !== group;
+      });
+    });
+  });
+
   const searchInput = document.getElementById('resourceSearch') as HTMLInputElement | null;
   const items = document.querySelectorAll<HTMLElement>('#resourceGrid .res-item');
+  const emptyMsg = document.getElementById('resourceEmpty');
 
   searchInput?.addEventListener('input', () => {
     const q = searchInput.value.trim().toLowerCase();
+    let visible = 0;
     items.forEach((el) => {
       const text = el.dataset.search ?? '';
-      el.style.display = !q || text.includes(q) ? '' : 'none';
+      const match = !q || text.includes(q);
+      el.style.display = match ? '' : 'none';
+      if (match) visible += 1;
     });
+    if (emptyMsg) emptyMsg.hidden = visible > 0;
   });
 </script>

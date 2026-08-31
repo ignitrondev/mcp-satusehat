@@ -1,5 +1,7 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
+import AgentPreview from './AgentPreview.astro';
+import BentoOverview from './BentoOverview.astro';
 import InstallBox from './InstallBox.astro';
 import CatalogTabs from './CatalogTabs.astro';
 import ValidatorBox from './ValidatorBox.astro';
@@ -11,26 +13,48 @@ interface Props {
 
 const { locale } = Astro.props;
 const copy = COPY[locale];
+
+const REMOTE_MCP_URL = 'https://satusehat-mcp.ignitrondev.space/mcp';
+const cursorConfigB64 = Buffer.from(JSON.stringify({ url: REMOTE_MCP_URL }), 'utf-8').toString('base64');
+const cursorDeeplink = `cursor://anysphere.cursor-deeplink/mcp/install?name=satusehat&config=${encodeURIComponent(cursorConfigB64)}`;
+const vscodeDeeplink = `vscode:mcp/install?${encodeURIComponent(JSON.stringify({ name: 'satusehat', type: 'http', url: REMOTE_MCP_URL }))}`;
+const quickCliCommand = `claude mcp add --transport http satusehat ${REMOTE_MCP_URL}`;
+const archDocUrl = locale === 'id'
+  ? 'https://github.com/ignitrondev/mcp-satusehat/blob/main/docs/architecture.md'
+  : 'https://github.com/ignitrondev/mcp-satusehat/blob/main/docs/architecture.en.md';
+const flowsDocUrl = locale === 'id'
+  ? 'https://github.com/ignitrondev/mcp-satusehat/blob/main/docs/business-flows.md'
+  : 'https://github.com/ignitrondev/mcp-satusehat/blob/main/docs/business-flows.en.md';
+
+const CLIENTS = ['Claude Code', 'Cursor', 'VS Code', 'Windsurf', 'Cline', 'Zed'];
 ---
 
 <BaseLayout lang={locale} title={copy.pageTitle} description={copy.pageDesc}>
   <header class="topbar">
     <div class="wrap topbar-inner">
       <a href={locale === 'id' ? '/id' : '/'} class="brand mono">
-        <span class="dot"></span>
+        <span class="brand-mark" aria-hidden="true">
+          <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
+            <rect x="1.5" y="1.5" width="13" height="13" rx="3" stroke="currentColor" stroke-width="1.3" />
+            <path d="M5 6l2.2 2L5 10M8.5 10H11" stroke="#10b981" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" />
+          </svg>
+        </span>
         <span>@ignitrondev/mcp-satusehat</span>
         <span class="ver">v1.0.0</span>
       </a>
-      <nav class="nav">
+
+      <nav class="nav" aria-label="Main navigation">
+        <a href="#install">{copy.nav.install}</a>
         <a href="#tools">{copy.nav.tools}</a>
         <a href="#playbooks">{copy.nav.playbooks}</a>
         <a href="#resources">{copy.nav.resources}</a>
         <a href="#validator">{copy.nav.validator}</a>
         <a href="https://github.com/ignitrondev/mcp-satusehat" target="_blank" rel="noreferrer">GitHub ↗</a>
-        <span class="lang-switch mono">
-          <a href="/" class={locale === 'en' ? 'active' : ''}>EN</a>
+        <a href="https://www.npmjs.com/package/@ignitrondev/mcp-satusehat" target="_blank" rel="noreferrer">npm ↗</a>
+        <span class="lang-switch mono" aria-label="Language switcher">
+          <a href="/" class={locale === 'en' ? 'active' : ''} aria-current={locale === 'en' ? 'page' : undefined}>EN</a>
           <span class="slash">/</span>
-          <a href="/id" class={locale === 'id' ? 'active' : ''}>ID</a>
+          <a href="/id" class={locale === 'id' ? 'active' : ''} aria-current={locale === 'id' ? 'page' : undefined}>ID</a>
         </span>
       </nav>
     </div>
@@ -38,21 +62,86 @@ const copy = COPY[locale];
 
   <main class="wrap">
     <section class="hero">
-      <h1>{copy.hero.title}</h1>
-      <p class="sub">{copy.hero.subtitle}</p>
-      <InstallBox copy={copy.install} />
+      <div class="hero-copy">
+        <div class="status-line mono">
+          <span class="live-dot" aria-hidden="true"></span>
+          <span>{copy.hero.badge}</span>
+        </div>
+
+        <h1>
+          {copy.hero.title}
+          <span class="accent">{copy.hero.titleAccent}</span>
+        </h1>
+        <p class="hero-sub">{copy.hero.subtitle}</p>
+
+        <div class="hero-actions">
+          <a href={cursorDeeplink} class="btn-primary">
+            <svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+              <path d="M8 1.5L14 5v6l-6 3.5L2 11V5l6-3.5z" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" />
+              <path d="M8 8l6-3M8 8v6.5M8 8L2 5" stroke="currentColor" stroke-width="1.2" />
+            </svg>
+            <span>{copy.hero.addToCursor}</span>
+          </a>
+          <a href={vscodeDeeplink} class="btn-secondary">
+            <svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+              <path d="M11.5 2L5.5 8l6 6L14 12.8V3.2L11.5 2zM2 5.2L4.2 8 2 10.8l1.2 1 3-3.8-3-3.8-1.2 1z" fill="currentColor" />
+            </svg>
+            <span>{copy.hero.addToVscode}</span>
+          </a>
+          <a href="#install" class="btn-secondary">
+            <span>{copy.nav.install} ↓</span>
+          </a>
+        </div>
+
+        <div class="cli-bar">
+          <span class="mono cli-prompt" aria-hidden="true">$</span>
+          <code class="cli-cmd" id="heroCliCmd">{quickCliCommand}</code>
+          <button
+            type="button"
+            class="btn-copy"
+            id="heroCliCopy"
+            data-copy={copy.hero.copyCli}
+            data-copied={copy.hero.copied}
+            aria-live="polite"
+          >
+            {copy.hero.copyCli}
+          </button>
+        </div>
+
+        <div class="clients">
+          <span class="clients-label mono">{copy.hero.worksWith}</span>
+          <div class="client-pills">
+            {CLIENTS.map((name) => (
+              <span class="client-pill mono">{name}</span>
+            ))}
+          </div>
+        </div>
+      </div>
+
+      <div class="hero-demo">
+        <AgentPreview copy={copy.preview} />
+      </div>
     </section>
 
-    <hr class="divider" />
+    <BentoOverview copy={copy.bento} />
+    <InstallBox copy={copy.install} />
     <CatalogTabs copy={copy} />
-    <hr class="divider" />
     <ValidatorBox copy={copy.validatorSection} />
   </main>
 
   <footer class="footer">
     <div class="wrap footer-inner">
-      <span>MIT License · IgnitronDev</span>
-      <span>{copy.footer.disclaimer}</span>
+      <div class="footer-left">
+        <span class="mono footer-brand">@ignitrondev/mcp-satusehat · MIT License</span>
+        <span class="footer-disc">{copy.footer.disclaimer}</span>
+      </div>
+      <div class="footer-links mono">
+        <a href="https://github.com/ignitrondev/mcp-satusehat" target="_blank" rel="noreferrer">GitHub</a>
+        <a href="https://www.npmjs.com/package/@ignitrondev/mcp-satusehat" target="_blank" rel="noreferrer">npm</a>
+        <a href={archDocUrl} target="_blank" rel="noreferrer">{copy.footer.architecture}</a>
+        <a href={flowsDocUrl} target="_blank" rel="noreferrer">{copy.footer.flows}</a>
+        <a href="/health" target="_blank" rel="noreferrer">{copy.footer.health}</a>
+      </div>
     </div>
   </footer>
 </BaseLayout>
@@ -62,13 +151,13 @@ const copy = COPY[locale];
     border-bottom: 1px solid var(--border-subtle);
     position: sticky;
     top: 0;
-    background: rgba(10, 10, 10, 0.85);
-    backdrop-filter: blur(8px);
+    background: rgba(9, 9, 11, 0.88);
+    backdrop-filter: blur(10px);
     z-index: 30;
   }
 
   .topbar-inner {
-    height: 54px;
+    height: 56px;
     display: flex;
     align-items: center;
     justify-content: space-between;
@@ -83,16 +172,18 @@ const copy = COPY[locale];
     font-weight: 500;
   }
 
-  .dot {
-    width: 7px;
-    height: 7px;
-    border-radius: 50%;
-    background: var(--green);
+  .brand-mark {
+    display: inline-flex;
+    align-items: center;
+    color: var(--text);
   }
 
   .ver {
     color: var(--subtle);
-    font-size: 11.5px;
+    font-size: 11px;
+    border: 1px solid var(--border);
+    padding: 1px 6px;
+    border-radius: 4px;
   }
 
   .nav {
@@ -114,7 +205,8 @@ const copy = COPY[locale];
     font-size: 11.5px;
     border: 1px solid var(--border);
     border-radius: 5px;
-    padding: 2px 7px;
+    padding: 2px 8px;
+    background: var(--surface);
   }
 
   .lang-switch a.active {
@@ -127,28 +219,117 @@ const copy = COPY[locale];
   }
 
   .hero {
-    padding-top: 64px;
+    padding-top: 56px;
+    display: grid;
+    grid-template-columns: 1.05fr 0.95fr;
+    gap: 36px;
+    align-items: start;
+  }
+
+  .status-line {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 11.5px;
+    color: var(--muted);
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 999px;
+    padding: 4px 12px;
+    margin-bottom: 18px;
+  }
+
+  .live-dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: var(--green);
   }
 
   .hero h1 {
-    font-size: clamp(1.75rem, 3.6vw, 2.35rem);
-    font-weight: 600;
-    letter-spacing: -0.03em;
-    line-height: 1.15;
-    margin-bottom: 12px;
+    font-size: clamp(2rem, 4vw, 2.75rem);
+    font-weight: 700;
+    letter-spacing: -0.035em;
+    line-height: 1.1;
+    margin-bottom: 16px;
   }
 
-  .sub {
+  .hero h1 .accent {
+    display: block;
+    color: var(--muted);
+  }
+
+  .hero-sub {
     color: var(--muted);
     font-size: 15px;
-    max-width: 640px;
-    margin-bottom: 28px;
+    line-height: 1.65;
+    max-width: 520px;
+    margin-bottom: 24px;
+  }
+
+  .hero-actions {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+    margin-bottom: 16px;
+  }
+
+  .cli-bar {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 8px 10px 8px 14px;
+    margin-bottom: 22px;
+  }
+
+  .cli-prompt {
+    color: var(--green);
+    font-size: 12.5px;
+    user-select: none;
+  }
+
+  .cli-cmd {
+    font-size: 12px;
+    color: #d4d4dc;
+    overflow-x: auto;
+    white-space: nowrap;
+    flex: 1;
+  }
+
+  .clients {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+
+  .clients-label {
+    font-size: 11px;
+    color: var(--subtle);
+  }
+
+  .client-pills {
+    display: flex;
+    gap: 6px;
+    flex-wrap: wrap;
+  }
+
+  .client-pill {
+    font-size: 11px;
+    color: var(--muted);
+    background: var(--surface);
+    border: 1px solid var(--border-subtle);
+    border-radius: 4px;
+    padding: 2px 8px;
   }
 
   .footer {
     border-top: 1px solid var(--border-subtle);
-    margin-top: 72px;
-    padding: 28px 0 44px;
+    margin-top: 84px;
+    padding: 28px 0 48px;
     font-size: 12px;
     color: var(--subtle);
   }
@@ -156,16 +337,64 @@ const copy = COPY[locale];
   .footer-inner {
     display: flex;
     justify-content: space-between;
+    align-items: flex-start;
     flex-wrap: wrap;
-    gap: 10px;
+    gap: 16px;
   }
 
-  @media (max-width: 680px) {
+  .footer-left {
+    display: grid;
+    gap: 4px;
+  }
+
+  .footer-brand {
+    color: var(--muted);
+    font-size: 12px;
+  }
+
+  .footer-links {
+    display: flex;
+    gap: 16px;
+    flex-wrap: wrap;
+    font-size: 12px;
+    color: var(--muted);
+  }
+
+  .footer-links a:hover {
+    color: var(--text);
+  }
+
+  @media (max-width: 960px) {
+    .hero {
+      grid-template-columns: 1fr;
+      padding-top: 36px;
+      gap: 28px;
+    }
     .nav a:not(.lang-switch a) {
       display: none;
     }
-    .hero {
-      padding-top: 40px;
-    }
   }
 </style>
+
+<script>
+  const heroCopyBtn = document.getElementById('heroCliCopy') as HTMLButtonElement | null;
+  const heroCliCmd = document.getElementById('heroCliCmd');
+
+  heroCopyBtn?.addEventListener('click', () => {
+    const text = heroCliCmd?.textContent?.trim();
+    if (!text) return;
+    const copyLabel = heroCopyBtn.dataset.copy ?? 'Copy';
+    const copiedLabel = heroCopyBtn.dataset.copied ?? 'Copied';
+    navigator.clipboard
+      .writeText(text)
+      .then(() => {
+        heroCopyBtn.textContent = copiedLabel;
+        setTimeout(() => {
+          heroCopyBtn.textContent = copyLabel;
+        }, 1400);
+      })
+      .catch(() => {
+        heroCopyBtn.textContent = copyLabel;
+      });
+  });
+</script>
