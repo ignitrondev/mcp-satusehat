@@ -8,320 +8,571 @@ interface Props {
 }
 
 const { copy } = Astro.props;
-const workflows = Object.values(SATUSEHAT_WORKFLOWS);
+const ex = copy.explorer;
 const resources = Object.values(SATUSEHAT_RESOURCES);
+const workflows = Object.values(SATUSEHAT_WORKFLOWS);
 
-const toolModes: Array<{ name: string; mode: 'offline' | 'local' | 'live' | 'sandbox' }> = [
-  { name: 'satusehat_get_workflow', mode: 'offline' },
-  { name: 'satusehat_list_endpoints', mode: 'offline' },
-  { name: 'satusehat_get_resource_spec', mode: 'offline' },
-  { name: 'satusehat_get_terminology', mode: 'offline' },
-  { name: 'satusehat_validate_payload', mode: 'offline' },
-  { name: 'satusehat_get_simrs_blueprint', mode: 'offline' },
-  { name: 'satusehat_check_config', mode: 'local' },
-  { name: 'satusehat_test_auth', mode: 'live' },
-  { name: 'satusehat_fhir_get', mode: 'live' },
-  { name: 'satusehat_kfa_search', mode: 'live' },
-  { name: 'satusehat_kfa_detail', mode: 'live' },
-  { name: 'satusehat_consent_get', mode: 'live' },
-  { name: 'satusehat_sandbox_write', mode: 'sandbox' },
-];
-
-const WORKFLOW_GROUP: Record<string, 'foundation' | 'core' | 'ancillary' | 'kia'> = {
-  master_org_location: 'foundation',
-  patient_practitioner_lookup: 'foundation',
-  consent_kyc: 'foundation',
-  outpatient: 'core',
-  emergency: 'core',
-  inpatient: 'core',
-  laboratory: 'ancillary',
-  radiology: 'ancillary',
-  pharmacy: 'ancillary',
-  anc_pregnancy: 'kia',
-  inc_delivery: 'kia',
-  pnc_postnatal: 'kia',
-  immunization: 'kia',
-  tuberculosis: 'kia',
-  stunting_nutrition: 'kia',
-  ptm_chronic: 'kia',
+const WORKFLOW_DOMAIN: Record<string, string> = {
+  master_org_location: 'Foundation',
+  patient_practitioner_lookup: 'Foundation',
+  consent_kyc: 'Foundation',
+  outpatient: 'Core RME',
+  emergency: 'Core RME',
+  inpatient: 'Core RME',
+  laboratory: 'Ancillary',
+  radiology: 'Ancillary',
+  pharmacy: 'Pharmacy',
+  anc_pregnancy: 'KIA',
+  inc_delivery: 'KIA',
+  pnc_postnatal: 'KIA',
+  immunization: 'National',
+  tuberculosis: 'National',
+  stunting_nutrition: 'National',
+  ptm_chronic: 'National',
 };
+
+const TOOLS: Array<{ name: string; transport: string; mode: 'offline' | 'local' | 'live' | 'sandbox' }> = [
+  { name: 'satusehat_get_workflow', transport: 'stdio + HTTP', mode: 'offline' },
+  { name: 'satusehat_list_endpoints', transport: 'stdio + HTTP', mode: 'offline' },
+  { name: 'satusehat_get_resource_spec', transport: 'stdio + HTTP', mode: 'offline' },
+  { name: 'satusehat_get_terminology', transport: 'stdio + HTTP', mode: 'offline' },
+  { name: 'satusehat_validate_payload', transport: 'stdio + HTTP', mode: 'offline' },
+  { name: 'satusehat_get_simrs_blueprint', transport: 'stdio + HTTP', mode: 'offline' },
+  { name: 'satusehat_check_config', transport: 'stdio', mode: 'local' },
+  { name: 'satusehat_test_auth', transport: 'stdio', mode: 'live' },
+  { name: 'satusehat_fhir_get', transport: 'stdio', mode: 'live' },
+  { name: 'satusehat_kfa_search', transport: 'stdio', mode: 'live' },
+  { name: 'satusehat_kfa_detail', transport: 'stdio', mode: 'live' },
+  { name: 'satusehat_consent_get', transport: 'stdio', mode: 'live' },
+  { name: 'satusehat_sandbox_write', transport: 'stdio', mode: 'sandbox' },
+];
 ---
 
-<section class="section-gap" id="tools">
-  <div class="head-row">
-    <div>
-      <h2>{copy.toolsSection.heading} ({toolModes.length})</h2>
-      <p class="lead">{copy.toolsSection.lead}</p>
-    </div>
-    <div class="filter-group" id="toolFilters" role="group" aria-label="Filter tools by runtime mode">
-      <button type="button" class="f-pill active" data-tool-filter="all">{copy.toolsSection.filterAll}</button>
-      <button type="button" class="f-pill" data-tool-filter="offline">offline</button>
-      <button type="button" class="f-pill" data-tool-filter="local">local</button>
-      <button type="button" class="f-pill" data-tool-filter="live">live</button>
-      <button type="button" class="f-pill" data-tool-filter="sandbox">sandbox</button>
+<section class="explorer" id="directory">
+  <div class="exp-head">
+    <h2 class="exp-title">
+      <span class="em-bar" aria-hidden="true"></span>
+      <span>{ex.heading}</span>
+    </h2>
+    <span class="powered">
+      <span class="p-dot" aria-hidden="true"></span>
+      <span>{ex.poweredBy}</span>
+    </span>
+  </div>
+
+  <div class="exp-controls">
+    <input
+      type="search"
+      id="dirSearch"
+      class="search-input"
+      placeholder={ex.searchPlaceholder}
+      aria-label={ex.searchPlaceholder}
+    />
+
+    <div class="seg" role="tablist" id="dirTabs" aria-label="Directory views">
+      <button type="button" role="tab" aria-selected="true" class="seg-btn active" data-dir-tab="resources">
+        <span aria-hidden="true">☆</span> {ex.tabResources}
+      </button>
+      <button type="button" role="tab" aria-selected="false" class="seg-btn" data-dir-tab="playbooks">
+        <span aria-hidden="true">↗</span> {ex.tabPlaybooks}
+      </button>
+      <button type="button" role="tab" aria-selected="false" class="seg-btn" data-dir-tab="tools">
+        <span aria-hidden="true">⌘</span> {ex.tabTools}
+      </button>
     </div>
   </div>
 
-  <div class="panel table-wrap">
-    <table class="tbl">
+  <!-- TAB 1: RESOURCES (27) -->
+  <div class="table-wrap" role="tabpanel" data-dir-panel="resources">
+    <table class="dir-table">
       <thead>
         <tr>
-          <th>{copy.toolsSection.colTool}</th>
-          <th>{copy.toolsSection.colMode}</th>
-          <th>{copy.toolsSection.colDesc}</th>
+          <th>{ex.colsResource.name}</th>
+          <th>{ex.colsResource.endpoint}</th>
+          <th>{ex.colsResource.category}</th>
+          <th class="num">{ex.colsResource.methods}</th>
+          <th class="num">{ex.colsResource.fields}</th>
+          <th class="num">{ex.colsResource.spec}</th>
         </tr>
       </thead>
-      <tbody id="toolsBody">
-        {toolModes.map((tool) => (
-          <tr data-mode={tool.mode}>
-            <td class="mono name">{tool.name}</td>
-            <td><span class={`pill ${tool.mode}`}>{tool.mode}</span></td>
-            <td class="muted">{copy.toolsSection.descriptions[tool.name]}</td>
+      <tbody>
+        {resources.map((res) => (
+          <>
+            <tr
+              class="data-row clickable"
+              data-search-row={`${res.resourceType} ${res.indonesianName} ${res.endpoint} ${res.category}`.toLowerCase()}
+              data-expand-trigger={`res-${res.resourceType}`}
+              tabindex="0"
+              role="button"
+              aria-expanded="false"
+            >
+              <td class="col-name">
+                <span class="name-link">{res.resourceType}</span>
+                <span class="name-sub">{res.indonesianName}</span>
+              </td>
+              <td class="col-source mono">
+                <span class="src-icon" aria-hidden="true">◉</span>
+                <span>{res.endpoint}</span>
+              </td>
+              <td class="col-muted">{res.category}</td>
+              <td class="num mono col-muted">{res.allowedMethods.join(' · ')}</td>
+              <td class="num mono">{res.mandatoryFields.length}</td>
+              <td class="num stars" aria-label="Verified spec">★★★</td>
+            </tr>
+            <tr class="detail-row" data-expand-panel={`res-${res.resourceType}`} hidden>
+              <td colspan="6">
+                <div class="detail-box">
+                  <div class="detail-grid">
+                    <div>
+                      <div class="d-label mono">{ex.detail.mandatoryFields} ({res.mandatoryFields.length})</div>
+                      <ul class="field-list">
+                        {res.mandatoryFields.map((f) => (
+                          <li>
+                            <code class="f-path">{f.path}</code>
+                            <span class="f-desc"> {f.description}</span>
+                          </li>
+                        ))}
+                      </ul>
+                      {res.commonPitfalls.length > 0 && (
+                        <>
+                          <div class="d-label mono" style="margin-top: 12px;">{ex.detail.pitfalls}</div>
+                          <ul class="pitfall-list">
+                            {res.commonPitfalls.map((pit) => (
+                              <li>{pit}</li>
+                            ))}
+                          </ul>
+                        </>
+                      )}
+                    </div>
+                    <div>
+                      <div class="d-head">
+                        <span class="d-label mono">{ex.detail.sampleJson}</span>
+                        <button
+                          type="button"
+                          class="btn-copy json-copy-btn"
+                          data-copy-label={ex.detail.copyJson}
+                          data-copied-label={ex.detail.copied}
+                        >
+                          {ex.detail.copyJson}
+                        </button>
+                      </div>
+                      <pre class="sample-code mono">{JSON.stringify(res.examplePayload, null, 2)}</pre>
+                    </div>
+                  </div>
+                </div>
+              </td>
+            </tr>
+          </>
+        ))}
+      </tbody>
+    </table>
+  </div>
+
+  <!-- TAB 2: PLAYBOOKS (16) -->
+  <div class="table-wrap" role="tabpanel" data-dir-panel="playbooks" hidden>
+    <table class="dir-table">
+      <thead>
+        <tr>
+          <th>{ex.colsPlaybook.name}</th>
+          <th>{ex.colsPlaybook.id}</th>
+          <th>{ex.colsPlaybook.domain}</th>
+          <th class="num">{ex.colsPlaybook.steps}</th>
+          <th class="num">{ex.colsPlaybook.entry}</th>
+        </tr>
+      </thead>
+      <tbody>
+        {workflows.map((wf) => (
+          <>
+            <tr
+              class="data-row clickable"
+              data-search-row={`${wf.id} ${wf.title} ${wf.summary} ${WORKFLOW_DOMAIN[wf.id] ?? ''}`.toLowerCase()}
+              data-expand-trigger={`wf-${wf.id}`}
+              tabindex="0"
+              role="button"
+              aria-expanded="false"
+            >
+              <td class="col-name">
+                <span class="name-link">{wf.title}</span>
+              </td>
+              <td class="col-source mono">/{wf.id}</td>
+              <td class="col-muted">{WORKFLOW_DOMAIN[wf.id] ?? 'Clinical'}</td>
+              <td class="num mono">{wf.steps.length} {ex.detail.stepsUnit}</td>
+              <td class="num mono col-muted">{wf.steps[0]?.method} {wf.steps[0]?.fhirResource}</td>
+            </tr>
+            <tr class="detail-row" data-expand-panel={`wf-${wf.id}`} hidden>
+              <td colspan="5">
+                <div class="detail-box">
+                  <p class="wf-summary">{wf.summary}</p>
+                  <ol class="wf-steps">
+                    {wf.steps.map((step) => (
+                      <li>
+                        <span class={`mono m-badge ${step.method.toLowerCase()}`}>{step.method}</span>
+                        <code class="f-path">{step.endpointPath}</code>
+                        <span class="f-desc"> · {step.stage} ({step.fhirResource})</span>
+                      </li>
+                    ))}
+                  </ol>
+                </div>
+              </td>
+            </tr>
+          </>
+        ))}
+      </tbody>
+    </table>
+  </div>
+
+  <!-- TAB 3: TOOLS (13) -->
+  <div class="table-wrap" role="tabpanel" data-dir-panel="tools" hidden>
+    <table class="dir-table">
+      <thead>
+        <tr>
+          <th>{ex.colsTool.name}</th>
+          <th>{ex.colsTool.transport}</th>
+          <th>{ex.colsTool.mode}</th>
+          <th>{ex.colsTool.desc}</th>
+        </tr>
+      </thead>
+      <tbody>
+        {TOOLS.map((tool) => (
+          <tr
+            class="data-row"
+            data-search-row={`${tool.name} ${tool.mode} ${tool.transport} ${ex.toolDescriptions[tool.name] ?? ''}`.toLowerCase()}
+          >
+            <td class="col-name mono">
+              <span class="name-link">{tool.name}</span>
+            </td>
+            <td class="col-source mono">{tool.transport}</td>
+            <td><span class={`mode-tag mono ${tool.mode}`}>{tool.mode}</span></td>
+            <td class="col-muted">{ex.toolDescriptions[tool.name]}</td>
           </tr>
         ))}
       </tbody>
     </table>
   </div>
-</section>
 
-<section class="section-gap" id="playbooks">
-  <div class="head-row">
-    <div>
-      <h2>{copy.playbooksSection.heading} ({workflows.length})</h2>
-      <p class="lead">{copy.playbooksSection.lead}</p>
-    </div>
-    <div class="filter-group" id="playbookFilters" role="group" aria-label="Filter playbooks by clinical domain">
-      <button type="button" class="f-pill active" data-wf-filter="all">{copy.playbooksSection.categories.all}</button>
-      <button type="button" class="f-pill" data-wf-filter="foundation">{copy.playbooksSection.categories.foundation}</button>
-      <button type="button" class="f-pill" data-wf-filter="core">{copy.playbooksSection.categories.core}</button>
-      <button type="button" class="f-pill" data-wf-filter="ancillary">{copy.playbooksSection.categories.ancillary}</button>
-      <button type="button" class="f-pill" data-wf-filter="kia">{copy.playbooksSection.categories.kia}</button>
-    </div>
-  </div>
-
-  <div class="panel list" id="playbookList">
-    {workflows.map((wf) => (
-      <details class="row" data-wf-group={WORKFLOW_GROUP[wf.id] ?? 'core'}>
-        <summary>
-          <span class="mono id">{wf.id}</span>
-          <span class="title">{wf.title}</span>
-          <span class="mono meta">{wf.steps.length} {copy.playbooksSection.stepsLabel}</span>
-        </summary>
-        <div class="body">
-          <p class="muted">{wf.summary}</p>
-          <ol class="steps">
-            {wf.steps.map((step) => (
-              <li>
-                <span class={`mono m-tag ${step.method.toLowerCase()}`}>{step.method}</span>
-                <span class="mono path">{step.endpointPath}</span>
-                <span class="sep">·</span>
-                <span>{step.stage}</span>
-                <span class="muted"> ({step.fhirResource})</span>
-              </li>
-            ))}
-          </ol>
-        </div>
-      </details>
-    ))}
-  </div>
-</section>
-
-<section class="section-gap" id="resources">
-  <div class="head-row">
-    <div>
-      <h2>{copy.resourcesSection.heading} ({resources.length})</h2>
-      <p class="lead">{copy.resourcesSection.lead}</p>
-    </div>
-    <input
-      type="search"
-      id="resourceSearch"
-      class="search mono"
-      placeholder={copy.resourcesSection.placeholder}
-      aria-label={copy.resourcesSection.placeholder}
-    />
-  </div>
-
-  <div class="res-grid" id="resourceGrid">
-    {resources.map((res) => (
-      <div class="res-item" data-search={`${res.resourceType} ${res.indonesianName} ${res.category}`.toLowerCase()}>
-        <div class="res-top">
-          <span class="mono res-name">{res.resourceType}</span>
-          <span class="mono res-cat">{res.category}</span>
-        </div>
-        <div class="res-sub">{res.indonesianName}</div>
-        <div class="mono res-ep">{res.allowedMethods.join(' · ')} {res.endpoint}</div>
-      </div>
-    ))}
-  </div>
-  <p class="empty-msg mono" id="resourceEmpty" hidden>{copy.resourcesSection.emptyText}</p>
+  <p class="empty-msg mono" id="dirEmpty" hidden>{ex.emptyText}</p>
 </section>
 
 <style>
-  .head-row {
+  .explorer {
+    margin-top: 32px;
+  }
+
+  .exp-head {
     display: flex;
+    align-items: center;
     justify-content: space-between;
-    align-items: flex-end;
     gap: 16px;
     flex-wrap: wrap;
-    margin-bottom: 14px;
+    margin-bottom: 18px;
   }
 
-  .head-row .lead {
-    margin-bottom: 0;
+  .exp-title {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 16px;
+    font-weight: 600;
+    margin: 0;
+    color: var(--text);
   }
 
-  .filter-group {
+  .em-bar {
+    width: 3px;
+    height: 18px;
+    border-radius: 2px;
+    background: var(--green);
+    flex-shrink: 0;
+  }
+
+  .powered {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    font-size: 12.5px;
+    color: var(--muted);
+  }
+
+  .p-dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: var(--green);
+  }
+
+  .exp-controls {
     display: flex;
-    gap: 6px;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
     flex-wrap: wrap;
+    margin-bottom: 18px;
   }
 
-  .f-pill {
+  .search-input {
+    width: 100%;
+    max-width: 380px;
     background: var(--surface);
     border: 1px solid var(--border);
-    border-radius: 6px;
-    color: var(--muted);
-    padding: 5px 10px;
-    font-size: 12px;
-    font-family: 'JetBrains Mono', monospace;
-    cursor: pointer;
-    transition: color 0.15s, border-color 0.15s, background 0.15s;
-  }
-
-  .f-pill:hover {
+    border-radius: var(--radius-sm);
     color: var(--text);
-    border-color: var(--border-strong);
+    padding: 9px 13px;
+    font-size: 13.5px;
+    font-family: inherit;
+    transition: border-color 0.15s;
   }
 
-  .f-pill.active {
-    background: var(--text);
-    border-color: var(--text);
-    color: var(--bg);
+  .search-input::placeholder {
+    color: var(--subtle);
+  }
+
+  .search-input:focus {
+    outline: none;
+    border-color: var(--green);
+  }
+
+  .seg {
+    display: inline-flex;
+    background: #101013;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    padding: 3px;
+    gap: 2px;
+  }
+
+  .seg-btn {
+    background: transparent;
+    border: 1px solid transparent;
+    border-radius: 4px;
+    color: var(--muted);
+    padding: 6px 13px;
+    font-size: 13px;
     font-weight: 500;
+    font-family: inherit;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    transition: color 0.15s, background 0.15s, border-color 0.15s;
+  }
+
+  .seg-btn:hover {
+    color: var(--text);
+  }
+
+  .seg-btn.active {
+    background: var(--surface-2);
+    border-color: var(--border-strong);
+    color: var(--green);
   }
 
   .table-wrap {
     overflow-x: auto;
   }
 
-  .tbl {
+  .dir-table {
     width: 100%;
     border-collapse: collapse;
-    font-size: 13px;
+    font-size: 13.5px;
   }
 
-  .tbl th {
+  .dir-table thead th {
     text-align: left;
     font-weight: 500;
-    font-size: 11.5px;
+    font-size: 12px;
     color: var(--subtle);
-    padding: 11px 16px;
+    padding: 10px 10px 12px 10px;
     border-bottom: 1px solid var(--border);
-    background: #0e0e12;
-  }
-
-  .tbl td {
-    padding: 11px 16px;
-    border-bottom: 1px solid var(--border-subtle);
-    vertical-align: top;
-  }
-
-  .tbl tr:last-child td {
-    border-bottom: 0;
-  }
-
-  .tbl tbody tr:hover {
-    background: var(--surface-hover);
-  }
-
-  .name {
-    color: var(--text);
-    font-size: 12.5px;
     white-space: nowrap;
   }
 
-  .muted {
-    color: var(--muted);
+  .dir-table thead th:first-child,
+  .dir-table tbody td:first-child {
+    padding-left: 4px;
   }
 
-  .pill {
-    font-family: 'JetBrains Mono', monospace;
-    font-size: 10.5px;
+  .dir-table thead th:last-child,
+  .dir-table tbody td:last-child {
+    padding-right: 4px;
+  }
+
+  .dir-table th.num,
+  .dir-table td.num {
+    text-align: right;
+  }
+
+  .data-row td {
+    padding: 13px 10px;
+    border-bottom: 1px solid var(--border-subtle);
+    vertical-align: middle;
+  }
+
+  .data-row.clickable {
+    cursor: pointer;
+    transition: background 0.12s;
+  }
+
+  .data-row.clickable:hover {
+    background: rgba(255, 255, 255, 0.025);
+  }
+
+  .name-link {
+    color: var(--green);
+    font-weight: 500;
+  }
+
+  .data-row.clickable:hover .name-link {
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+
+  .name-sub {
+    display: block;
+    font-size: 11.5px;
+    color: var(--subtle);
+    margin-top: 2px;
+  }
+
+  .col-source {
+    font-size: 12.5px;
+    color: #d1d5db;
+    white-space: nowrap;
+  }
+
+  .src-icon {
+    color: var(--subtle);
+    margin-right: 6px;
+    font-size: 11px;
+  }
+
+  .col-muted {
+    color: var(--muted);
+    font-size: 13px;
+  }
+
+  .stars {
+    color: var(--green);
+    font-size: 12px;
+    letter-spacing: 2px;
+    white-space: nowrap;
+  }
+
+  .mode-tag {
+    font-size: 11px;
     padding: 2px 7px;
     border-radius: 4px;
     border: 1px solid var(--border);
     color: var(--muted);
-    display: inline-block;
   }
 
-  .pill.offline {
+  .mode-tag.offline {
     color: var(--green);
     background: var(--green-soft);
     border-color: var(--green-border);
   }
 
-  .pill.sandbox {
+  .mode-tag.sandbox {
     color: var(--amber);
     background: var(--amber-soft);
     border-color: var(--amber-border);
   }
 
-  .list .row {
-    border-bottom: 1px solid var(--border-subtle);
+  .detail-row td {
+    padding: 0 0 14px 0;
+    border-bottom: 1px solid var(--border);
   }
 
-  .list .row:last-child {
-    border-bottom: 0;
+  .detail-box {
+    background: #101014;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-md);
+    padding: 16px;
   }
 
-  .row summary {
-    padding: 12px 16px;
-    cursor: pointer;
+  .detail-grid {
     display: grid;
-    grid-template-columns: 220px 1fr auto;
-    gap: 12px;
+    grid-template-columns: 1fr 1fr;
+    gap: 18px;
+  }
+
+  .d-head {
+    display: flex;
     align-items: center;
-    list-style: none;
-    font-size: 13px;
+    justify-content: space-between;
+    margin-bottom: 8px;
   }
 
-  .row summary::-webkit-details-marker {
-    display: none;
-  }
-
-  .row summary:hover {
-    background: var(--surface-hover);
-  }
-
-  .row .id {
-    color: var(--green);
-    font-size: 12px;
-  }
-
-  .row .title {
-    color: var(--text);
-    font-weight: 500;
-  }
-
-  .row .meta {
+  .d-label {
+    font-size: 10.5px;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
     color: var(--subtle);
-    font-size: 11.5px;
+    margin-bottom: 8px;
   }
 
-  .row .body {
-    padding: 4px 16px 16px 16px;
-    font-size: 12.5px;
-    border-top: 1px solid var(--border-subtle);
-    background: #0d0d10;
+  .d-head .d-label {
+    margin-bottom: 0;
   }
 
-  .steps {
-    margin: 12px 0 0 18px;
+  .field-list,
+  .pitfall-list {
+    list-style: none;
     display: grid;
     gap: 6px;
+    font-size: 12.5px;
   }
 
-  .m-tag {
+  .pitfall-list li {
+    color: var(--amber);
+    padding-left: 12px;
+    position: relative;
+  }
+
+  .pitfall-list li::before {
+    content: '!';
+    position: absolute;
+    left: 0;
+    font-weight: 700;
+  }
+
+  .f-path {
+    font-size: 11.5px;
+    color: var(--text);
+    background: var(--surface-2);
+    padding: 1px 5px;
+    border-radius: 3px;
+  }
+
+  .f-desc {
+    color: var(--muted);
+  }
+
+  .sample-code {
+    background: #0a0a0c;
+    border: 1px solid var(--border-subtle);
+    border-radius: 6px;
+    padding: 12px;
+    font-size: 11.5px;
+    line-height: 1.55;
+    color: #d4d4dc;
+    overflow-x: auto;
+    max-height: 280px;
+  }
+
+  .wf-summary {
+    color: var(--muted);
+    font-size: 13px;
+    margin-bottom: 12px;
+  }
+
+  .wf-steps {
+    margin-left: 18px;
+    display: grid;
+    gap: 7px;
+    font-size: 12.5px;
+  }
+
+  .m-badge {
     font-size: 10.5px;
     padding: 1px 5px;
     border-radius: 4px;
@@ -329,167 +580,125 @@ const WORKFLOW_GROUP: Record<string, 'foundation' | 'core' | 'ancillary' | 'kia'
     margin-right: 6px;
   }
 
-  .m-tag.post {
+  .m-badge.post {
     color: var(--green);
     border-color: var(--green-border);
   }
 
-  .m-tag.put,
-  .m-tag.patch {
+  .m-badge.put,
+  .m-badge.patch {
     color: var(--amber);
     border-color: var(--amber-border);
   }
 
-  .m-tag.get {
-    color: #d4d4dc;
-  }
-
-  .path {
-    font-size: 11.5px;
-    color: #e4e4ec;
-  }
-
-  .sep {
-    color: var(--subtle);
-    margin: 0 6px;
-  }
-
-  .search {
-    background: var(--surface);
-    border: 1px solid var(--border);
-    border-radius: 6px;
-    color: var(--text);
-    padding: 7px 12px;
-    font-size: 12px;
-    width: 240px;
-  }
-
-  .search:focus {
-    outline: none;
-    border-color: var(--green);
-  }
-
-  .res-grid {
-    display: grid;
-    grid-template-columns: repeat(3, 1fr);
-    gap: 1px;
-    background: var(--border-subtle);
-    border: 1px solid var(--border);
-    border-radius: var(--radius-md);
-    overflow: hidden;
-  }
-
-  .res-item {
-    background: var(--surface);
-    padding: 14px 16px;
-    display: grid;
-    gap: 4px;
-    transition: background 0.15s;
-  }
-
-  .res-item:hover {
-    background: var(--surface-hover);
-  }
-
-  .res-top {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    gap: 8px;
-  }
-
-  .res-name {
-    font-size: 13px;
-    font-weight: 500;
-    color: var(--text);
-  }
-
-  .res-cat {
-    font-size: 10px;
-    color: var(--subtle);
-  }
-
-  .res-sub {
-    font-size: 12px;
-    color: var(--muted);
-  }
-
-  .res-ep {
-    font-size: 10.5px;
-    color: var(--subtle);
-    margin-top: 2px;
-  }
-
   .empty-msg {
-    margin-top: 14px;
-    font-size: 12px;
-    color: var(--muted);
+    margin-top: 16px;
     text-align: center;
-    padding: 20px;
+    font-size: 12.5px;
+    color: var(--muted);
+    padding: 24px;
     border: 1px dashed var(--border);
     border-radius: var(--radius-md);
   }
 
-  @media (max-width: 820px) {
-    .res-grid {
-      grid-template-columns: repeat(2, 1fr);
-    }
-    .row summary {
-      grid-template-columns: 1fr;
-      gap: 4px;
-    }
-  }
-
-  @media (max-width: 560px) {
-    .res-grid {
+  @media (max-width: 780px) {
+    .detail-grid {
       grid-template-columns: 1fr;
     }
-    .search {
-      width: 100%;
+    .search-input {
+      max-width: none;
     }
   }
 </style>
 
 <script>
-  const toolFilterBtns = document.querySelectorAll<HTMLButtonElement>('#toolFilters [data-tool-filter]');
-  const toolRows = document.querySelectorAll<HTMLTableRowElement>('#toolsBody tr');
+  const tabs = document.querySelectorAll<HTMLButtonElement>('#dirTabs [data-dir-tab]');
+  const panels = document.querySelectorAll<HTMLElement>('[data-dir-panel]');
+  const searchInput = document.getElementById('dirSearch') as HTMLInputElement | null;
+  const emptyEl = document.getElementById('dirEmpty');
 
-  toolFilterBtns.forEach((btn) => {
-    btn.addEventListener('click', () => {
-      const mode = btn.dataset.toolFilter ?? 'all';
-      toolFilterBtns.forEach((b) => b.classList.toggle('active', b === btn));
-      toolRows.forEach((row) => {
-        row.hidden = mode !== 'all' && row.dataset.mode !== mode;
-      });
-    });
-  });
+  let activeTab = 'resources';
 
-  const wfFilterBtns = document.querySelectorAll<HTMLButtonElement>('#playbookFilters [data-wf-filter]');
-  const wfRows = document.querySelectorAll<HTMLElement>('#playbookList .row');
+  function applyFilter(): void {
+    const q = searchInput?.value.trim().toLowerCase() ?? '';
+    const activePanel = document.querySelector<HTMLElement>(`[data-dir-panel="${activeTab}"]`);
+    if (!activePanel) return;
 
-  wfFilterBtns.forEach((btn) => {
-    btn.addEventListener('click', () => {
-      const group = btn.dataset.wfFilter ?? 'all';
-      wfFilterBtns.forEach((b) => b.classList.toggle('active', b === btn));
-      wfRows.forEach((row) => {
-        row.hidden = group !== 'all' && row.dataset.wfGroup !== group;
-      });
-    });
-  });
-
-  const searchInput = document.getElementById('resourceSearch') as HTMLInputElement | null;
-  const items = document.querySelectorAll<HTMLElement>('#resourceGrid .res-item');
-  const emptyMsg = document.getElementById('resourceEmpty');
-
-  searchInput?.addEventListener('input', () => {
-    const q = searchInput.value.trim().toLowerCase();
+    const rows = activePanel.querySelectorAll<HTMLTableRowElement>('tr[data-search-row]');
     let visible = 0;
-    items.forEach((el) => {
-      const text = el.dataset.search ?? '';
-      const match = !q || text.includes(q);
-      el.style.display = match ? '' : 'none';
+
+    rows.forEach((row) => {
+      const hay = row.dataset.searchRow ?? '';
+      const match = !q || hay.includes(q);
+      row.hidden = !match;
+      const expandId = row.dataset.expandTrigger;
+      if (expandId && !match) {
+        const detail = activePanel.querySelector<HTMLTableRowElement>(`tr[data-expand-panel="${expandId}"]`);
+        if (detail) detail.hidden = true;
+        row.setAttribute('aria-expanded', 'false');
+      }
       if (match) visible += 1;
     });
-    if (emptyMsg) emptyMsg.hidden = visible > 0;
+
+    if (emptyEl) emptyEl.hidden = visible > 0;
+  }
+
+  tabs.forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const next = btn.dataset.dirTab ?? 'resources';
+      activeTab = next;
+      tabs.forEach((b) => {
+        const isOn = b === btn;
+        b.classList.toggle('active', isOn);
+        b.setAttribute('aria-selected', isOn ? 'true' : 'false');
+      });
+      panels.forEach((p) => {
+        p.hidden = p.dataset.dirPanel !== next;
+      });
+      applyFilter();
+    });
+  });
+
+  searchInput?.addEventListener('input', applyFilter);
+
+  document.querySelectorAll<HTMLTableRowElement>('tr[data-expand-trigger]').forEach((row) => {
+    const toggle = () => {
+      const id = row.dataset.expandTrigger;
+      if (!id) return;
+      const detail = document.querySelector<HTMLTableRowElement>(`tr[data-expand-panel="${id}"]`);
+      if (!detail) return;
+      const willOpen = detail.hidden;
+      detail.hidden = !willOpen;
+      row.setAttribute('aria-expanded', willOpen ? 'true' : 'false');
+    };
+    row.addEventListener('click', toggle);
+    row.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter' || e.key === ' ') {
+        e.preventDefault();
+        toggle();
+      }
+    });
+  });
+
+  document.querySelectorAll<HTMLButtonElement>('.json-copy-btn').forEach((btn) => {
+    btn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      const pre = btn.closest('div')?.parentElement?.querySelector('pre');
+      const code = pre?.textContent ?? '';
+      if (!code) return;
+      const copyLabel = btn.dataset.copyLabel ?? 'Copy JSON';
+      const copiedLabel = btn.dataset.copiedLabel ?? 'Copied';
+      navigator.clipboard
+        .writeText(code)
+        .then(() => {
+          btn.textContent = copiedLabel;
+          setTimeout(() => {
+            btn.textContent = copyLabel;
+          }, 1400);
+        })
+        .catch(() => {
+          btn.textContent = copyLabel;
+        });
+    });
   });
 </script>
