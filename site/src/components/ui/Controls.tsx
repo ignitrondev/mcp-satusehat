@@ -3,6 +3,7 @@ import * as Menu from '@radix-ui/react-dropdown-menu';
 import * as Tabs from '@radix-ui/react-tabs';
 import { Check, Copy, X } from 'lucide-react';
 import type { Locale } from '../../i18n/translations';
+import { AgentLogo, type AgentLogoId } from '../AgentLogo';
 
 const variants = {
   primary: 'bg-[#d84206] text-white border border-[#d93e04] hover:bg-[#cd3c05] shadow-xs',
@@ -116,15 +117,16 @@ export function ChoiceMenu({
   );
 }
 
-export function TabStrip({ label, options }: { label: string; options: { id: string; label: string }[] }) {
+export function TabStrip({ label, options }: { label: string; options: { id: string; label: string; logo?: AgentLogoId }[] }) {
   return (
     <Tabs.List aria-label={label} className="mb-4 flex flex-wrap gap-1">
       {options.map((option) => (
         <Tabs.Trigger
           key={option.id}
           value={option.id}
-          className="rounded-lg border border-transparent px-3 py-2 text-sm font-medium text-subtle hover:text-ink data-[state=active]:border-line data-[state=active]:bg-panel data-[state=active]:text-ink"
+          className="inline-flex items-center gap-2 rounded-lg border border-transparent px-3 py-2 text-sm font-medium text-subtle hover:text-ink data-[state=active]:border-line data-[state=active]:bg-panel data-[state=active]:text-ink"
         >
+          {option.logo && <AgentLogo id={option.logo} size={15} />}
           {option.label}
         </Tabs.Trigger>
       ))}

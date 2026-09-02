@@ -1,0 +1,30 @@
+---
+import { AgentLogo, type AgentLogoId } from './AgentLogo';
+import type { Locale } from '../i18n/translations';
+
+interface Props { locale: Locale }
+const { locale } = Astro.props;
+const label = locale === 'id' ? 'Kompatibel dengan' : 'Works with';
+const agents: Array<{ id: AgentLogoId; name: string }> = [
+  { id: 'claude', name: 'Claude Code' },
+  { id: 'cursor', name: 'Cursor' },
+  { id: 'codex', name: 'Codex' },
+  { id: 'antigravity', name: 'Antigravity' },
+  { id: 'gemini', name: 'Gemini CLI' },
+  { id: 'windsurf', name: 'Windsurf' },
+  { id: 'cline', name: 'Cline' },
+  { id: 'copilot', name: 'Copilot' },
+  { id: 'opencode', name: 'OpenCode' },
+];
+---
+<div class="mt-8">
+  <p class="mb-3 font-mono text-xs tracking-wide text-subtle uppercase">{label}</p>
+  <ul class="flex flex-wrap gap-x-5 gap-y-3 text-subtle">
+    {agents.map((agent) => (
+      <li class="inline-flex items-center gap-2 text-sm transition-colors hover:text-ink">
+        <AgentLogo id={agent.id} size={18} />
+        <span>{agent.name}</span>
+      </li>
+    ))}
+  </ul>
+</div>
