@@ -28,6 +28,9 @@ try {
     await page.waitForSelector('astro-island:not([ssr]) #directory');
     await page.evaluate(() => document.fonts.ready);
     assert.equal(await page.evaluate(() => document.body.scrollWidth), width);
+    assert.equal(await page.locator('.trace-still').filter({ visible: true }).count(), 4);
+    assert.equal(await page.locator('.trace-packet').filter({ visible: true }).count(), 0);
+    assert.equal(await page.locator('.trace-dashes').first().evaluate(el => getComputedStyle(el).animationName), 'none');
     const tab = name => page.getByRole('tab', { name });
     const button = name => page.getByRole('button', { name });
     const search = page.locator('#dirSearch');
@@ -116,6 +119,32 @@ try {
     console.log('Browser checks passed', path, width);
   }
   // Real desktop wheel behavior; existing mobile/reduced-motion cases stay native.
+  async function checkDataFlow(page) {
+    const packet=page.locator('.trace-packet').first();
+    await packet.waitFor({state:'visible'});
+    const sample=()=>packet.evaluate(el=>{
+      const bounds=el.getBoundingClientRect();
+      const style=getComputedStyle(el);
+      const path=el.parentElement.querySelector('path');
+      const length=path.getTotalLength();
+      const traveled=style.offsetDistance.endsWith('%') ? length*parseFloat(style.offsetDistance)/100 : parseFloat(style.offsetDistance);
+      const expected=path.getPointAtLength(traveled).matrixTransform(path.getScreenCTM());
+      const x=bounds.x+bounds.width/2, y=bounds.y+bounds.height/2;
+      return { x,y,distance:style.offsetDistance, animation:style.animationName, pathError:Math.hypot(x-expected.x,y-expected.y) };
+    });
+    const before=await sample();
+    await page.waitForTimeout(350);
+    const after=await sample();
+    assert.notEqual(before.animation,'none');
+    assert.notEqual(before.distance,after.distance);
+    assert.ok(Math.hypot(before.x-after.x,before.y-after.y)>1,'Packet must actually move on screen');
+    assert.ok(before.pathError<3 && after.pathError<3,'Packet must follow the illustrated trace');
+    assert.equal(await page.locator('.trace-still').filter({visible:true}).count(),0);
+    await page.emulateMedia({reducedMotion:'reduce'});
+    assert.equal(await page.locator('.trace-still').filter({visible:true}).count(),4);
+    assert.equal(await page.locator('.trace-packet').filter({visible:true}).count(),0);
+    await page.emulateMedia({reducedMotion:'no-preference'});
+  }
   const smooth = await browser.newPage({ viewport: { width: 1440, height: 900 }, reducedMotion: 'no-preference' });
   await smooth.route('**/*', route => {
     const url = new URL(route.request().url());
@@ -126,6 +155,8 @@ try {
   });
   await smooth.goto('https://site.invalid/');
   await smooth.locator('html.lenis').waitFor({ state: 'attached' });
+  await checkDataFlow(smooth);
+  await smooth.locator('html.lenis').waitFor({ state: 'attached' });
   await smooth.mouse.move(20, 300);
   await smooth.mouse.wheel(0, 400);
   await smooth.waitForFunction(() => window.scrollY > 0);
@@ -133,6 +164,19 @@ try {
   await smooth.locator('html.lenis').waitFor({ state: 'detached' });
   await smooth.close();
   console.log('Desktop Lenis and reduced motion checks passed');
+  const mobile = await browser.newPage({ viewport: { width: 390, height: 844 }, isMobile:true, hasTouch:true, reducedMotion:'no-preference' });
+  await mobile.route('**/*', route => {
+    const url=new URL(route.request().url());
+    if(url.origin!=='https://site.invalid') return route.abort();
+    const file=new URL('.'+url.pathname+(url.pathname.endsWith('/')?'index.html':''),dist);
+    assert.ok(file.href.startsWith(dist.href));
+    return route.fulfill({path:fileURLToPath(file)});
+  });
+  await mobile.goto('https://site.invalid/');
+  await checkDataFlow(mobile);
+  assert.equal(await mobile.evaluate(()=>document.body.scrollWidth),390);
+  await mobile.close();
+  console.log('Mobile hero data flow and reduced motion checks passed');
 } finally {
   await browser.close();
 }

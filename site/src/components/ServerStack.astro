@@ -61,12 +61,15 @@ const traces = [
     {[[53,228],[232,53],[538,259],[256,385],[412,44],[375,381]].map(([cx,cy]) =>
       <circle cx={cx} cy={cy} r="3" fill="var(--paper)"/>)}
   </g>
-  {traces.map(d => <g>
+  {traces.map((d, i) => <g style={`--trace-path: path("${d}"); --flow-duration: ${[3.8,4.2,4.6,4.0][i]}s; --flow-delay: ${[-1.3,-2.8,-3.1,-.6][i]}s; --flow-direction: ${i < 2 ? 'normal' : 'reverse'}`}>
     <path d={d} stroke="#ff762b" stroke-width="1.7" stroke-linecap="round"/>
-    <path d={d} stroke="var(--paper)" stroke-dasharray="1 8" stroke-width="2"/>
+    <path class="trace-dashes" d={d} stroke="var(--paper)" stroke-dasharray="1 8" stroke-width="2"/>
+    <circle class="trace-packet" cx="0" cy="0" r="4.2" fill="#ff6518" stroke="var(--paper)" stroke-width="1.5"/>
   </g>)}
-  {[[155,262],[463,266],[165,180],[455,175],[232,53],[375,381]].map(([cx,cy]) =>
-    <circle cx={cx} cy={cy} r="4" fill="#ff6518" stroke="var(--paper)" stroke-width="1.5"/>)}
+  {[[155,262],[463,266],[165,180],[455,175]].map(([cx,cy]) =>
+    <circle class="trace-still" cx={cx} cy={cy} r="4" fill="#ff6518" stroke="var(--paper)" stroke-width="1.5"/>)}
+  {[[232,53],[375,381]].map(([cx,cy], i) =>
+    <circle class="trace-beacon" style={`--beacon-delay: ${i * -1.7}s`} cx={cx} cy={cy} r="4" fill="#ff6518" stroke="var(--paper)" stroke-width="1.5"/>)}
   <g transform="translate(310 0)">
     <use href="#top" y="321" fill="#28221f" opacity=".2" filter="url(#blur)"/>
     {[276,215].map(y => <g transform={`translate(0 ${y})`}>
@@ -103,6 +106,35 @@ const traces = [
     --rim: #f2f2f5;
     --shade: #d7d8db;
     --outline: #cbccd0;
+  }
+  /* Keep the illustration itself stable. Only the four packets, dashes and
+     two small beacons move; reduced motion and unsupported browsers see the original still art. */
+  .trace-packet { display: none; }
+  @media (prefers-reduced-motion: no-preference) {
+    @supports (offset-path: path("M0 0 L1 1")) {
+      .trace-still { display: none; }
+      .trace-packet {
+        display: initial;
+        offset-path: var(--trace-path);
+        offset-anchor: center;
+        offset-rotate: 0deg;
+        animation: data-packet var(--flow-duration) linear var(--flow-delay) infinite var(--flow-direction);
+      }
+      .trace-dashes { animation: data-dashes 1.3s linear infinite var(--flow-direction); }
+      .trace-beacon { animation: data-beacon 4.6s ease-in-out var(--beacon-delay) infinite; }
+    }
+  }
+  @keyframes data-packet {
+    0% { offset-distance: 0%; opacity: 0; }
+    12%, 84% { opacity: 1; }
+    100% { offset-distance: 100%; opacity: 0; }
+  }
+  @keyframes data-dashes {
+    to { stroke-dashoffset: -9; }
+  }
+  @keyframes data-beacon {
+    0%, 100% { opacity: .72; }
+    50% { opacity: 1; }
   }
   :global(.dark) .stack {
     --face: #38383e;
