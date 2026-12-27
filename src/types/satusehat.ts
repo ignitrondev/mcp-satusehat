@@ -10,7 +10,11 @@ export type EndpointCategory =
   | 'immunization'
   | 'kfa'
   | 'consent'
-  | 'kyc';
+  | 'kyc'
+  | 'billing'
+  | 'logistics'
+  | 'documents'
+  | 'platform';
 
 export type HttpMethod = 'GET' | 'POST' | 'PUT' | 'PATCH';
 
@@ -19,7 +23,10 @@ export interface SatusehatEndpointSpec {
   category: EndpointCategory;
   name: string;
   method: HttpMethod;
-  service: 'oauth2' | 'fhir-r4' | 'kfa-v2' | 'consent' | 'kyc';
+  service: 'oauth2' | 'fhir-r4' | 'kfa-v2' | 'consent' | 'kyc' | 'kptl' | 'platform' | 'dicom-router' | 'webhook';
+  collections?: string[];
+  observedQueryKeys?: string[];
+  sourceUrl?: string;
   path: string;
   summary: string;
   queryParams?: string[];
@@ -28,7 +35,7 @@ export interface SatusehatEndpointSpec {
   notes?: string;
 }
 
-export type WorkflowId =
+export type CoreWorkflowId =
   | 'master_org_location'
   | 'patient_practitioner_lookup'
   | 'consent_kyc'
@@ -46,6 +53,8 @@ export type WorkflowId =
   | 'stunting_nutrition'
   | 'ptm_chronic';
 
+export type WorkflowId = CoreWorkflowId | keyof typeof import('../knowledge/collectionWorkflows.js').ADDITIONAL_FLOWS;
+
 export interface WorkflowStep {
   stepNumber: number;
   stage: string;
@@ -60,8 +69,10 @@ export interface WorkflowStep {
 
 export interface SatusehatWorkflowSpec {
   id: WorkflowId;
+  collection?: ReturnType<typeof import('../knowledge/sources.js').collectionSource>;
+  resources?: string[];
   title: string;
-  playbookGroup: 'Foundation' | 'Core RME' | 'Penunjang & Farmasi' | 'KIA & Program Nasional';
+  playbookGroup: 'Foundation' | 'Core RME' | 'Penunjang & Farmasi' | 'KIA & Program Nasional' | 'Pembiayaan' | 'Platform';
   encounterClass?: 'AMB' | 'EMER' | 'IMP';
   usesEpisodeOfCare?: boolean;
   summary: string;
@@ -71,6 +82,7 @@ export interface SatusehatWorkflowSpec {
 }
 
 export interface ResourceFieldRule {
+  target?: string;
   path: string;
   required: boolean;
   type: string;
@@ -80,8 +92,10 @@ export interface ResourceFieldRule {
 
 export interface SatusehatResourceSpec {
   resourceType: string;
+  format?: 'FHIR' | 'SATUSEHAT JSON';
+  sources?: ReturnType<typeof import('../knowledge/sources.js').resourceSources>;
   indonesianName: string;
-  category: 'Master & Identity' | 'Core Clinical' | 'Diagnostic & Imaging' | 'Medication & Pharmacy' | 'Program & Document';
+  category: 'Master & Identity' | 'Core Clinical' | 'Diagnostic & Imaging' | 'Medication & Pharmacy' | 'Program & Document' | 'Billing & Claims' | 'Devices & Supply';
   purpose: string;
   endpoint: string;
   allowedMethods: HttpMethod[];

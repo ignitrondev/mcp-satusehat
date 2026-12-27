@@ -12,7 +12,7 @@ Bahasa Indonesia | [English](./architecture.en.md)
 | **Consent v1** | `https://api-satusehat-dev.dto.kemkes.go.id/consent/v1` | `https://api-satusehat-stg.dto.kemkes.go.id/consent/v1` | `https://api-satusehat.kemkes.go.id/consent/v1` |
 | **KYC v1** | `https://api-satusehat-dev.dto.kemkes.go.id/kyc/v1` | `https://api-satusehat-stg.dto.kemkes.go.id/kyc/v1` | `https://api-satusehat.kemkes.go.id/kyc/v1` |
 
-## 2. Relasi 27 Resource FHIR R4
+## 2. Relasi resource FHIR utama
 
 ```mermaid
 flowchart TD

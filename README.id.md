@@ -70,11 +70,11 @@ Kredensial bersifat opsional. Tanpa `SATUSEHAT_CLIENT_ID` dan `SATUSEHAT_CLIENT_
 
 | Tool | Mode | Fungsi |
 | :--- | :--- | :--- |
-| `satusehat_get_workflow` | Offline | Urutan langkah FHIR R4 untuk 16 playbook resmi Kemenkes |
-| `satusehat_list_endpoints` | Offline | Cari 35+ endpoint OAuth2, FHIR R4, KFA v2, Consent, dan KYC |
-| `satusehat_get_resource_spec` | Offline | Field wajib, jebakan umum, dan contoh JSON valid 27 resource FHIR R4 |
+| `satusehat_get_workflow` | Offline | 48 panduan integrasi dengan referensi Postman |
+| `satusehat_list_endpoints` | Offline | Cari 204 entri menurut koleksi, method, kategori atau parameter |
+| `satusehat_get_resource_spec` | Offline | Aturan lokal, sumber dan contoh sintetis untuk 61 target |
 | `satusehat_get_terminology` | Offline | Lookup LOINC, SNOMED-CT, ICD-10/9-CM, DICOM, vaksin, dan URI Kemkes |
-| `satusehat_validate_payload` | Offline | Validasi JSON FHIR R4 (`+07:00`, `context` vs `encounter`, `patient` vs `subject`, `Bundle`) |
+| `satusehat_validate_payload` | Offline | Validasi JSON FHIR R4 (`UTC +00:00`, `context` vs `encounter`, `patient` vs `subject`, `Bundle`) |
 | `satusehat_get_simrs_blueprint` | Offline | Blueprint pemetaan tabel SIMRS dan pola Transactional Outbox |
 | `satusehat_check_config` | Local | Cek environment aktif dan kesiapan kredensial tanpa membocorkan secret |
 | `satusehat_test_auth` | Live | Uji pengambilan OAuth2 `client_credentials` token dan masa berlakunya |
@@ -84,7 +84,22 @@ Kredensial bersifat opsional. Tanpa `SATUSEHAT_CLIENT_ID` dan `SATUSEHAT_CLIENT_
 | `satusehat_consent_get` | Live | Cek status General Consent pasien (`OPTIN`/`OPTOUT`) |
 | `satusehat_sandbox_write` | Sandbox | Uji `POST`/`PUT` di staging/dev (butuh `SATUSEHAT_ALLOW_SANDBOX_WRITE=true`) |
 
-## Cakupan Playbook (16)
+## Batas validator dan privasi
+
+Validator memeriksa 61 target berdasarkan katalog lokal, termasuk field wajib, beberapa field pilihan FHIR, referensi dan waktu. Hasil `valid: true` tidak menjamin API menerima payload. Aturan tiap layanan dan terminologi perlu diverifikasi di sandbox dengan data sintetis.
+
+- Gunakan [UTC +00:00 untuk pengiriman](https://satusehat.kemkes.go.id/platform/docs/id/api-catalogue/validasi/list-response/). Validator menerima `Z` dan `+00:00`. Offset lain menghasilkan peringatan tanpa mengubah payload.
+- Untuk `Bundle` transaction/batch, gunakan `POST /`, `fullUrl` berupa `urn:uuid` unik, dan request POST/PUT sesuai resource di setiap entry.
+- Tool lokal menyamarkan NIK dan menghapus query URL dari hasil. Input tool dan data klinis lain tetap dapat terlihat oleh aplikasi AI. Gunakan data dummy dan jangan kirim data pasien asli ke endpoint publik.
+- Kegagalan HTTP menghasilkan `isError: true` beserta status HTTP tanpa isi respons mentah.
+
+## Cakupan katalog
+
+[Katalog](https://satusehat-mcp.ignitrondev.space/id/docs/catalog/) mencakup 39 koleksi bernomor, 4 koleksi pendukung dan 5 alur tambahan SIMRS. Dari 61 target, 57 tercatat di Postman dan 4 hanya di dokumentasi. Dua target memakai JSON khusus SATUSEHAT. Katalog endpoint memiliki 204 entri dari 200 operasi Postman, satu variasi pencarian pasien dan 3 operasi terpisah untuk Consent/KYC.
+
+Gunakan `collection: "49"` di tool workflow atau endpoint untuk melihat alur data kelahiran. Hasil endpoint mendukung `method`, `offset` dan `limit`. PATCH tersedia sebagai referensi. Tool sandbox hanya menjalankan POST dan PUT. Untuk JSON tanpa resourceType FHIR, isi `resource_type` dengan `BillingStatus` atau `ChargeItemResponse` di validator atau pakai `/api/validate?resource_type=BillingStatus`.
+
+## Alur utama
 
 - **Fondasi:** `master_org_location`, `patient_practitioner_lookup` (`nik` & `nik-ibu`), `consent_kyc`
 - **RME Inti:** `outpatient` (`AMB`), `emergency` (`EMER`), `inpatient` (`IMP`)
@@ -93,15 +108,20 @@ Kredensial bersifat opsional. Tanpa `SATUSEHAT_CLIENT_ID` dan `SATUSEHAT_CLIENT_
 
 ## Dokumentasi
 
-- Arsitektur: [Bahasa Indonesia](./docs/architecture.md) | [English](./docs/architecture.en.md)
-- Alur Bisnis: [Bahasa Indonesia](./docs/business-flows.md) | [English](./docs/business-flows.en.md)
+[Mulai cepat](https://satusehat-mcp.ignitrondev.space/id/docs/)
+
+- Arsitektur: [Bahasa Indonesia](https://satusehat-mcp.ignitrondev.space/id/docs/architecture/) | [English](https://satusehat-mcp.ignitrondev.space/docs/architecture/)
+- Alur Bisnis: [Bahasa Indonesia](https://satusehat-mcp.ignitrondev.space/id/docs/business-flows/) | [English](https://satusehat-mcp.ignitrondev.space/docs/business-flows/)
 
 ## Pengembangan Lokal
 
 ```bash
-npm install
+# Node.js 22.12+
+npm ci
+npm run typecheck
 npm run build
 npm test
+(cd site && bun install --frozen-lockfile && npm run build)
 ```
 
 ## Lisensi

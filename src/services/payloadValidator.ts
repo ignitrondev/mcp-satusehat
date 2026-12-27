@@ -1,396 +1,333 @@
-import type { PayloadValidationResult, ValidationIssue } from '../types/satusehat.js';
-
-const ISO_WITH_TZ_REGEX = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d+)?(?:[+-]\d{2}:\d{2}|Z)$/;
-const DATE_ONLY_REGEX = /^\d{4}-\d{2}-\d{2}$/;
-const WIB_OFFSET_REGEX = /[+-]\d{2}:\d{2}$/;
-const REFERENCE_REGEX = /^(?:[A-Z][A-Za-z]+\/[A-Za-z0-9._-]+|urn:uuid:[0-9a-fA-F-]+)$/;
+import { SATUSEHAT_RESOURCES } from '../knowledge/resources.js';
+import type { PayloadValidationResult, ResourceFieldRule, ValidationIssue } from '../types/satusehat.js';
 
 type JsonObject = Record<string, unknown>;
+type Report = (path: string, message: string) => void;
 
-function isJsonObject(value: unknown): value is JsonObject {
+const UUID = /^urn:uuid:[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+const REFERENCE = /^([A-Z][A-Za-z]+)\/[A-Za-z0-9._-]+$/;
+const TARGETS: Record<string, string> = {
+  subject: 'Patient', patient: 'Patient', encounter: 'Encounter', context: 'Encounter',
+  serviceProvider: 'Organization', partOf: 'Organization', managingOrganization: 'Organization',
+  custodian: 'Organization', participant: 'Practitioner', requester: 'Practitioner',
+  location: 'Location', medicationReference: 'Medication', authorizingPrescription: 'MedicationRequest',
+  result: 'Observation', basedOn: 'ServiceRequest', author: 'Practitioner',
+};
+
+function object(value: unknown): value is JsonObject {
   return typeof value === 'object' && value !== null && !Array.isArray(value);
 }
 
-function getNested(obj: JsonObject, path: string): unknown {
-  return path.split('.').reduce<unknown>((acc, key) => {
-    if (!isJsonObject(acc)) {
-      return undefined;
+function text(value: unknown): value is string {
+  return typeof value === 'string' && value.trim().length > 0;
+}
+
+function nonempty(value: unknown): value is unknown[] {
+  return Array.isArray(value) && value.length > 0;
+}
+
+function validDate(value: unknown): value is string {
+  if (!text(value) || !/^\d{4}-\d{2}-\d{2}$/.test(value) || value.startsWith('0000')) return false;
+  const date = new Date(value);
+  return Number.isFinite(date.getTime()) && date.toISOString().slice(0, 10) === value;
+}
+
+const TIMESTAMP = /^\d{4}-\d{2}-\d{2}T(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z|[+-](?:(?:0\d|1[0-3]):[0-5]\d|14:00))$/;
+
+function validTimestamp(value: unknown): value is string {
+  return text(value) && TIMESTAMP.test(value) && validDate(value.slice(0, 10));
+}
+
+function coding(value: unknown): boolean {
+  return object(value) && text(value.code);
+}
+
+function concept(value: unknown): boolean {
+  return object(value) && (text(value.text) || (nonempty(value.coding) && value.coding.every(coding)));
+}
+
+function validField(type: string, value: unknown): boolean {
+  switch (type) {
+    case 'Money': return object(value) && Number.isFinite(value.value) && text(value.currency);
+    case 'Quantity': return object(value) && Number.isFinite(value.value);
+    case 'Attachment': return object(value) && (text(value.url) || text(value.data));
+    case 'uri': return text(value) && /^[a-z][a-z0-9+.-]*:\S+$/i.test(value);
+    case 'code':
+    case 'string': return text(value);
+    case 'boolean': return typeof value === 'boolean';
+    case 'integer': return typeof value === 'number' && Number.isInteger(value) && value > 0;
+    case 'Identifier': return object(value) && text(value.system) && text(value.value);
+    case 'Coding': return coding(value);
+    case 'CodeableConcept': return concept(value);
+    case 'date': return validDate(value);
+    case 'dateTime': return validTimestamp(value);
+    case 'Period': return object(value) && validTimestamp(value.start);
+    case 'Extension': return object(value) && text(value.url);
+    case 'BackboneElement': return object(value) && Object.keys(value).length > 0;
+    default: return false;
+  }
+}
+
+function reference(value: unknown, target?: string, bundleTypes?: Map<string, string>): boolean {
+  if (!text(value)) return false;
+  const actual = UUID.test(value) ? bundleTypes?.get(value) : REFERENCE.exec(value)?.[1];
+  return Boolean(actual && (!target || actual === target));
+}
+
+// Walk every item in paths such as participant[].individual.reference.
+function checkRequired(payload: JsonObject, rule: ResourceFieldRule, error: Report, bundleTypes?: Map<string, string>): void {
+  const parts = rule.path.split('.');
+  const type = rule.type.replace(/\[\]$/, '');
+  function visit(node: unknown, index: number, path: string): void {
+    const part = parts[index];
+    if (!part) {
+      if (type === 'Reference') {
+        const key = parts[0]!.replace(/\[\]$/, '');
+        const target = rule.target ?? (key === 'request'
+          ? (payload.resourceType === 'Specimen' ? 'ServiceRequest' : 'MedicationRequest')
+          : TARGETS[key]);
+        if (!reference(node, target, bundleTypes)) {
+          error(path, `Referensi wajib valid (${target ?? 'Resource'}/<id> atau urn:uuid dalam Bundle).`);
+        }
+      } else if (!validField(type, node)) {
+        error(path, `Field wajib bertipe ${type}. ${rule.description}`);
+      }
+      return;
     }
-    return acc[key];
-  }, obj);
-}
-
-function checkReferenceField(
-  obj: JsonObject,
-  path: string,
-  expectedPrefix: string,
-  errors: ValidationIssue[],
-): void {
-  const value = getNested(obj, path);
-  if (typeof value !== 'string' || value.trim().length === 0) {
-    errors.push({ severity: 'error', path, message: `Field wajib diisi (format ${expectedPrefix}/<id>).` });
-    return;
-  }
-  const isUrnUuid = value.startsWith('urn:uuid:');
-  if (!REFERENCE_REGEX.test(value) || (!isUrnUuid && !value.startsWith(`${expectedPrefix}/`))) {
-    errors.push({
-      severity: 'error',
-      path,
-      message: `Format referensi tidak valid: "${value}". Harus diawali "${expectedPrefix}/" atau "urn:uuid:".`,
-    });
-  }
-}
-
-function checkDateTimeField(
-  obj: JsonObject,
-  path: string,
-  required: boolean,
-  errors: ValidationIssue[],
-  warnings: ValidationIssue[],
-): void {
-  const value = getNested(obj, path);
-  if (value === undefined || value === null || value === '') {
-    if (required) {
-      errors.push({ severity: 'error', path, message: 'Timestamp ISO-8601 (+07:00) wajib diisi.' });
+    const key = part.replace(/\[\]$/, '');
+    const next = path ? `${path}.${key}` : key;
+    const value = object(node) ? node[key] : undefined;
+    if (part.endsWith('[]')) {
+      if (!nonempty(value)) error(next, 'Array wajib berisi minimal satu elemen.');
+      else value.forEach((item, i) => visit(item, index + 1, `${next}[${i}]`));
+    } else {
+      visit(value, index + 1, next);
     }
-    return;
   }
-  if (typeof value !== 'string' || !ISO_WITH_TZ_REGEX.test(value)) {
-    errors.push({
-      severity: 'error',
-      path,
-      message: `Format timestamp tidak valid: "${String(value)}". Gunakan ISO-8601 seperti 2026-12-27T08:00:00+07:00.`,
-    });
-    return;
-  }
-  if (!WIB_OFFSET_REGEX.test(value)) {
-    warnings.push({
-      severity: 'warning',
-      path,
-      message: 'Timestamp memakai akhiran Z (UTC). SATUSEHAT menyarankan offset zona waktu eksplisit (+07:00 WIB).',
-    });
-  }
+  visit(payload, 0, '');
 }
 
-function validateCodingSystemsRecursive(
-  node: unknown,
-  currentPath: string,
-  warnings: ValidationIssue[],
+const TIME_KEYS = new Set([
+  'effectiveDateTime', 'occurrenceDateTime', 'onsetDateTime', 'collectedDateTime', 'authoredOn',
+  'authored', 'whenHandedOver', 'whenPrepared', 'dateAsserted', 'date', 'dateTime', 'issued',
+  'recordedDate', 'receivedTime', 'started', 'created', 'start', 'end', 'valueDateTime',
+]);
+
+function inspect(
+  node: unknown, path: string, error: Report, warn: Report, bundleTypes?: Map<string, string>, depth = 0,
 ): void {
+  if (depth > 64) return error(path, 'Struktur JSON terlalu dalam.');
   if (Array.isArray(node)) {
-    node.forEach((item, index) => validateCodingSystemsRecursive(item, `${currentPath}[${index}]`, warnings));
+    node.forEach((v, i) => inspect(v, `${path}[${i}]`, error, warn, bundleTypes, depth + 1));
     return;
   }
-  if (!isJsonObject(node)) {
-    return;
-  }
-  if (typeof node.system === 'string') {
-    const sys = node.system;
-    if (sys.startsWith('https://hl7.org/fhir/sid/icd-10') || sys.startsWith('https://hl7.org/fhir/sid/icd-9-cm')) {
-      warnings.push({
-        severity: 'warning',
-        path: `${currentPath}.system`,
-        message: `System URI ICD memakai https ("${sys}"). Standar FHIR/SATUSEHAT memakai "http://hl7.org/fhir/sid/...".`,
-      });
-    }
-    if (sys.startsWith('https://loinc.org') || sys.startsWith('https://snomed.info/sct')) {
-      warnings.push({
-        severity: 'warning',
-        path: `${currentPath}.system`,
-        message: `System URI LOINC/SNOMED memakai https ("${sys}"). Standar FHIR/SATUSEHAT memakai "http://...".`,
-      });
-    }
-    if (sys === 'http://fhir.kemkes.go.id/id/nik' || sys === 'http://fhir.kemkes.go.id/id/nik-ibu') {
-      warnings.push({
-        severity: 'warning',
-        path: `${currentPath}.system`,
-        message: `Identifier NIK Kemkes memakai http ("${sys}"). Seharusnya "https://fhir.kemkes.go.id/id/...".`,
-      });
-    }
+  if (!object(node)) return;
+  if (validTimestamp(node.start) && validTimestamp(node.end) && Date.parse(node.end) < Date.parse(node.start)) {
+    error(`${path}.end`, 'Waktu akhir mendahului waktu mulai.');
   }
   for (const [key, value] of Object.entries(node)) {
-    validateCodingSystemsRecursive(value, currentPath ? `${currentPath}.${key}` : key, warnings);
+    const field = path ? `${path}.${key}` : key;
+    if (key === 'system' && text(value)) {
+      if (/^https:\/\/(hl7\.org\/fhir\/sid\/icd-(10|9-cm)|loinc\.org|snomed\.info\/sct)/.test(value)) {
+        warn(field, 'Gunakan URI http untuk ICD, LOINC, dan SNOMED.');
+      }
+      if (/^http:\/\/fhir\.kemkes\.go\.id\/id\/nik(-ibu)?$/.test(value)) {
+        warn(field, 'Gunakan URI https untuk identifier NIK Kemkes.');
+      }
+    }
+    if (key === 'reference' && text(value) && value.startsWith('urn:uuid:') && !bundleTypes?.has(value)) {
+      error(field, 'Referensi urn:uuid tidak ditemukan dalam Bundle.');
+    }
+    // Optional FHIR dateTime fields can have date-only precision.
+    if (TIME_KEYS.has(key) && !validDate(value)) {
+      if (!validTimestamp(value)) error(field, 'Gunakan timestamp yang valid, misalnya 2026-12-27T01:00:00+00:00.');
+      else if (!/(Z|[+-]00:00)$/.test(value)) warn(field, 'Konversi waktu ke UTC +00:00 sebelum pengiriman ke SATUSEHAT.');
+    }
+    inspect(value, field, error, warn, bundleTypes, depth + 1);
   }
 }
 
-function validateEncounter(payload: JsonObject, errors: ValidationIssue[], warnings: ValidationIssue[]): void {
-  const status = payload.status;
-  if (typeof status !== 'string' || !['planned', 'arrived', 'triaged', 'in-progress', 'onleave', 'finished', 'cancelled'].includes(status)) {
-    errors.push({ severity: 'error', path: 'status', message: 'Encounter.status wajib valid (arrived, in-progress, finished, dll).' });
+function checkObservation(payload: JsonObject, error: Report): void {
+  const values = Object.keys(payload).filter(key => /^value[A-Z]/.test(key));
+  if (values.length > 1) error('value[x]', 'Pilih satu jenis value[x].');
+  if (!values.length && !nonempty(payload.component)) error('value[x]', 'Isi value[x] atau component[].');
+  if (payload.component !== undefined && (!nonempty(payload.component) ||
+    !payload.component.every(item => object(item) && concept(item.code)))) {
+    error('component', 'Setiap komponen memerlukan code.');
   }
-  const classCode = getNested(payload, 'class.code');
-  if (typeof classCode !== 'string' || !['AMB', 'EMER', 'IMP'].includes(classCode)) {
-    warnings.push({ severity: 'warning', path: 'class.code', message: 'Encounter.class.code umumnya AMB (Rajal), EMER (IGD), atau IMP (Ranap).' });
-  }
-  checkReferenceField(payload, 'subject.reference', 'Patient', errors);
-  checkReferenceField(payload, 'serviceProvider.reference', 'Organization', errors);
-  checkDateTimeField(payload, 'period.start', true, errors, warnings);
-
-  if (!Array.isArray(payload.location) || payload.location.length === 0) {
-    errors.push({ severity: 'error', path: 'location', message: 'Encounter.location minimal berisi 1 referensi Location/{id}.' });
-  }
-  if (!Array.isArray(payload.statusHistory) || payload.statusHistory.length === 0) {
-    warnings.push({ severity: 'warning', path: 'statusHistory', message: 'SATUSEHAT mewajibkan Encounter.statusHistory mencatat transisi status.' });
-  }
-  if (status === 'finished') {
-    checkDateTimeField(payload, 'period.end', true, errors, warnings);
-    if (!Array.isArray(payload.diagnosis) || payload.diagnosis.length === 0) {
-      errors.push({
-        severity: 'error',
-        path: 'diagnosis',
-        message: 'Encounter berstatus finished wajib menyertakan diagnosis[] yang merujuk Condition/{id}.',
-      });
+  for (const key of values) {
+    const value = payload[key];
+    let valid: boolean;
+    switch (key) {
+      case 'valueQuantity': valid = object(value) && Number.isFinite(value.value); break;
+      case 'valueCodeableConcept': valid = concept(value); break;
+      case 'valueString': valid = text(value); break;
+      case 'valueInteger': valid = Number.isInteger(value); break;
+      case 'valueBoolean': valid = typeof value === 'boolean'; break;
+      case 'valueDateTime': valid = validTimestamp(value); break;
+      case 'valueTime': valid = text(value) && /^(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?$/.test(value); break;
+      case 'valuePeriod': valid = validField('Period', value); break;
+      case 'valueRange':
+      case 'valueRatio':
+      case 'valueSampledData': valid = validField('BackboneElement', value); break;
+      default: valid = false;
     }
+    if (!valid) error(key, 'Nilai Observation tidak valid.');
   }
 }
 
-function validateCondition(payload: JsonObject, errors: ValidationIssue[], warnings: ValidationIssue[]): void {
-  if (!isJsonObject(payload.clinicalStatus)) {
-    errors.push({ severity: 'error', path: 'clinicalStatus', message: 'Condition.clinicalStatus wajib diisi.' });
+function checkClinical(payload: JsonObject, error: Report, warn: Report, bundleTypes?: Map<string, string>): void {
+  const type = String(payload.resourceType);
+  if (['MedicationDispense', 'MedicationAdministration', 'MedicationStatement'].includes(type) && 'encounter' in payload) {
+    error('context', `${type} memakai context.reference sebagai pengganti encounter.reference.`);
   }
-  if (!Array.isArray(payload.category) || payload.category.length === 0) {
-    errors.push({ severity: 'error', path: 'category', message: 'Condition.category wajib diisi (encounter-diagnosis / problem-list-item).' });
+  if (['AllergyIntolerance', 'Immunization', 'NutritionOrder', 'EpisodeOfCare', 'RelatedPerson'].includes(type) && 'subject' in payload) {
+    error('patient.reference', `${type} memakai patient.reference sebagai pengganti subject.reference.`);
   }
-  if (!isJsonObject(payload.code)) {
-    errors.push({ severity: 'error', path: 'code', message: 'Condition.code (ICD-10 / SNOMED-CT) wajib diisi.' });
-  }
-  checkReferenceField(payload, 'subject.reference', 'Patient', errors);
-  checkReferenceField(payload, 'encounter.reference', 'Encounter', errors);
-  checkDateTimeField(payload, 'onsetDateTime', false, errors, warnings);
-}
-
-function validateObservation(payload: JsonObject, errors: ValidationIssue[], warnings: ValidationIssue[]): void {
-  if (typeof payload.status !== 'string') {
-    errors.push({ severity: 'error', path: 'status', message: 'Observation.status wajib diisi (biasanya "final").' });
-  }
-  if (!Array.isArray(payload.category) || payload.category.length === 0) {
-    errors.push({ severity: 'error', path: 'category', message: 'Observation.category wajib diisi (vital-signs, laboratory, exam).' });
-  }
-  if (!isJsonObject(payload.code)) {
-    errors.push({ severity: 'error', path: 'code', message: 'Observation.code (LOINC) wajib diisi.' });
-  }
-  checkReferenceField(payload, 'subject.reference', 'Patient', errors);
-  checkReferenceField(payload, 'encounter.reference', 'Encounter', errors);
-  checkDateTimeField(payload, 'effectiveDateTime', true, errors, warnings);
-
-  const hasValue =
-    payload.valueQuantity !== undefined ||
-    payload.valueCodeableConcept !== undefined ||
-    payload.valueString !== undefined ||
-    payload.valueInteger !== undefined ||
-    payload.valueBoolean !== undefined ||
-    Array.isArray(payload.component);
-  if (!hasValue) {
-    errors.push({ severity: 'error', path: 'value[x]', message: 'Observation harus memiliki valueQuantity, valueCodeableConcept, valueString, atau component[].' });
-  }
-}
-
-function validateContextMedicationResource(
-  payload: JsonObject,
-  resourceType: 'MedicationDispense' | 'MedicationAdministration' | 'MedicationStatement',
-  errors: ValidationIssue[],
-  warnings: ValidationIssue[],
-): void {
-  checkReferenceField(payload, 'subject.reference', 'Patient', errors);
-  if (payload.encounter !== undefined && payload.context === undefined) {
-    errors.push({
-      severity: 'error',
-      path: 'context',
-      message: `${resourceType} FHIR R4 memakai field "context.reference", BUKAN "encounter.reference".`,
-    });
-  } else {
-    checkReferenceField(payload, 'context.reference', 'Encounter', errors);
-  }
-
-  if (resourceType === 'MedicationDispense') {
-    checkReferenceField(payload, 'medicationReference.reference', 'Medication', errors);
-    checkDateTimeField(payload, 'whenHandedOver', true, errors, warnings);
-    if (!Array.isArray(payload.authorizingPrescription) || payload.authorizingPrescription.length === 0) {
-      warnings.push({ severity: 'warning', path: 'authorizingPrescription', message: 'Disarankan menautkan authorizingPrescription ke MedicationRequest/{id}.' });
-    }
-  } else if (resourceType === 'MedicationAdministration') {
-    checkReferenceField(payload, 'medicationReference.reference', 'Medication', errors);
-    if (payload.effectivePeriod === undefined) {
-      checkDateTimeField(payload, 'effectiveDateTime', true, errors, warnings);
-    }
-  } else {
-    if (payload.medicationReference === undefined && payload.medicationCodeableConcept === undefined) {
-      errors.push({ severity: 'error', path: 'medication[x]', message: 'MedicationStatement wajib memiliki medicationReference atau medicationCodeableConcept.' });
-    }
-  }
-}
-
-function validatePatientReferenceResource(
-  payload: JsonObject,
-  resourceType: 'AllergyIntolerance' | 'Immunization' | 'NutritionOrder' | 'EpisodeOfCare' | 'RelatedPerson',
-  errors: ValidationIssue[],
-  warnings: ValidationIssue[],
-): void {
-  if (payload.subject !== undefined && payload.patient === undefined) {
-    errors.push({
-      severity: 'error',
-      path: 'patient.reference',
-      message: `${resourceType} FHIR R4 memakai field "patient.reference", BUKAN "subject.reference".`,
-    });
-  } else {
-    checkReferenceField(payload, 'patient.reference', 'Patient', errors);
-  }
-
-  if (resourceType === 'Immunization') {
-    if (!isJsonObject(payload.vaccineCode)) {
-      errors.push({ severity: 'error', path: 'vaccineCode', message: 'Immunization.vaccineCode (kode vaksin KFA/CVX) wajib diisi.' });
-    }
-    checkReferenceField(payload, 'encounter.reference', 'Encounter', errors);
-    checkDateTimeField(payload, 'occurrenceDateTime', true, errors, warnings);
-    if (!Array.isArray(payload.protocolApplied) || payload.protocolApplied.length === 0) {
-      warnings.push({ severity: 'warning', path: 'protocolApplied', message: 'Disarankan mengisi protocolApplied[].doseNumberPositiveInt.' });
-    }
-  } else if (resourceType === 'EpisodeOfCare') {
-    checkReferenceField(payload, 'managingOrganization.reference', 'Organization', errors);
-    checkDateTimeField(payload, 'period.start', true, errors, warnings);
-  } else if (resourceType === 'NutritionOrder') {
-    checkReferenceField(payload, 'encounter.reference', 'Encounter', errors);
-    checkDateTimeField(payload, 'dateTime', true, errors, warnings);
-  } else if (resourceType === 'AllergyIntolerance') {
-    checkReferenceField(payload, 'encounter.reference', 'Encounter', errors);
-    if (!isJsonObject(payload.code)) {
-      errors.push({ severity: 'error', path: 'code', message: 'AllergyIntolerance.code wajib diisi.' });
-    }
-  }
-}
-
-function validateMasterAndBundle(payload: JsonObject, errors: ValidationIssue[], warnings: ValidationIssue[]): void {
-  const resourceType = String(payload.resourceType);
-
-  if (resourceType === 'Patient') {
-    if (!Array.isArray(payload.identifier) || payload.identifier.length === 0) {
-      errors.push({ severity: 'error', path: 'identifier', message: 'Patient wajib memiliki identifier (nik atau nik-ibu).' });
-    }
-    if (typeof payload.birthDate !== 'string' || !DATE_ONLY_REGEX.test(payload.birthDate)) {
-      errors.push({ severity: 'error', path: 'birthDate', message: 'Patient.birthDate wajib berformat YYYY-MM-DD.' });
-    }
-  } else if (resourceType === 'Organization') {
-    checkReferenceField(payload, 'partOf.reference', 'Organization', errors);
-    if (typeof payload.name !== 'string' || !payload.name.trim()) {
-      errors.push({ severity: 'error', path: 'name', message: 'Organization.name wajib diisi.' });
-    }
-  } else if (resourceType === 'Location') {
-    checkReferenceField(payload, 'managingOrganization.reference', 'Organization', errors);
-    if (typeof payload.name !== 'string' || !payload.name.trim()) {
-      errors.push({ severity: 'error', path: 'name', message: 'Location.name wajib diisi.' });
-    }
-  } else if (resourceType === 'Bundle') {
-    if (payload.type !== 'transaction' && payload.type !== 'batch') {
-      warnings.push({ severity: 'warning', path: 'type', message: 'Untuk submit SATUSEHAT, Bundle.type umumnya "transaction".' });
-    }
-    if (!Array.isArray(payload.entry) || payload.entry.length === 0) {
-      errors.push({ severity: 'error', path: 'entry', message: 'Bundle.entry wajib berisi minimal 1 resource.' });
-    } else {
-      payload.entry.forEach((entry, idx) => {
-        if (!isJsonObject(entry) || !isJsonObject(entry.resource)) {
-          errors.push({ severity: 'error', path: `entry[${idx}].resource`, message: 'Setiap Bundle entry wajib memiliki resource object.' });
-          return;
-        }
-        const subResult = validateSatusehatPayload(entry.resource);
-        subResult.errors.forEach((err) =>
-          errors.push({ ...err, path: `entry[${idx}].resource.${err.path}` }),
-        );
-        subResult.warnings.forEach((warn) =>
-          warnings.push({ ...warn, path: `entry[${idx}].resource.${warn.path}` }),
-        );
-      });
-    }
-  }
-}
-
-function validateGenericClinical(payload: JsonObject, errors: ValidationIssue[], warnings: ValidationIssue[]): void {
-  const resourceType = String(payload.resourceType);
-  if (
-    ['Procedure', 'MedicationRequest', 'ServiceRequest', 'DiagnosticReport', 'Composition', 'ImagingStudy', 'ClinicalImpression', 'CarePlan', 'QuestionnaireResponse'].includes(
-      resourceType,
-    )
-  ) {
-    checkReferenceField(payload, 'subject.reference', 'Patient', errors);
-    checkReferenceField(payload, 'encounter.reference', 'Encounter', errors);
-  }
-  if (resourceType === 'MedicationRequest') {
-    checkReferenceField(payload, 'medicationReference.reference', 'Medication', errors);
-    checkReferenceField(payload, 'requester.reference', 'Practitioner', errors);
-    checkDateTimeField(payload, 'authoredOn', true, errors, warnings);
-  }
-  if (resourceType === 'Composition') {
-    checkReferenceField(payload, 'custodian.reference', 'Organization', errors);
-    checkDateTimeField(payload, 'date', true, errors, warnings);
-    if (!Array.isArray(payload.section) || payload.section.length === 0) {
-      errors.push({ severity: 'error', path: 'section', message: 'Composition (Resume Medis) wajib memiliki minimal 1 section.' });
-    }
-  }
-  if (resourceType === 'ImagingStudy') {
-    if (!Array.isArray(payload.series) || payload.series.length === 0) {
-      errors.push({ severity: 'error', path: 'series', message: 'ImagingStudy wajib memiliki minimal 1 series DICOM.' });
-    }
-  }
-  if (resourceType === 'DiagnosticReport') {
-    if (!Array.isArray(payload.result) || payload.result.length === 0) {
-      warnings.push({ severity: 'warning', path: 'result', message: 'DiagnosticReport final biasanya berisi result[] merujuk Observation/{id}.' });
-    }
-  }
-}
-
-export function validateSatusehatPayload(rawPayload: unknown): PayloadValidationResult {
-  const errors: ValidationIssue[] = [];
-  const warnings: ValidationIssue[] = [];
-
-  if (!isJsonObject(rawPayload)) {
-    errors.push({ severity: 'error', path: '$', message: 'Payload harus berupa JSON object FHIR R4.' });
-    return { valid: false, resourceType: null, errors, warnings };
-  }
-
-  const resourceType = typeof rawPayload.resourceType === 'string' ? rawPayload.resourceType : null;
-  if (!resourceType) {
-    errors.push({ severity: 'error', path: 'resourceType', message: 'Field resourceType wajib ada (mis. Encounter, Condition, Observation).' });
-    return { valid: false, resourceType: null, errors, warnings };
-  }
-
-  validateCodingSystemsRecursive(rawPayload, '', warnings);
-
-  switch (resourceType) {
+  switch (type) {
     case 'Encounter':
-      validateEncounter(rawPayload, errors, warnings);
+      if (!text(payload.status) || !['planned', 'arrived', 'triaged', 'in-progress', 'onleave', 'finished', 'cancelled'].includes(payload.status)) {
+        error('status', 'Status Encounter tidak valid.');
+      }
+      if (object(payload.class) && (!text(payload.class.code) || !['AMB', 'EMER', 'IMP'].includes(payload.class.code))) {
+        warn('class.code', 'Kelas yang umum adalah AMB, EMER, dan IMP.');
+      }
+      if (nonempty(payload.statusHistory)) {
+        payload.statusHistory.forEach((item, i) => {
+          if (!object(item) || !text(item.status) || !validField('Period', item.period)) {
+            error(`statusHistory[${i}]`, 'Isi status dan waktu mulai transisi.');
+          }
+        });
+      }
+      if (payload.status === 'finished') {
+        if (!object(payload.period) || !validTimestamp(payload.period.end)) error('period.end', 'Waktu selesai wajib diisi.');
+        if (!nonempty(payload.diagnosis)) error('diagnosis', 'Diagnosis wajib diisi saat selesai.');
+        else payload.diagnosis.forEach((d, i) => {
+          if (!object(d) || !object(d.condition) || !reference(d.condition.reference, 'Condition', bundleTypes)) {
+            error(`diagnosis[${i}].condition.reference`, 'Referensi Condition tidak valid.');
+          }
+        });
+      }
       break;
-    case 'Condition':
-      validateCondition(rawPayload, errors, warnings);
+    case 'DeviceRequest':
+    case 'SupplyRequest': {
+      const field = type === 'DeviceRequest' ? 'code' : 'item';
+      const ref = payload[field + 'Reference'];
+      const code = payload[field + 'CodeableConcept'];
+      if ((ref !== undefined) === (code !== undefined) ||
+        (ref !== undefined ? !object(ref) || !reference(ref.reference, field === 'code' ? 'Device' : undefined, bundleTypes) : !concept(code))) {
+        error(field + '[x]', 'Pilih tepat satu Reference atau CodeableConcept yang valid.');
+      }
+      break;
+    }
+    case 'Procedure':
+      if (object(payload.performedPeriod) && !validTimestamp(payload.performedPeriod.end)) {
+        error('performedPeriod.end', 'Waktu selesai tindakan wajib diisi.');
+      }
       break;
     case 'Observation':
-      validateObservation(rawPayload, errors, warnings);
+      checkObservation(payload, error);
       break;
-    case 'MedicationDispense':
+    case 'Medication':
+      if (!nonempty(payload.extension) || !payload.extension.some(ext =>
+        object(ext) && ext.url === 'https://fhir.kemkes.go.id/r4/StructureDefinition/MedicationType' &&
+        concept(ext.valueCodeableConcept))) {
+        error('extension', 'Extension MedicationType wajib diisi.');
+      }
+      break;
     case 'MedicationAdministration':
+      if (('effectiveDateTime' in payload) === ('effectivePeriod' in payload) ||
+        ('effectivePeriod' in payload && !validField('Period', payload.effectivePeriod)) ||
+        ('effectiveDateTime' in payload && !validTimestamp(payload.effectiveDateTime))) {
+        error('effectiveDateTime', 'Pilih effectiveDateTime atau effectivePeriod dengan start yang valid.');
+      }
+      break;
     case 'MedicationStatement':
-      validateContextMedicationResource(rawPayload, resourceType, errors, warnings);
-      break;
-    case 'AllergyIntolerance':
-    case 'Immunization':
-    case 'NutritionOrder':
-    case 'EpisodeOfCare':
-    case 'RelatedPerson':
-      validatePatientReferenceResource(rawPayload, resourceType, errors, warnings);
-      break;
-    case 'Patient':
-    case 'Organization':
-    case 'Location':
-    case 'Bundle':
-      validateMasterAndBundle(rawPayload, errors, warnings);
-      break;
-    default:
-      validateGenericClinical(rawPayload, errors, warnings);
+      if (('medicationReference' in payload) === ('medicationCodeableConcept' in payload) ||
+        ('medicationReference' in payload
+          ? !object(payload.medicationReference) || !reference(payload.medicationReference.reference, 'Medication', bundleTypes)
+          : !concept(payload.medicationCodeableConcept))) {
+        error('medication[x]', 'Pilih satu medicationReference atau medicationCodeableConcept yang valid.');
+      }
       break;
   }
+}
 
+export function matchesWriteTarget(method: string, path: string, type: string): boolean {
+  const spec = Object.hasOwn(SATUSEHAT_RESOURCES, type) ? SATUSEHAT_RESOURCES[type] : undefined;
+  if (!spec || spec.format !== 'FHIR' || (method !== 'POST' && method !== 'PUT') || !spec.allowedMethods.includes(method)) return false;
+  if (type === 'Bundle') return path === '/';
+  const relative = path.replace(/^\//, '');
+  if (method === 'POST') return relative === type;
+  const [name, id, extra] = relative.split('/');
+  return name === type && extra === undefined && !!id && /^[A-Za-z0-9.-]{1,64}$/.test(id) && id !== '.' && id !== '..';
+}
+
+function checkBundle(payload: JsonObject, error: Report, warn: Report): void {
+  if (payload.type !== 'transaction' && payload.type !== 'batch') {
+    error('type', 'Validator mendukung Bundle transaction atau batch.');
+  }
+  if (!nonempty(payload.entry)) return;
+  const types = new Map<string, string>();
+  payload.entry.forEach((entry, i) => {
+    if (!object(entry)) return;
+    if (!text(entry.fullUrl) || !UUID.test(entry.fullUrl) || types.has(entry.fullUrl)) {
+      error(`entry[${i}].fullUrl`, 'Gunakan urn:uuid yang valid dan unik.');
+    } else if (object(entry.resource) && text(entry.resource.resourceType)) {
+      types.set(entry.fullUrl, entry.resource.resourceType);
+    }
+  });
+  payload.entry.forEach((entry, i) => {
+    const prefix = `entry[${i}]`;
+    if (!object(entry) || !object(entry.resource) || entry.resource.resourceType === 'Bundle') {
+      return error(`${prefix}.resource`, 'Isi resource yang didukung. Bundle bersarang tidak didukung.');
+    }
+    const request = entry.request;
+    if (!object(request) || !text(request.method) || !text(request.url) ||
+      !text(entry.resource.resourceType) || !matchesWriteTarget(request.method, request.url, entry.resource.resourceType)) {
+      error(`${prefix}.request`, 'Method POST/PUT dan URL harus sesuai dengan resource.');
+    }
+    const result = validateResource(entry.resource, types);
+    for (const issue of result.errors) error(`${prefix}.resource.${issue.path}`, issue.message);
+    for (const issue of result.warnings) warn(`${prefix}.resource.${issue.path}`, issue.message);
+  });
+}
+
+function validateResource(payload: JsonObject, bundleTypes?: Map<string, string>, hint?: string): PayloadValidationResult {
+  const errors: ValidationIssue[] = [];
+  const warnings: ValidationIssue[] = [];
+  const invalidPaths = new Set<string>();
+  const error: Report = (path, message) => {
+    if (invalidPaths.has(path)) return;
+    invalidPaths.add(path);
+    errors.push({ severity: 'error', path, message });
+  };
+  const warn: Report = (path, message) => warnings.push({ severity: 'warning', path, message });
+  const resourceType = text(payload.resourceType) ? payload.resourceType : hint ?? null;
+  const spec = resourceType && Object.hasOwn(SATUSEHAT_RESOURCES, resourceType) ? SATUSEHAT_RESOURCES[resourceType] : undefined;
+  if (!spec) {
+    error('resourceType', 'resourceType wajib diisi dan harus tersedia dalam katalog SATUSEHAT.');
+  } else if (hint && hint !== resourceType) {
+    error('resourceType', 'Tipe payload berbeda dari tipe yang dipilih.');
+  } else if (spec.format === 'FHIR' && !text(payload.resourceType)) {
+    error('resourceType', 'resourceType wajib diisi pada resource FHIR.');
+  } else {
+    for (const rule of spec.mandatoryFields) {
+      if (rule.required && rule.type !== 'choice') checkRequired(payload, rule, error, bundleTypes);
+    }
+    if (resourceType === 'Bundle') checkBundle(payload, error, warn);
+    else {
+      inspect(payload, '', error, warn, bundleTypes);
+      checkClinical(payload, error, warn, bundleTypes);
+    }
+  }
+  return { valid: errors.length === 0, resourceType, errors, warnings };
+}
+
+export function validateSatusehatPayload(rawPayload: unknown, resourceType?: string): PayloadValidationResult {
+  if (object(rawPayload)) return validateResource(rawPayload, undefined, resourceType);
   return {
-    valid: errors.length === 0,
-    resourceType,
-    errors,
-    warnings,
+    valid: false, resourceType: null, warnings: [],
+    errors: [{ severity: 'error', path: '$', message: 'Payload harus berupa JSON object FHIR R4.' }],
   };
 }

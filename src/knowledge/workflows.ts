@@ -1,6 +1,8 @@
-import type { SatusehatWorkflowSpec, WorkflowId } from '../types/satusehat.js';
+import { CORE_COLLECTIONS, collectionWorkflows } from './collectionWorkflows.js';
+import { COLLECTIONS, collectionSource } from './sources.js';
+import type { CoreWorkflowId, SatusehatWorkflowSpec, WorkflowId } from '../types/satusehat.js';
 
-export const SATUSEHAT_WORKFLOWS: Record<WorkflowId, SatusehatWorkflowSpec> = {
+const core: Record<CoreWorkflowId, SatusehatWorkflowSpec> = {
   master_org_location: {
     id: 'master_org_location',
     title: 'Setup Master Organization & Location Fasyankes (Prasyarat Satu Kali)',
@@ -193,7 +195,7 @@ export const SATUSEHAT_WORKFLOWS: Record<WorkflowId, SatusehatWorkflowSpec> = {
         endpointPath: '/fhir-r4/v1/Encounter/{encounterId}',
         requiredReferences: ['Condition/{primaryConditionId}'],
         terminologyUsed: ['diagnosis-role (DD)'],
-        keyRules: ['status=finished, period.end (+07:00), statusHistory lengkap, diagnosis[] terisi.'],
+        keyRules: ['status=finished, period.end (UTC +00:00), statusHistory lengkap, diagnosis[] terisi.'],
       },
     ],
     commonPitfalls: ['Menutup Encounter tanpa diagnosis[] atau lupa mengisi period.end.'],
@@ -329,7 +331,7 @@ export const SATUSEHAT_WORKFLOWS: Record<WorkflowId, SatusehatWorkflowSpec> = {
         endpointPath: '/fhir-r4/v1/Specimen',
         requiredReferences: ['Patient/{ihs}', 'ServiceRequest/{srId}'],
         terminologyUsed: ['SNOMED-CT jenis spesimen'],
-        keyRules: ['Isi collection.collectedDateTime dan receivedTime (+07:00).'],
+        keyRules: ['Isi collection.collectedDateTime dan receivedTime (UTC +00:00).'],
       },
       {
         stepNumber: 3,
@@ -613,7 +615,7 @@ export const SATUSEHAT_WORKFLOWS: Record<WorkflowId, SatusehatWorkflowSpec> = {
         endpointPath: '/fhir-r4/v1/Immunization',
         requiredReferences: ['Patient/{ihs}', 'Encounter/{encounterId}', 'Practitioner/{vaccinatorIhs}'],
         terminologyUsed: ['http://sys-ids.kemkes.go.id/kfa', 'protocolApplied.doseNumberPositiveInt'],
-        keyRules: ['Isi status=completed, vaccineCode (KFA), lotNumber, expirationDate, occurrenceDateTime (+07:00), dan doseNumberPositiveInt.'],
+        keyRules: ['Isi status=completed, vaccineCode (KFA), lotNumber, expirationDate, occurrenceDateTime (UTC +00:00), dan doseNumberPositiveInt.'],
       },
     ],
     commonPitfalls: ['Lupa mengisi protocolApplied.doseNumberPositiveInt (dosis ke-1/2/3) atau lotNumber vaksin.'],
@@ -736,6 +738,16 @@ export const SATUSEHAT_WORKFLOWS: Record<WorkflowId, SatusehatWorkflowSpec> = {
   },
 };
 
+for (const [id, key] of Object.entries(CORE_COLLECTIONS)) {
+  const flow = core[id as CoreWorkflowId];
+  flow.collection = collectionSource(key);
+  flow.resources = COLLECTIONS[key]!.resources;
+}
+
+export const SATUSEHAT_WORKFLOWS = {
+  ...core, ...Object.fromEntries(collectionWorkflows().map(flow => [flow.id, flow])),
+} as Record<WorkflowId, SatusehatWorkflowSpec>;
+
 export function listWorkflowSummaries(): Array<{
   id: WorkflowId;
   title: string;
@@ -744,6 +756,7 @@ export function listWorkflowSummaries(): Array<{
   usesEpisodeOfCare?: boolean;
   summary: string;
   stepCount: number;
+  collection?: string;
 }> {
   return Object.values(SATUSEHAT_WORKFLOWS).map((wf) => ({
     id: wf.id,
@@ -753,5 +766,6 @@ export function listWorkflowSummaries(): Array<{
     usesEpisodeOfCare: wf.usesEpisodeOfCare,
     summary: wf.summary,
     stepCount: wf.steps.length,
+    collection: wf.collection?.key,
   }));
 }

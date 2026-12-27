@@ -1,0 +1,6840 @@
+{
+  "pages": {
+    "Account": {
+      "path": "account/",
+      "revision": "Terakhir disunting pada 15 Desember 2024",
+      "fields": [
+        "coverage.coverage",
+        "coverage.priority",
+        "coverage[i]",
+        "description",
+        "guarantor.onHold",
+        "guarantor.party",
+        "guarantor.period",
+        "guarantor[i]",
+        "identifier[i]",
+        "name",
+        "owner",
+        "partOf",
+        "servicePeriod",
+        "status",
+        "subject[i]",
+        "type",
+        "type.coding"
+      ],
+      "marked": [
+        "coverage.coverage",
+        "guarantor.party",
+        "status"
+      ]
+    },
+    "AllergyIntolerance": {
+      "path": "allergy-intolerance/",
+      "revision": "Terakhir disunting pada 15 Desember 2024",
+      "fields": [
+        "asserter",
+        "category[i]",
+        "clinicalStatus",
+        "clinicalStatus.coding",
+        "code",
+        "code.coding",
+        "criticality",
+        "encounter",
+        "identifier[i]",
+        "identifier[i].system",
+        "identifier[i].use",
+        "identifier[i].value",
+        "lastOccurrence",
+        "note[i]",
+        "onsetAge",
+        "onsetDateTime",
+        "onsetPeriod",
+        "onsetPeriod.end",
+        "onsetPeriod.start",
+        "onsetRange",
+        "onsetString",
+        "onset[x]",
+        "patient",
+        "reaction.description",
+        "reaction.exposureRoute",
+        "reaction.exposureRoute.coding",
+        "reaction.manifestation.coding",
+        "reaction.manifestation[i]",
+        "reaction.note[i]",
+        "reaction.onset",
+        "reaction.severity",
+        "reaction.substance",
+        "reaction.substance.coding",
+        "reaction[i]",
+        "recordedDate",
+        "recorder",
+        "type",
+        "verificationStatus",
+        "verificationStatus.coding"
+      ],
+      "marked": [
+        "category[i]",
+        "code",
+        "patient",
+        "reaction.manifestation[i]"
+      ]
+    },
+    "BillingStatus": {
+      "path": "billing-status/",
+      "revision": "Terakhir disunting pada 15 Desember 2024",
+      "fields": [
+        "identifier",
+        "insurer",
+        "recipient",
+        "request",
+        "status",
+        "subject"
+      ],
+      "marked": []
+    },
+    "BiologicallyDerivedProduct": {
+      "path": "biologically-derived-product/",
+      "revision": "Terakhir disunting pada 1 Desember 2026",
+      "fields": [
+        "collection.collectedDateTime",
+        "collection.source",
+        "extension.destructionDate",
+        "extension.destructionReason",
+        "extension.expirationDate",
+        "extension.statusDetail",
+        "identifier",
+        "note",
+        "processing.timeDateTime",
+        "productCategory",
+        "productCode",
+        "quantity.extension.valueQuantity.code",
+        "quantity.extension.valueQuantity.value",
+        "status"
+      ],
+      "marked": [
+        "collection.collectedDateTime",
+        "collection.source",
+        "identifier",
+        "processing.timeDateTime",
+        "productCategory",
+        "productCode",
+        "quantity.extension.valueQuantity.code",
+        "quantity.extension.valueQuantity.value",
+        "status"
+      ]
+    },
+    "BodyStructure": {
+      "path": "body-structure/",
+      "revision": "Terakhir disunting pada 6 November 2026",
+      "fields": [
+        "location",
+        "locationQualifier"
+      ],
+      "marked": []
+    },
+    "CarePlan": {
+      "path": "care-plan/",
+      "revision": "Terakhir disunting pada 15 Desember 2024",
+      "fields": [
+        "activity-detail-code",
+        "activity.detail",
+        "activity.detail.code.coding",
+        "activity.detail.dailyAmount",
+        "activity.detail.description",
+        "activity.detail.doNotPerform",
+        "activity.detail.goal[i]",
+        "activity.detail.instantiatesCanonical[i]",
+        "activity.detail.instantiatesUri[i]",
+        "activity.detail.kind",
+        "activity.detail.location",
+        "activity.detail.performer[i]",
+        "activity.detail.productCodeableConcept",
+        "activity.detail.productCodeableConcept.coding",
+        "activity.detail.productReference",
+        "activity.detail.product[x]",
+        "activity.detail.quantity",
+        "activity.detail.reasonCode.coding",
+        "activity.detail.reasonCode[i]",
+        "activity.detail.reasonReference[i]",
+        "activity.detail.scheduledPeriod",
+        "activity.detail.scheduledString",
+        "activity.detail.scheduledTiming",
+        "activity.detail.scheduled[x]",
+        "activity.detail.status",
+        "activity.detail.statusReason",
+        "activity.detail.statusReason.coding",
+        "activity.outcomeCodeableConcept.coding",
+        "activity.outcomeCodeableConcept[i]",
+        "activity.outcomeReference[i]",
+        "activity.progress[i]",
+        "activity.reference",
+        "activity[i]",
+        "addresses[i]",
+        "author",
+        "basedOn[i]",
+        "careTeam[i]",
+        "category.coding",
+        "category[i]",
+        "contributor[i]",
+        "created",
+        "description",
+        "encounter",
+        "goal[i]",
+        "identifier[i]",
+        "identifier[i].system",
+        "identifier[i].use",
+        "identifier[i].value",
+        "instantiatesCanonical[i]",
+        "instantiatesUri[i]",
+        "intent",
+        "note[i]",
+        "partOf[i]",
+        "period",
+        "replaces[i]",
+        "status",
+        "subject",
+        "supportingInfo[i]",
+        "title"
+      ],
+      "marked": [
+        "activity.detail.status",
+        "intent",
+        "status",
+        "subject"
+      ]
+    },
+    "ChargeItem": {
+      "path": "charge-item/",
+      "revision": "Terakhir disunting pada 15 Desember 2024",
+      "fields": [
+        "account[i]",
+        "bodysite.coding",
+        "bodysite[i]",
+        "code",
+        "code.coding",
+        "context",
+        "costCenter",
+        "definitionCanonical[i]",
+        "definitionUri[i]",
+        "enteredDate",
+        "enterer",
+        "extension.chargeItemResponse.coverage",
+        "extension.chargeItemResponse.excess",
+        "extension.chargeItemResponse.factorOverride",
+        "extension.chargeItemResponse.identifier",
+        "extension.chargeItemResponse.overrideReason",
+        "extension.chargeItemResponse.payor",
+        "extension.chargeItemResponse.quantity",
+        "extension.chargeItemResponse.sequence",
+        "extension.chargeItemResponse.status",
+        "extension.chargeItemResponse.total",
+        "extension.chargeItemResponse.unitPriceOverride",
+        "extension.totalPrice",
+        "extension.unitPrice",
+        "factorOverride",
+        "identifier[i]",
+        "note[i]",
+        "occurrenceDateTime",
+        "occurrencePeriod",
+        "occurrenceTiming",
+        "occurrence[x]",
+        "overrideReason",
+        "partOf[i]",
+        "performer.actor",
+        "performer.function",
+        "performer.function.coding",
+        "performer[i]",
+        "performingOrganization",
+        "priceOverride",
+        "productCodeableConcept",
+        "productReference",
+        "product[x]",
+        "quantity",
+        "reason.coding",
+        "reason[i]",
+        "requestingOrganization",
+        "service[i]",
+        "status",
+        "subject",
+        "supportingInformation[i]"
+      ],
+      "marked": [
+        "code",
+        "code.coding",
+        "performer.actor",
+        "status",
+        "subject"
+      ]
+    },
+    "ChargeItemDefinition": {
+      "path": "charge-item-definition/",
+      "revision": "Terakhir disunting pada 15 Desember 2024",
+      "fields": [
+        "applicability",
+        "applicability.description",
+        "applicability.expression",
+        "applicability.language",
+        "approvalDate",
+        "code",
+        "contact",
+        "copyright",
+        "date",
+        "derivedFromUri",
+        "description",
+        "effectivePeriod",
+        "experimental",
+        "identifier",
+        "instance",
+        "jurisdiction",
+        "lastReviewDate",
+        "partOf",
+        "propertyGroup",
+        "propertyGroup.applicability",
+        "propertyGroup.priceComponent",
+        "propertyGroup.priceComponent.amount",
+        "propertyGroup.priceComponent.code",
+        "propertyGroup.priceComponent.factor",
+        "propertyGroup.priceComponent.type",
+        "publisher",
+        "replaces",
+        "status",
+        "title",
+        "url",
+        "useContext",
+        "version"
+      ],
+      "marked": []
+    },
+    "ChargeItemResponse": {
+      "path": "charge-item-response/",
+      "revision": "Terakhir disunting pada 15 Desember 2024",
+      "fields": [
+        "chargeItem",
+        "coverage",
+        "encounter",
+        "excess",
+        "factorOverride",
+        "identifier",
+        "overrideReason",
+        "payor",
+        "quantity",
+        "status",
+        "subject",
+        "total",
+        "unitPriceOverride"
+      ],
+      "marked": []
+    },
+    "Claim": {
+      "path": "claim/",
+      "revision": "Terakhir disunting pada 15 Desember 2024",
+      "fields": [
+        "accident",
+        "accident.date",
+        "accident.locationAddress",
+        "accident.locationReference",
+        "accident.location[x]",
+        "accident.type",
+        "accident.type.coding",
+        "billablePeriod",
+        "careTeam.provider",
+        "careTeam.qualification",
+        "careTeam.qualification.coding",
+        "careTeam.responsible",
+        "careTeam.role",
+        "careTeam.role.coding",
+        "careTeam.sequence",
+        "careTeam[i]",
+        "created",
+        "diagnosis.diagnosisCodeableConcept",
+        "diagnosis.diagnosisCodeableConcept.coding",
+        "diagnosis.diagnosisReference",
+        "diagnosis.diagnosis[x]",
+        "diagnosis.onAdmission",
+        "diagnosis.onAdmission.coding",
+        "diagnosis.packageCode",
+        "diagnosis.packageCode.coding",
+        "diagnosis.sequence",
+        "diagnosis.type[i]",
+        "diagnosis.type[i].coding",
+        "diagnosis[i]",
+        "enterer",
+        "facility",
+        "fundsReserve",
+        "fundsReserve.coding",
+        "identifier[i]",
+        "insurance.businessArrangement",
+        "insurance.claimResponse",
+        "insurance.coverage",
+        "insurance.focal",
+        "insurance.identifier",
+        "insurance.preAuthRef[i]",
+        "insurance.sequence",
+        "insurance[i]",
+        "insurer",
+        "item.bodySite",
+        "item.bodySite.coding",
+        "item.careTeamSequence[i]",
+        "item.category",
+        "item.category.coding",
+        "item.detail.category",
+        "item.detail.category.coding",
+        "item.detail.factor",
+        "item.detail.modifier[i]",
+        "item.detail.modifier[i].coding",
+        "item.detail.net",
+        "item.detail.productOrService",
+        "item.detail.productOrService.coding",
+        "item.detail.programCode[i]",
+        "item.detail.programCode[i].coding",
+        "item.detail.quantity",
+        "item.detail.revenue",
+        "item.detail.revenue.coding",
+        "item.detail.sequence",
+        "item.detail.subDetail.category",
+        "item.detail.subDetail.category.coding",
+        "item.detail.subDetail.factor",
+        "item.detail.subDetail.modifier[i]",
+        "item.detail.subDetail.modifier[i].coding",
+        "item.detail.subDetail.net",
+        "item.detail.subDetail.productOrService",
+        "item.detail.subDetail.productOrService.coding",
+        "item.detail.subDetail.programCode[i]",
+        "item.detail.subDetail.programCode[i].coding",
+        "item.detail.subDetail.quantity",
+        "item.detail.subDetail.revenue",
+        "item.detail.subDetail.revenue.coding",
+        "item.detail.subDetail.sequence",
+        "item.detail.subDetail.udi[i]",
+        "item.detail.subDetail.unitPrice",
+        "item.detail.subDetail[i]",
+        "item.detail.udi[i]",
+        "item.detail.unitPrice",
+        "item.detail[i]",
+        "item.diagnosisSequence[i]",
+        "item.encounter[i]",
+        "item.factor",
+        "item.informationSequence[i]",
+        "item.locationAddress",
+        "item.locationCodeableConcept",
+        "item.locationCodeableConcept.coding",
+        "item.locationReference",
+        "item.location[x]",
+        "item.modifier[i]",
+        "item.modifier[i].coding",
+        "item.net",
+        "item.procedureSequence[i]",
+        "item.productOrService",
+        "item.productOrService.coding",
+        "item.programCode[i]",
+        "item.programCode[i].coding",
+        "item.quantity",
+        "item.revenue",
+        "item.revenue.coding",
+        "item.sequence",
+        "item.servicedDate",
+        "item.servicedPeriod",
+        "item.serviced[x]",
+        "item.subSite[i]",
+        "item.subSite[i].coding",
+        "item.udi[i]",
+        "item.unitPrice",
+        "item[i]",
+        "originalPrescription",
+        "patient",
+        "payee",
+        "payee.party",
+        "payee.type",
+        "payee.type.coding",
+        "prescription",
+        "priority",
+        "priority.coding",
+        "procedure.date",
+        "procedure.procedureCodeableConcept",
+        "procedure.procedureCodeableConcept.coding",
+        "procedure.procedureReference",
+        "procedure.procedure[x]",
+        "procedure.sequence",
+        "procedure.type[i]",
+        "procedure.type[i].coding",
+        "procedure.udi[i]",
+        "procedure[i]",
+        "provider",
+        "referral",
+        "related.claim",
+        "related.reference",
+        "related.relationship",
+        "related.relationship.coding",
+        "related[i]",
+        "status",
+        "subType",
+        "subType.coding",
+        "supportingInfo.category",
+        "supportingInfo.category.coding",
+        "supportingInfo.code",
+        "supportingInfo.code.coding",
+        "supportingInfo.reason",
+        "supportingInfo.reason.coding",
+        "supportingInfo.sequence",
+        "supportingInfo.timingDate",
+        "supportingInfo.timingPeriod",
+        "supportingInfo.timing[x]",
+        "supportingInfo.valueAttachment",
+        "supportingInfo.valueBoolean",
+        "supportingInfo.valueQuantity",
+        "supportingInfo.valueReference",
+        "supportingInfo.valueString",
+        "supportingInfo.value[x]",
+        "supportingInfo[i]",
+        "total",
+        "type",
+        "type.coding",
+        "use"
+      ],
+      "marked": [
+        "accident.date",
+        "careTeam.provider",
+        "careTeam.sequence",
+        "created",
+        "diagnosis.diagnosis[x]",
+        "diagnosis.sequence",
+        "insurance.coverage",
+        "insurance.focal",
+        "insurance.sequence",
+        "insurance[i]",
+        "item.detail.productOrService",
+        "item.detail.productOrService.coding",
+        "item.detail.sequence",
+        "item.detail.subDetail.productOrService",
+        "item.detail.subDetail.productOrService.coding",
+        "item.detail.subDetail.sequence",
+        "item.productOrService",
+        "item.productOrService.coding",
+        "item.sequence",
+        "patient",
+        "payee.type",
+        "payee.type.coding",
+        "priority",
+        "priority.coding",
+        "procedure.procedure[x]",
+        "procedure.sequence",
+        "provider",
+        "status",
+        "supportingInfo.category",
+        "supportingInfo.category.coding",
+        "supportingInfo.sequence",
+        "type",
+        "type.coding",
+        "use"
+      ]
+    },
+    "ClaimResponse": {
+      "path": "claim-response/",
+      "revision": "Terakhir disunting pada 15 Desember 2024",
+      "fields": [
+        "addItem.adjudication[i]",
+        "addItem.bodySite",
+        "addItem.bodySite.coding",
+        "addItem.detail.adjudication[i]",
+        "addItem.detail.factor",
+        "addItem.detail.modifier[i]",
+        "addItem.detail.modifier[i].coding",
+        "addItem.detail.net",
+        "addItem.detail.noteNumber[i]",
+        "addItem.detail.productOrService",
+        "addItem.detail.productOrService.coding",
+        "addItem.detail.quantity",
+        "addItem.detail.subDetail.adjudication[i]",
+        "addItem.detail.subDetail.factor",
+        "addItem.detail.subDetail.modifier[i]",
+        "addItem.detail.subDetail.modifier[i].coding",
+        "addItem.detail.subDetail.net",
+        "addItem.detail.subDetail.noteNumber[i]",
+        "addItem.detail.subDetail.productOrService",
+        "addItem.detail.subDetail.productOrService.coding",
+        "addItem.detail.subDetail.quantity",
+        "addItem.detail.subDetail.unitPrice",
+        "addItem.detail.subDetail[i]",
+        "addItem.detail.unitPrice",
+        "addItem.detailSequence[i]",
+        "addItem.detail[i]",
+        "addItem.factor",
+        "addItem.itemSequence[i]",
+        "addItem.locationAddress",
+        "addItem.locationCodeableConcept",
+        "addItem.locationCodeableConcept.coding",
+        "addItem.locationReference",
+        "addItem.location[x]",
+        "addItem.modifier[i]",
+        "addItem.modifier[i].coding",
+        "addItem.net",
+        "addItem.noteNumber[i]",
+        "addItem.productOrService",
+        "addItem.productOrService.coding",
+        "addItem.programCode[i]",
+        "addItem.programCode[i].coding",
+        "addItem.provider[i]",
+        "addItem.quantity",
+        "addItem.servicedDate",
+        "addItem.servicedPeriod",
+        "addItem.serviced[x]",
+        "addItem.subSite[i]",
+        "addItem.subSite[i].coding",
+        "addItem.subdetailSequence[i]",
+        "addItem.unitPrice",
+        "addItem[i]",
+        "adjudication[i]",
+        "communicationRequest[i]",
+        "created",
+        "disposition",
+        "error.code",
+        "error.detailSequence",
+        "error.itemSequence",
+        "error.subDetailSequence",
+        "error[i]",
+        "form",
+        "formCode",
+        "formCode.coding",
+        "fundsReserve",
+        "fundsReserve.coding",
+        "identifier[i]",
+        "insurance.businessArrangement",
+        "insurance.claimResponse",
+        "insurance.coverage",
+        "insurance.focal",
+        "insurance.sequence",
+        "insurance[i]",
+        "insurer",
+        "item.adjudication.amount",
+        "item.adjudication.category",
+        "item.adjudication.category.coding",
+        "item.adjudication.reason",
+        "item.adjudication.reason.coding",
+        "item.adjudication.value",
+        "item.adjudication[i]",
+        "item.detail.adjudication[i]",
+        "item.detail.detailSequence",
+        "item.detail.noteNumber[i]",
+        "item.detail.subDetail.adjudication[i]",
+        "item.detail.subDetail.noteNumber[i]",
+        "item.detail.subDetail.subDetailSequence",
+        "item.detail.subDetail[i]",
+        "item.detail[i]",
+        "item.itemSequence",
+        "item.noteNumber[i]",
+        "item[i]",
+        "outcome",
+        "patient",
+        "payeeType",
+        "payeeType.coding",
+        "payment",
+        "payment.adjustment",
+        "payment.adjustmentReason",
+        "payment.amount",
+        "payment.date",
+        "payment.identifier",
+        "payment.type",
+        "payment.type.coding",
+        "preAuthPeriod",
+        "preAuthRef",
+        "processNote.language",
+        "processNote.number",
+        "processNote.text",
+        "processNote.type",
+        "processNote[i]",
+        "request",
+        "requestor",
+        "status",
+        "subType",
+        "subType.coding",
+        "total.amount",
+        "total.category",
+        "total.category.coding",
+        "total[i]",
+        "type",
+        "type.coding",
+        "use"
+      ],
+      "marked": [
+        "addItem.adjudication[i]",
+        "addItem.detail.adjudication[i]",
+        "addItem.detail.productOrService",
+        "addItem.detail.productOrService.coding",
+        "addItem.detail.subDetail.adjudication[i]",
+        "addItem.detail.subDetail.productOrService",
+        "addItem.detail.subDetail.productOrService.coding",
+        "addItem.productOrService",
+        "addItem.productOrService.coding",
+        "created",
+        "error.code",
+        "insurance.coverage",
+        "insurance.focal",
+        "insurance.sequence",
+        "insurer",
+        "item.adjudication.category",
+        "item.adjudication.category.coding",
+        "item.adjudication[i]",
+        "item.detail.adjudication[i]",
+        "item.detail.detailSequence",
+        "item.detail.subDetail.subDetailSequence",
+        "item.itemSequence",
+        "outcome",
+        "patient",
+        "payment.amount",
+        "payment.type",
+        "payment.type.coding",
+        "processNote.text",
+        "status",
+        "total.amount",
+        "total.category",
+        "total.category.coding",
+        "type",
+        "type.coding",
+        "use"
+      ]
+    },
+    "ClinicalImpression": {
+      "path": "clinical-impression/",
+      "revision": "Terakhir disunting pada 15 Desember 2024",
+      "fields": [
+        "assessor",
+        "code",
+        "code.coding",
+        "code.text",
+        "date",
+        "description",
+        "effective.effectiveDateTime",
+        "effective.effectivePeriod",
+        "effective.effectivePeriod.end",
+        "effective.effectivePeriod.start",
+        "effective[x]",
+        "encounter",
+        "finding.basis",
+        "finding.item.CodeableConcept.coding",
+        "finding.item.CodeableConcept.text",
+        "finding.itemCodeableConcept",
+        "finding.itemReference",
+        "finding[i]",
+        "identifier[i]",
+        "identifier[i].system",
+        "identifier[i].use",
+        "identifier[i].value",
+        "investigation.code",
+        "investigation.item[i]",
+        "investigation[i]",
+        "note[i]",
+        "previous",
+        "problem[i]",
+        "prognosisCodeableConcept.text",
+        "prognosisCodeableConcept[i]",
+        "prognosisCodeableConcept[i].coding",
+        "prognosisReference[i]",
+        "protocol[i]",
+        "status",
+        "statusReason",
+        "statusReason.coding",
+        "statusReason.text",
+        "subject",
+        "subject.display",
+        "subject.reference",
+        "summary",
+        "supportingInfo[i]"
+      ],
+      "marked": [
+        "encounter",
+        "investigation.code",
+        "prognosisCodeableConcept[i]",
+        "status",
+        "subject"
+      ]
+    },
+    "Composition": {
+      "path": "composition/",
+      "revision": "Terakhir disunting pada 15 Desember 2024",
+      "fields": [
+        "attester.mode",
+        "attester.party",
+        "attester.time",
+        "attester[i]",
+        "author[i]",
+        "category[i]",
+        "category[i].coding",
+        "confidentiality",
+        "custodian",
+        "date",
+        "encounter",
+        "event.code[i]",
+        "event.detail[i]",
+        "event.period",
+        "event[i]",
+        "identifier",
+        "identifier.system",
+        "identifier.use",
+        "identifier.value",
+        "relatesTo.code",
+        "relatesTo.target.targetIdentifier",
+        "relatesTo.target.targetReference",
+        "relatesTo.target[x]",
+        "relatesTo[i]",
+        "section.author[i]",
+        "section.code",
+        "section.code.coding",
+        "section.emptyReason",
+        "section.emptyReason.coding",
+        "section.entry[i]",
+        "section.focus",
+        "section.mode",
+        "section.orderedBy",
+        "section.orderedBy.coding",
+        "section.section[i]",
+        "section.text",
+        "section.text.div",
+        "section.text.status",
+        "section.title",
+        "section[i]",
+        "status",
+        "subject",
+        "title",
+        "type",
+        "type.coding"
+      ],
+      "marked": [
+        "attester.mode",
+        "author[i]",
+        "date",
+        "relatesTo.code",
+        "relatesTo.target[x]",
+        "status",
+        "subject",
+        "title",
+        "type",
+        "type.coding"
+      ]
+    },
+    "Condition": {
+      "path": "condition/",
+      "revision": "Terakhir disunting pada 15 Desember 2024",
+      "fields": [
+        "Period.end",
+        "Period.start",
+        "abatementAge",
+        "abatementDateTime",
+        "abatementPeriod",
+        "abatementPeriod.end",
+        "abatementPeriod.start",
+        "abatementRange",
+        "abatementString",
+        "abatement[x]",
+        "asserter",
+        "bodySite[i]",
+        "bodySite[i].coding",
+        "category[i]",
+        "category[i].coding",
+        "clinicalStatus",
+        "clinicalStatus.coding",
+        "code",
+        "code[i].coding",
+        "encounter",
+        "evidence.code[i]",
+        "evidence.detail[i]",
+        "evidence[i]",
+        "identifier[i]",
+        "identifier[i].system",
+        "identifier[i].use",
+        "identifier[i].value",
+        "note[i]",
+        "onsetAge",
+        "onsetDateTime",
+        "onsetPeriod",
+        "onsetRange",
+        "onsetString",
+        "onset[x]",
+        "recordedDate",
+        "recorder",
+        "severity",
+        "severity.coding",
+        "stage.assessment[i]",
+        "stage.summary",
+        "stage.type",
+        "stage[i]",
+        "subject",
+        "verificationStatus",
+        "verificationStatus.coding"
+      ],
+      "marked": [
+        "code",
+        "encounter",
+        "subject"
+      ]
+    },
+    "Coverage": {
+      "path": "coverage/",
+      "revision": "Terakhir disunting pada 15 Desember 2024",
+      "fields": [
+        "beneficiary",
+        "class.name",
+        "class.type",
+        "class.type.coding",
+        "class.value",
+        "class[i]",
+        "contract[i]",
+        "costToBeneficiary.exception.period",
+        "costToBeneficiary.exception.type",
+        "costToBeneficiary.exception.type.coding",
+        "costToBeneficiary.exception[i]",
+        "costToBeneficiary.type",
+        "costToBeneficiary.type.coding",
+        "costToBeneficiary.valueMoney",
+        "costToBeneficiary.valueQuantity",
+        "costToBeneficiary.value[x]",
+        "costToBeneficiary[i]",
+        "dependent",
+        "extension.primaryCareProvider",
+        "identifier[i]",
+        "network",
+        "order",
+        "payor[i]",
+        "period",
+        "policyHolder",
+        "relationship",
+        "relationship.coding",
+        "status",
+        "subrogation",
+        "subscriber",
+        "subscriberId",
+        "type",
+        "type.coding"
+      ],
+      "marked": [
+        "beneficiary",
+        "class.type",
+        "class.type.coding",
+        "class.value",
+        "costToBeneficiary.exception.type",
+        "costToBeneficiary.exception.type.coding",
+        "costToBeneficiary.value[x]",
+        "payor[i]",
+        "status"
+      ]
+    },
+    "CoverageEligibilityRequest": {
+      "path": "coverage-eligibility-request/",
+      "revision": "Terakhir disunting pada 15 Desember 2024",
+      "fields": [
+        "created",
+        "enterer",
+        "facility",
+        "identifier[i]",
+        "insurance.businessArrangement",
+        "insurance.coverage",
+        "insurance.focal",
+        "insurance[i]",
+        "insurer",
+        "item.category",
+        "item.category.coding",
+        "item.detail[i]",
+        "item.diagnosis.diagnosisCodeableConcept",
+        "item.diagnosis.diagnosisReference",
+        "item.diagnosis.diagnosis[x]",
+        "item.diagnosis[i]",
+        "item.facility",
+        "item.modifier[i]",
+        "item.modifier[i].coding",
+        "item.productOrService",
+        "item.productOrService.coding",
+        "item.provider",
+        "item.quantity",
+        "item.supportingInfoSequence[i]",
+        "item.unitPrice",
+        "item[i]",
+        "patient",
+        "priority",
+        "priority.coding",
+        "provider",
+        "purpose[i]",
+        "servicedDate",
+        "servicedPeriod",
+        "serviced[x]",
+        "status",
+        "supportingInfo.appliesToAll",
+        "supportingInfo.information",
+        "supportingInfo.sequence",
+        "supportingInfo[i]"
+      ],
+      "marked": [
+        "created",
+        "insurance.coverage",
+        "insurer",
+        "patient",
+        "purpose[i]",
+        "status",
+        "supportingInfo.information",
+        "supportingInfo.sequence"
+      ]
+    },
+    "CoverageEligibilityResponse": {
+      "path": "coverage-eligibility-response/",
+      "revision": "Terakhir disunting pada 15 Desember 2024",
+      "fields": [
+        "created",
+        "disposition",
+        "error.code",
+        "error.code.coding",
+        "error[i]",
+        "extension.eligibilityStatus",
+        "extension.excessStatement",
+        "extension.excesspolicyClass",
+        "extension.policyClass",
+        "form",
+        "form.coding",
+        "identifier[i]",
+        "insurance.benefitPeriod",
+        "insurance.coverage",
+        "insurance.inforce",
+        "insurance.item.authorizationRequired",
+        "insurance.item.authorizationSupporting[i]",
+        "insurance.item.authorizationSupporting[i].coding",
+        "insurance.item.authorizationUrl",
+        "insurance.item.benefit.allowedMoney",
+        "insurance.item.benefit.allowedString",
+        "insurance.item.benefit.allowedUnsignedInt",
+        "insurance.item.benefit.allowed[x]",
+        "insurance.item.benefit.type",
+        "insurance.item.benefit.type.coding",
+        "insurance.item.benefit.usedMoney",
+        "insurance.item.benefit.usedString",
+        "insurance.item.benefit.usedUnsignedInt",
+        "insurance.item.benefit.used[x]",
+        "insurance.item.benefit[i]",
+        "insurance.item.category",
+        "insurance.item.category.coding",
+        "insurance.item.description",
+        "insurance.item.excluded",
+        "insurance.item.modifier[i]",
+        "insurance.item.modifier[i].coding",
+        "insurance.item.name",
+        "insurance.item.network",
+        "insurance.item.network.coding",
+        "insurance.item.productOrService",
+        "insurance.item.productOrService.coding",
+        "insurance.item.provider",
+        "insurance.item.term",
+        "insurance.item.term.coding",
+        "insurance.item.unit",
+        "insurance.item.unit.coding",
+        "insurance.item[i]",
+        "insurance[i]",
+        "insurer",
+        "outcome",
+        "patient",
+        "preAuthRef",
+        "purpose[i]",
+        "request",
+        "requestor",
+        "servicedDate",
+        "servicedPeriod",
+        "serviced[x]",
+        "status"
+      ],
+      "marked": [
+        "created",
+        "error.code",
+        "error.code.coding",
+        "insurance.coverage",
+        "insurance.item.benefit.type",
+        "insurance.item.benefit.type.coding",
+        "insurer",
+        "outcome",
+        "patient",
+        "purpose[i]",
+        "request",
+        "status"
+      ]
+    },
+    "Device": {
+      "path": "device/",
+      "revision": "Terakhir disunting pada 30 Oktober 2026",
+      "fields": [
+        "contact",
+        "definition",
+        "deviceName",
+        "deviceName.name",
+        "deviceName.type",
+        "distinctIdentifier",
+        "expirationDate",
+        "identifier",
+        "location",
+        "lotNumber",
+        "manufactureDate",
+        "manufacturer",
+        "modelNumber",
+        "note",
+        "owner",
+        "parent",
+        "partNumber",
+        "patient",
+        "property",
+        "property.type",
+        "property.valueCode",
+        "property.valueQuantity",
+        "safety",
+        "serialNumber",
+        "specialization",
+        "specialization.systemType",
+        "specialization.version",
+        "status",
+        "statusReason",
+        "type",
+        "udiCarrier",
+        "udiCarrier.carrierAIDC",
+        "udiCarrier.carrierHRF",
+        "udiCarrier.deviceIdentifier",
+        "udiCarrier.entryType",
+        "udiCarrier.issuer",
+        "udiCarrier.jurisdiction",
+        "url",
+        "version",
+        "version.component",
+        "version.type",
+        "version.value"
+      ],
+      "marked": [
+        "deviceName.name",
+        "deviceName.type",
+        "type"
+      ]
+    },
+    "DeviceDispense": {
+      "path": "device-dispense/",
+      "revision": "Terakhir disunting pada 6 November 2026",
+      "fields": [
+        "basedOn",
+        "category",
+        "context",
+        "destination",
+        "device",
+        "eventHistory",
+        "identifier",
+        "location",
+        "note",
+        "partOf",
+        "performer",
+        "performer.actor",
+        "performer.function",
+        "quantity",
+        "status",
+        "statusReason",
+        "subject",
+        "supportingInformation",
+        "type",
+        "whenHandedOver",
+        "whenPrepared"
+      ],
+      "marked": [
+        "basedOn",
+        "device",
+        "status",
+        "subject"
+      ]
+    },
+    "DeviceRequest": {
+      "path": "device-request/",
+      "revision": "Terakhir disunting pada 6 November 2026",
+      "fields": [
+        "authoredOn",
+        "basedOn",
+        "code[x]",
+        "encounter",
+        "groupIdentifier",
+        "identifier",
+        "instantiatesCanonical",
+        "instantiatesUri",
+        "insurance",
+        "intent",
+        "note",
+        "occurrence[x]",
+        "parameter",
+        "parameter.code",
+        "parameter.value[x]",
+        "performer",
+        "performerType",
+        "priorRequest",
+        "priority",
+        "reasonCode",
+        "reasonReference",
+        "relevantHistory",
+        "requester",
+        "status",
+        "subject",
+        "supportingInfo"
+      ],
+      "marked": [
+        "code[x]",
+        "encounter",
+        "intent",
+        "subject"
+      ]
+    },
+    "DeviceUseStatement": {
+      "path": "device-use-statement/",
+      "revision": "Terakhir disunting pada 6 November 2026",
+      "fields": [
+        "basedOn",
+        "bodySite",
+        "derivedFrom",
+        "device",
+        "identifier",
+        "note",
+        "reasonCode",
+        "reasonReference",
+        "recordedOn",
+        "source",
+        "status",
+        "subject",
+        "timing[x]"
+      ],
+      "marked": [
+        "device",
+        "status",
+        "subject"
+      ]
+    },
+    "DiagnosticReport": {
+      "path": "diagnostic-report/",
+      "revision": "Terakhir disunting pada 2 Desember 2025",
+      "fields": [
+        "basedOn[i]",
+        "category[i]",
+        "category[i].coding",
+        "code",
+        "code.coding",
+        "conclusion",
+        "conclusionCode[i]",
+        "effectiveDateTime",
+        "effectivePeriod",
+        "effectivePeriod.end",
+        "effectivePeriod.start",
+        "effective[x]",
+        "encounter",
+        "identifier[i]",
+        "identifier[i].system",
+        "identifier[i].use",
+        "identifier[i].value",
+        "imagingStudy[i]",
+        "issued",
+        "media.comment",
+        "media.link",
+        "media[i]",
+        "performer[i]",
+        "presentedForm[i]",
+        "resultInterpreter[i]",
+        "result[i]",
+        "specimen[i]",
+        "status",
+        "subject"
+      ],
+      "marked": [
+        "code",
+        "code.coding",
+        "encounter",
+        "media.link",
+        "status",
+        "subject"
+      ]
+    },
+    "DocumentReference": {
+      "path": "document-reference/",
+      "revision": "Terakhir disunting pada 15 Desember 2024",
+      "fields": [
+        "authenticator",
+        "author",
+        "category",
+        "content",
+        "content.attachment",
+        "content.format",
+        "context",
+        "context.encounter",
+        "context.event",
+        "context.facilityType",
+        "context.practiceSetting",
+        "context.related",
+        "context.sourcePatientInfo",
+        "custodian",
+        "date",
+        "description",
+        "docStatus",
+        "identifier",
+        "relatesTo",
+        "relatesTo.code",
+        "relatesTo.target",
+        "securityLabel",
+        "status",
+        "subject",
+        "type"
+      ],
+      "marked": [
+        "identifier",
+        "status"
+      ]
+    },
+    "Encounter": {
+      "path": "encounter/",
+      "revision": "Terakhir disunting pada 6 November 2026",
+      "fields": [
+        "account[i]",
+        "basedOn[i]",
+        "class",
+        "classHistory.class",
+        "classHistory.period",
+        "classHistory.period.start",
+        "diagnosis.condition",
+        "diagnosis.rank",
+        "diagnosis.use",
+        "diagnosis.use.coding",
+        "episodeOfCare[i]",
+        "extension.EncounterToEpisode",
+        "extension.EncounterToFacility",
+        "extension.EncounterToSpecialty",
+        "hospitalization.admitSource",
+        "hospitalization.admitSource.coding",
+        "hospitalization.destination",
+        "hospitalization.dietPreference[i]",
+        "hospitalization.dietPreference[i].coding",
+        "hospitalization.dischargeDisposition",
+        "hospitalization.dischargeDisposition.coding",
+        "hospitalization.origin",
+        "hospitalization.preAdmissionIdentifier",
+        "hospitalization.reAdmission",
+        "hospitalization.reAdmission.coding",
+        "hospitalization.specialArrangement[i]",
+        "hospitalization.specialArrangement[i].coding",
+        "identifier[i]",
+        "identifier[i].system",
+        "identifier[i].use",
+        "identifier[i].value",
+        "length",
+        "location[i]",
+        "partOf",
+        "participant.individual",
+        "participant.type.coding",
+        "participant.type[i]",
+        "period",
+        "period.end",
+        "period.start",
+        "priority",
+        "priority.coding",
+        "reasonCode[i]",
+        "reasonCode[i].coding",
+        "reasonReference[i]",
+        "serviceProvider",
+        "serviceType",
+        "serviceType.coding",
+        "status",
+        "statusHistory.period",
+        "statusHistory.period.end",
+        "statusHistory.period.start",
+        "statusHistory.status",
+        "subject",
+        "type[i]",
+        "type[i].coding"
+      ],
+      "marked": [
+        "class",
+        "classHistory.class",
+        "classHistory.period",
+        "diagnosis.condition",
+        "diagnosis.rank",
+        "diagnosis.use",
+        "identifier[i]",
+        "location[i]",
+        "period",
+        "reasonCode[i].coding",
+        "serviceProvider",
+        "status",
+        "statusHistory.period",
+        "statusHistory.period.end",
+        "statusHistory.period.start",
+        "statusHistory.status",
+        "subject"
+      ]
+    },
+    "Endpoint": {
+      "path": "endpoint/",
+      "revision": "Terakhir disunting pada 15 Desember 2024",
+      "fields": [
+        "address",
+        "connectionType",
+        "contact",
+        "header",
+        "identifier.system",
+        "identifier[i]",
+        "identifier[i].use",
+        "identifier[i].value",
+        "managingOrganization",
+        "name",
+        "payloadMimeType",
+        "payloadType",
+        "payloadType[i].coding",
+        "period",
+        "period.end",
+        "period.start",
+        "status"
+      ],
+      "marked": [
+        "address",
+        "connectionType",
+        "payloadType",
+        "status"
+      ]
+    },
+    "EpisodeOfCare": {
+      "path": "episode-of-care/",
+      "revision": "Terakhir disunting pada 15 Desember 2024",
+      "fields": [
+        "account[i]",
+        "careManager",
+        "diagnosis.condition",
+        "diagnosis.rank",
+        "diagnosis.role",
+        "diagnosis.role.coding",
+        "diagnosis[i]",
+        "identifier[i]",
+        "identifier[i].system",
+        "identifier[i].use",
+        "identifier[i].value",
+        "managingOrganization",
+        "patient",
+        "period",
+        "period.end",
+        "period.start",
+        "referralRequest[i]",
+        "status",
+        "statusHistory.period",
+        "statusHistory.period.end",
+        "statusHistory.period.start",
+        "statusHistory.status",
+        "statusHistory[i]",
+        "team[i]",
+        "type[i]",
+        "type[i].coding"
+      ],
+      "marked": [
+        "diagnosis.condition",
+        "patient",
+        "status",
+        "statusHistory.period",
+        "statusHistory.status"
+      ]
+    },
+    "FamilyMemberHistory": {
+      "path": "family-member-history/",
+      "revision": "Terakhir disunting pada 15 Desember 2024",
+      "fields": [
+        "ageAge",
+        "ageRange",
+        "ageString",
+        "age[x]",
+        "bornDate",
+        "bornPeriod",
+        "bornString",
+        "born[x]",
+        "condition.code",
+        "condition.code.coding",
+        "condition.contributedToDeath",
+        "condition.note[i]",
+        "condition.onsetAge",
+        "condition.onsetPeriod",
+        "condition.onsetRange",
+        "condition.onsetString",
+        "condition.onset[x]",
+        "condition.outcome",
+        "condition.outcome.coding",
+        "condition[i]",
+        "dataAbsentReason",
+        "dataAbsentReason.coding",
+        "date",
+        "deceasedAge",
+        "deceasedBoolean",
+        "deceasedDate",
+        "deceasedRange",
+        "deceasedString",
+        "deceased[x]",
+        "estimatedAge",
+        "identifier[i]",
+        "identifier[i].system",
+        "identifier[i].use",
+        "identifier[i].value",
+        "instantiatedUri[i]",
+        "instantiatesCanonical[i]",
+        "name",
+        "note[i]",
+        "patient",
+        "reasonCode[i]",
+        "reasonCode[i].coding",
+        "reasonReference[i]",
+        "relationship",
+        "relationship.coding",
+        "sex",
+        "sex.coding",
+        "status"
+      ],
+      "marked": [
+        "condition.code",
+        "patient",
+        "relationship",
+        "status"
+      ]
+    },
+    "Goal": {
+      "path": "goal/",
+      "revision": "Terakhir disunting pada 15 Desember 2024",
+      "fields": [
+        "achievementStatus",
+        "addresses[i]",
+        "category[i]",
+        "continuous",
+        "description",
+        "expressedBy",
+        "identifier[i]",
+        "lifecycleStatus",
+        "note[i]",
+        "outcomeCode",
+        "outcomeReference",
+        "priority",
+        "startCodeableConcept",
+        "startDate",
+        "start[x]",
+        "statusDate",
+        "statusReason",
+        "subject",
+        "target.detailBoolean",
+        "target.detailCodeableConcept",
+        "target.detailInteger",
+        "target.detailQuantity",
+        "target.detailRange",
+        "target.detailRatio",
+        "target.detailString",
+        "target.detail[x]",
+        "target.dueDate",
+        "target.dueDuration",
+        "target.due[x]",
+        "target.measure",
+        "target[i]"
+      ],
+      "marked": [
+        "description",
+        "lifecycleStatus",
+        "subject"
+      ]
+    },
+    "ImagingStudy": {
+      "path": "imaging-study/",
+      "revision": "Terakhir disunting pada 15 Desember 2024",
+      "fields": [
+        "basedOn[i]",
+        "description",
+        "encounter",
+        "endpoint[i]",
+        "identifier[i]",
+        "identifier[i].system",
+        "identifier[i].use",
+        "identifier[i].value",
+        "interpreter[i]",
+        "location",
+        "modality[i]",
+        "note[i]",
+        "numberOfInstances",
+        "numberOfSeries",
+        "procedureCode[i]",
+        "procedureCode[i].coding",
+        "procedureReferences",
+        "reasonCode[i]",
+        "reasonCode[i].coding",
+        "reasonReference[i]",
+        "referrer",
+        "series.bodySite",
+        "series.description",
+        "series.endpoint[i]",
+        "series.instance.number",
+        "series.instance.sopClass",
+        "series.instance.title",
+        "series.instance.uid",
+        "series.instance[i]",
+        "series.laterality",
+        "series.modality",
+        "series.number",
+        "series.numberOfInstances",
+        "series.performer.actor",
+        "series.performer.function",
+        "series.performer.function.coding",
+        "series.performer[i]",
+        "series.specimen[i]",
+        "series.started",
+        "series.uid",
+        "series[i]",
+        "started",
+        "status",
+        "subject[i]"
+      ],
+      "marked": [
+        "basedOn[i]",
+        "identifier[i]",
+        "identifier[i].system",
+        "identifier[i].use",
+        "identifier[i].value",
+        "modality[i]",
+        "series.instance.sopClass",
+        "series.instance.uid",
+        "series.modality",
+        "series.performer.actor",
+        "series.uid",
+        "status",
+        "subject[i]"
+      ]
+    },
+    "Immunization": {
+      "path": "immunization/",
+      "revision": "Terakhir disunting pada 15 Desember 2024",
+      "fields": [
+        "doseQuantity",
+        "education.documentType",
+        "education.presentationDate",
+        "education.publicationDate",
+        "education.reference",
+        "education[i]",
+        "encounter",
+        "expirationDate",
+        "fundingSource",
+        "fundingSource.coding",
+        "identifier[i]",
+        "identifier[i].system",
+        "identifier[i].use",
+        "identifier[i].value",
+        "isSubpotent",
+        "location",
+        "lotNumber",
+        "manufacturer",
+        "note[i]",
+        "occurenceDateTime",
+        "occurrenceString",
+        "occurrence[x]",
+        "patient",
+        "performer.actor",
+        "performer.function",
+        "performer.function.coding",
+        "performer[i]",
+        "primarySource",
+        "programEligibility[i]",
+        "programEligibility[i].coding",
+        "protocolApplied.authority",
+        "protocolApplied.doseNumberPositiveInt",
+        "protocolApplied.doseNumberString",
+        "protocolApplied.doseNumber[x]",
+        "protocolApplied.series",
+        "protocolApplied.seriesDosesPositiveInt",
+        "protocolApplied.seriesDosesString",
+        "protocolApplied.seriesDoses[x]",
+        "protocolApplied.targetDisease[i]",
+        "protocolApplied.targetDisease[i].coding",
+        "protocolApplied[i]",
+        "reaction.date",
+        "reaction.detail",
+        "reaction.reported",
+        "reaction[i]",
+        "reasonCode[i]",
+        "reasonCode[i].coding",
+        "reasonReference[i]",
+        "recorded",
+        "reportOrigin",
+        "reportOrigin.coding",
+        "route",
+        "route.coding",
+        "site",
+        "site.coding",
+        "status",
+        "statusReason",
+        "statusReason.coding",
+        "subpotentReason[i]",
+        "subpotentReason[i].coding",
+        "vaccineCode",
+        "vaccineCode.coding"
+      ],
+      "marked": [
+        "occurrence[x]",
+        "patient",
+        "performer.actor",
+        "protocolApplied.doseNumber[x]",
+        "status",
+        "vaccineCode"
+      ]
+    },
+    "Invoice": {
+      "path": "invoice/",
+      "revision": "Terakhir disunting pada 15 Desember 2024",
+      "fields": [
+        "account",
+        "cancelledReason",
+        "date",
+        "identifier[i]",
+        "issuer",
+        "lineItem.chargeItemCodeableConcept",
+        "lineItem.chargeItemReference",
+        "lineItem.chargeItem[x]",
+        "lineItem.priceComponent.amount",
+        "lineItem.priceComponent.code",
+        "lineItem.priceComponent.factor",
+        "lineItem.priceComponent.type",
+        "lineItem.priceComponent[i]",
+        "lineItem.sequence",
+        "lineItem[i]",
+        "note[i]",
+        "participant.actor",
+        "participant.role",
+        "participant[i]",
+        "paymentTerms",
+        "recipient",
+        "status",
+        "subject",
+        "totalGross",
+        "totalNet",
+        "totalPriceComponent[i]",
+        "type"
+      ],
+      "marked": [
+        "lineItem.chargeItem[x]",
+        "lineItem.priceComponent.type",
+        "participant.actor",
+        "status"
+      ]
+    },
+    "Location": {
+      "path": "location/",
+      "revision": "Terakhir disunting pada 15 Desember 2024",
+      "fields": [
+        "address",
+        "address.city",
+        "address.country",
+        "address.extension",
+        "address.line",
+        "address.postalCode",
+        "address.use",
+        "alias[i]",
+        "availabilityExceptions",
+        "description",
+        "endpoint[i]",
+        "extension.serviceClass",
+        "hoursOfOperation.allDay",
+        "hoursOfOperation.closingTime",
+        "hoursOfOperation.daysOfWeek[i]",
+        "hoursOfOperation.openingTime",
+        "hoursOfOperation[i]",
+        "identifier[i]",
+        "identifier[i].system",
+        "identifier[i].use",
+        "identifier[i].value",
+        "managingOrganization",
+        "mode",
+        "name",
+        "operationalStatus",
+        "partOf",
+        "physicalType.coding",
+        "position",
+        "position.altitude",
+        "position.latitude",
+        "position.longitude",
+        "status",
+        "telecom[i]",
+        "telecom[i].system",
+        "telecom[i].use",
+        "telecom[i].value",
+        "type[i]",
+        "type[i].coding"
+      ],
+      "marked": [
+        "extension.serviceClass",
+        "position.latitude",
+        "position.longitude"
+      ]
+    },
+    "Medication": {
+      "path": "medication/",
+      "revision": "Terakhir disunting pada 15 Desember 2024",
+      "fields": [
+        "amount",
+        "batch",
+        "batch.expirationDate",
+        "batch.lotNumber",
+        "code",
+        "code.coding",
+        "form",
+        "form.coding",
+        "identifier[i]",
+        "identifier[i].system",
+        "identifier[i].use",
+        "identifier[i].value",
+        "ingredient.isActive",
+        "ingredient.itemCodeableConcept",
+        "ingredient.item[x]",
+        "ingredient.strength",
+        "ingredient.strength.denominator",
+        "ingredient.strength.numerator",
+        "ingredient[i]",
+        "manufacturer",
+        "status"
+      ],
+      "marked": [
+        "ingredient.itemCodeableConcept",
+        "ingredient.item[x]"
+      ]
+    },
+    "MedicationAdministration": {
+      "path": "medication-administration/",
+      "revision": "Terakhir disunting pada 15 Desember 2024",
+      "fields": [
+        "category",
+        "context",
+        "device",
+        "dosage",
+        "dosage.dose",
+        "dosage.method",
+        "dosage.rateQuantity",
+        "dosage.rateRatio",
+        "dosage.route",
+        "dosage.site",
+        "dosage.text",
+        "effectiveDateTime",
+        "effectivePeriod",
+        "eventHistory",
+        "identifier",
+        "instantiates",
+        "medicationCodeableConcept",
+        "medicationReference",
+        "note",
+        "partOf",
+        "performer",
+        "performer.actor",
+        "performer.function",
+        "reasonCode",
+        "reasonReference",
+        "request",
+        "status",
+        "statusReason",
+        "subject",
+        "supportingInformation"
+      ],
+      "marked": [
+        "status"
+      ]
+    },
+    "MedicationDispense": {
+      "path": "medication-dispense/",
+      "revision": "Terakhir disunting pada 15 Desember 2024",
+      "fields": [
+        "authorizingPrescription[i]",
+        "category",
+        "category.coding",
+        "context",
+        "daysSupply",
+        "dosageInstruction[i].additionalInstruction",
+        "dosageInstruction[i].additionalInstruction[i].coding",
+        "dosageInstruction[i].doseAndRate.doseQuantity",
+        "dosageInstruction[i].doseAndRate.doseRange",
+        "dosageInstruction[i].doseAndRate.dose[x]",
+        "dosageInstruction[i].doseAndRate.rateQuantity",
+        "dosageInstruction[i].doseAndRate.rateRange",
+        "dosageInstruction[i].doseAndRate.rateRatio",
+        "dosageInstruction[i].doseAndRate.rate[x]",
+        "dosageInstruction[i].doseAndRate.type",
+        "dosageInstruction[i].doseAndRate.type[i].coding",
+        "dosageInstruction[i].maxDosePerAdministration",
+        "dosageInstruction[i].maxDosePerLifeTime",
+        "dosageInstruction[i].maxDosePerPeriod",
+        "dosageInstruction[i].method",
+        "dosageInstruction[i].method.coding",
+        "dosageInstruction[i].route",
+        "dosageInstruction[i].route.coding",
+        "dosageInstruction[i].sequence",
+        "dosageInstruction[i].site",
+        "dosageInstruction[i].site.coding",
+        "dosageInstruction[i].text",
+        "dosageInstruction[i].timing",
+        "dosageInstruction[i].timing.code",
+        "dosageInstruction[i].timing.code.coding",
+        "dosageInstruction[i].timing.event",
+        "dosageInstruction[i].timing.repeat",
+        "dosageInstruction[i].timing.repeat.bounds[x]",
+        "dosageInstrution[i].patientInstruction",
+        "identifier[i]",
+        "identifier[i].system",
+        "identifier[i].use",
+        "identifier[i].value",
+        "location",
+        "medicationReference",
+        "partOf[i]",
+        "performer.actor",
+        "performer.function",
+        "performer.function.coding",
+        "performer[i]",
+        "quantity",
+        "status",
+        "subject",
+        "substitution.reason[i]",
+        "substitution.reason[i].coding",
+        "substitution.responsibleParty[i]",
+        "substitution.type",
+        "substitution.type.coding",
+        "substitution.wasSubstituted",
+        "whenHandedOver",
+        "whenPrepared"
+      ],
+      "marked": [
+        "performer.actor",
+        "status",
+        "subject",
+        "substitution.wasSubstituted"
+      ]
+    },
+    "MedicationRequest": {
+      "path": "medication-request/",
+      "revision": "Terakhir disunting pada 15 Desember 2024",
+      "fields": [
+        "authoredOn",
+        "basedOn[i]",
+        "category[i]",
+        "category[i].coding",
+        "courseOfTherapyType",
+        "courseOfTherapyType.coding",
+        "dispenseRequest.dispenseInterval",
+        "dispenseRequest.expectedSupplyDuration",
+        "dispenseRequest.numberOfRepeatsAllowed",
+        "dispenseRequest.performer",
+        "dispenseRequest.quantity",
+        "dispenseRequest.validityPeriod",
+        "dosageInstruction.route[i].coding",
+        "dosageInstruction[i]",
+        "dosageInstruction[i].additionalInstruction",
+        "dosageInstruction[i].additionalInstruction[i].coding",
+        "dosageInstruction[i].doseAndRate.[i]rateQuantity",
+        "dosageInstruction[i].doseAndRate.dose[x]",
+        "dosageInstruction[i].doseAndRate[i].doseQuantity",
+        "dosageInstruction[i].doseAndRate[i].doseRange",
+        "dosageInstruction[i].doseAndRate[i].rateRange",
+        "dosageInstruction[i].doseAndRate[i].rateRatio",
+        "dosageInstruction[i].doseAndRate[i].rate[x]",
+        "dosageInstruction[i].doseAndRate[i].type",
+        "dosageInstruction[i].doseAndRate[i].type.coding",
+        "dosageInstruction[i].maxDosePerAdministration",
+        "dosageInstruction[i].maxDosePerLifeTime",
+        "dosageInstruction[i].maxDosePerPeriod",
+        "dosageInstruction[i].method",
+        "dosageInstruction[i].method.coding",
+        "dosageInstruction[i].route",
+        "dosageInstruction[i].sequence",
+        "dosageInstruction[i].site",
+        "dosageInstruction[i].site.coding",
+        "dosageInstruction[i].text",
+        "dosageInstruction[i].timing",
+        "dosageInstruction[i].timing.code",
+        "dosageInstruction[i].timing.code.coding",
+        "dosageInstruction[i].timing.event",
+        "dosageInstruction[i].timing.repeat",
+        "dosageInstruction[i].timing.repeat.bounds[x]",
+        "dosageInstrution[i].patientInstruction",
+        "encounter",
+        "identifier[i]",
+        "identifier[i].system",
+        "identifier[i].use",
+        "identifier[i].value",
+        "insurance[i]",
+        "intent",
+        "medicationReference",
+        "note[i]",
+        "performer",
+        "performerType",
+        "performerType.coding",
+        "priority",
+        "reasonCode[i]",
+        "reasonCode[i].coding",
+        "reasonReference[i]",
+        "recorder",
+        "reportedBoolean",
+        "requester",
+        "status",
+        "statusReason",
+        "statusReason.coding",
+        "subject",
+        "substitution.allowedBoolean",
+        "substitution.allowedCodeableConcept",
+        "substitution.allowedCodeableConcept.coding",
+        "substitution.allowed[x]",
+        "substitution.reason",
+        "substitution.reason.coding"
+      ],
+      "marked": [
+        "intent",
+        "status",
+        "subject",
+        "substitution.allowed[x]"
+      ]
+    },
+    "MedicationStatement": {
+      "path": "medication-statement/",
+      "revision": "Terakhir disunting pada 15 Desember 2024",
+      "fields": [
+        "basedOn[i]",
+        "category",
+        "category.coding",
+        "context",
+        "dateAsserted",
+        "derivedFrom[i]",
+        "dosage[i]",
+        "effectiveDateTime",
+        "effectivePeriod",
+        "effectivePeriod.end",
+        "effectivePeriod.start",
+        "effective[x]",
+        "identifier[i]",
+        "informationSource",
+        "medicationCodeableConcept",
+        "medicationReference",
+        "medication[x]",
+        "note[i]",
+        "partOf[i]",
+        "reasonCode.coding",
+        "reasonCode[i]",
+        "reasonReference[i]",
+        "status",
+        "statusReason.coding",
+        "statusReason[i]",
+        "subject"
+      ],
+      "marked": [
+        "medication[x]",
+        "status",
+        "subject"
+      ]
+    },
+    "NutritionOrder": {
+      "path": "nutrition-order/",
+      "revision": "Terakhir disunting pada 15 Desember 2024",
+      "fields": [
+        "allergyIntolerance[i]",
+        "basedOn[i]",
+        "dateTime",
+        "encounter",
+        "enteralFormula",
+        "enteralFormula.additive[i].ProductName",
+        "enteralFormula.additive[i].type",
+        "enteralFormula.administrationInstruction",
+        "enteralFormula.administration[i]",
+        "enteralFormula.administration[i].quantity",
+        "enteralFormula.administration[i].rate[x]",
+        "enteralFormula.administration[i].schedule",
+        "enteralFormula.baseFormulaProductName",
+        "enteralFormula.baseFormulaType",
+        "enteralFormula.caloricDensity",
+        "enteralFormula.maxVolumeToDeliver",
+        "enteralFormula.routeofAdministration",
+        "excludeFoodModifier[i]",
+        "foodPreferenceModifier[i]",
+        "groupIdentifier",
+        "identifier[i]",
+        "instantiatesCanonical[i]",
+        "instantiatesUri[i]",
+        "instantiates[i]",
+        "intent",
+        "note[i]",
+        "oralDiet",
+        "oralDiet.fluidConsistencyType[i]",
+        "oralDiet.instruction",
+        "oralDiet.nutrient[i]",
+        "oralDiet.nutrient[i].amount",
+        "oralDiet.nutrient[i].modifier",
+        "oralDiet.schedule",
+        "oralDiet.texture[i]",
+        "oralDiet.texture[i].foodType",
+        "oralDiet.texture[i].modifier",
+        "oralDiet.type[i]",
+        "orderer",
+        "priority",
+        "status",
+        "subject",
+        "supplement[i]",
+        "supplement[i].instruction",
+        "supplement[i].productName",
+        "supplement[i].quantity",
+        "supplement[i].schedule",
+        "supplement[i].type"
+      ],
+      "marked": [
+        "dateTime",
+        "intent",
+        "status",
+        "subject"
+      ]
+    },
+    "Observation": {
+      "path": "observation/",
+      "revision": "Terakhir disunting pada 15 Desember 2024",
+      "fields": [
+        "Period.end",
+        "Period.start",
+        "basedOn[i]",
+        "bodySite",
+        "bodySite.coding",
+        "category[i]",
+        "category[i].coding",
+        "code",
+        "code.coding",
+        "component.code",
+        "component.dataAbsentReason",
+        "component.interpretation[i]",
+        "component.referenceRange.age",
+        "component.referenceRange.appliesTo[i]",
+        "component.referenceRange.high",
+        "component.referenceRange.low",
+        "component.referenceRange.text",
+        "component.referenceRange.type",
+        "component.referenceRange[i]",
+        "component.valueBoolean",
+        "component.valueCodeableConcept",
+        "component.valueDateTime",
+        "component.valueInteger",
+        "component.valuePeriod",
+        "component.valueQuantity",
+        "component.valueRange",
+        "component.valueRatio",
+        "component.valueSampledData",
+        "component.valueString",
+        "component.valueTime",
+        "component.value[x]",
+        "component[i]",
+        "dataAbsentReason",
+        "dataAbsentReason.coding",
+        "derivedFrom[i]",
+        "device",
+        "effectiveDateTime",
+        "effectiveInstant",
+        "effectivePeriod",
+        "effectiveTiming",
+        "effective[x]",
+        "encounter",
+        "focus[i]",
+        "hasMember[i]",
+        "identifier[i]",
+        "identifier[i].system",
+        "identifier[i].use",
+        "interpretation[i]",
+        "interpretation[i].coding",
+        "issued",
+        "method",
+        "method.coding",
+        "note[i]",
+        "partOf[i]",
+        "performer[i]",
+        "referenceRange.age",
+        "referenceRange.appliesTo[i]",
+        "referenceRange.high",
+        "referenceRange.low",
+        "referenceRange.text",
+        "referenceRange.type",
+        "referenceRangeType.coding",
+        "referenceRange[i]",
+        "specimen",
+        "status",
+        "subject",
+        "valueBooelean",
+        "valueCodeableConcept",
+        "valueDateTime",
+        "valueInteger",
+        "valuePeriod",
+        "valuePeriod.end",
+        "valuePeriod.start",
+        "valueQuantity",
+        "valueRange",
+        "valueRatio",
+        "valueSampledData",
+        "valueString",
+        "valueTime",
+        "value[x]"
+      ],
+      "marked": [
+        "code",
+        "code.coding",
+        "component.code",
+        "encounter",
+        "status",
+        "subject"
+      ]
+    },
+    "Organization": {
+      "path": "organization/",
+      "revision": "Terakhir disunting pada 15 Desember 2024",
+      "fields": [
+        "active",
+        "address[i]",
+        "address[i].city",
+        "address[i].country",
+        "address[i].extension",
+        "address[i].line",
+        "address[i].postalCode",
+        "address[i].type",
+        "address[i].use",
+        "alias[i]",
+        "contact.address",
+        "contact.name",
+        "contact.name.text",
+        "contact.name.use",
+        "contact.purpose",
+        "contact.purpose.coding",
+        "contact.telecom[i]",
+        "contact[i]",
+        "endpoint[i]",
+        "identifier[i]",
+        "identifier[i].system",
+        "identifier[i].use",
+        "identifier[i].value",
+        "name",
+        "partOf",
+        "telecom[i]",
+        "telecom[i].system",
+        "telecom[i].use",
+        "telecom[i].value",
+        "type[i]",
+        "type[i].coding"
+      ],
+      "marked": [
+        "contact.purpose.coding"
+      ]
+    },
+    "Patient": {
+      "path": "patient/",
+      "revision": "Terakhir disunting pada 15 Desember 2024",
+      "fields": [
+        "active",
+        "address.extension[i]",
+        "address[i]",
+        "address[i].city",
+        "address[i].country",
+        "address[i].line",
+        "address[i].postalCode",
+        "address[i].use",
+        "birthDate",
+        "communication.language",
+        "communication.language.coding",
+        "communication.preferred",
+        "communication[i]",
+        "contact.address",
+        "contact.gender",
+        "contact.name",
+        "contact.name.text",
+        "contact.name.use",
+        "contact.organization",
+        "contact.period",
+        "contact.relationship.coding",
+        "contact.relationship[i]",
+        "contact.telecom[i]",
+        "contact[i]",
+        "contact[i].telecom[i].system",
+        "contact[i].telecom[i].use",
+        "contact[i].telecom[i].value",
+        "deceasedBoolean",
+        "deceasedDateTime",
+        "deceased[x]",
+        "gender",
+        "generalPractitioner[i]",
+        "identifier[i]",
+        "identifier[i].system",
+        "identifier[i].use",
+        "identifier[i].value",
+        "link.other",
+        "link.type",
+        "link[i]",
+        "managingOrganization",
+        "maritalStatus",
+        "maritalStatus.coding",
+        "multipleBirthBoolean",
+        "multipleBirthInteger",
+        "multipleBirth[x]",
+        "name[i]",
+        "name[i].family",
+        "name[i].given",
+        "name[i].period",
+        "name[i].prefix",
+        "name[i].suffix",
+        "name[i].text",
+        "name[i].use",
+        "photo[i]",
+        "telecom[i]"
+      ],
+      "marked": [
+        "communication.language",
+        "identifier[i]",
+        "link.other",
+        "link.type",
+        "multipleBirth[x]",
+        "name[i]"
+      ]
+    },
+    "PaymentNotice": {
+      "path": "payment-notice/",
+      "revision": "Terakhir disunting pada 15 Desember 2024",
+      "fields": [
+        "amount",
+        "created",
+        "identifier[i]",
+        "payee",
+        "payment",
+        "paymentDate",
+        "paymentStatus",
+        "recipient",
+        "reporter",
+        "request",
+        "response",
+        "status"
+      ],
+      "marked": [
+        "amount",
+        "created",
+        "payment",
+        "recipient",
+        "status"
+      ]
+    },
+    "PaymentReconciliation": {
+      "path": "payment-reconciliation/",
+      "revision": "Terakhir disunting pada 15 Desember 2024",
+      "fields": [
+        "created",
+        "detail",
+        "detail.amount",
+        "detail.date",
+        "detail.identifier",
+        "detail.payee",
+        "detail.predecessor",
+        "detail.request",
+        "detail.response",
+        "detail.responsible",
+        "detail.submitter",
+        "detail.type",
+        "disposition",
+        "enterer",
+        "formCode",
+        "identifier[i]",
+        "issuerType",
+        "kind",
+        "outcome",
+        "paymentAmount",
+        "paymentDate",
+        "paymentIdentifier",
+        "paymentIssuer",
+        "period",
+        "processNote",
+        "processNote.text",
+        "processNote.type",
+        "request",
+        "requestor",
+        "status",
+        "type"
+      ],
+      "marked": [
+        "created",
+        "paymentAmount",
+        "paymentDate",
+        "status",
+        "type"
+      ]
+    },
+    "Practitioner": {
+      "path": "practitioner/",
+      "revision": "Terakhir disunting pada 15 Desember 2024",
+      "fields": [
+        "active",
+        "address.city",
+        "address.country",
+        "address.district",
+        "address.line[i]",
+        "address.period",
+        "address.postalCode",
+        "address.state",
+        "address.text",
+        "address.type",
+        "address.use",
+        "address[i]",
+        "birthDate",
+        "communication[i]",
+        "communication[i].coding",
+        "gender",
+        "identifier[i]",
+        "name[i]",
+        "photo[i]",
+        "qualification.code",
+        "qualification.code.coding",
+        "qualification.identifier[i]",
+        "qualification.issuer",
+        "qualification.period",
+        "qualification[i]",
+        "telecom[i]"
+      ],
+      "marked": [
+        "qualification.code",
+        "qualification.code.coding"
+      ]
+    },
+    "Procedure": {
+      "path": "procedure/",
+      "revision": "Terakhir disunting pada 15 Desember 2024",
+      "fields": [
+        "Period.end",
+        "Period.start",
+        "asserter",
+        "basedOn[i]",
+        "bodySite[i]",
+        "bodySite[i].coding",
+        "category",
+        "category.coding",
+        "code",
+        "code.coding",
+        "complicationDetail[i]",
+        "complication[i]",
+        "complication[i].coding",
+        "encounter",
+        "focalDevice.action",
+        "focalDevice.action.coding",
+        "focalDevice.manipulated",
+        "focalDevice[i]",
+        "followUp[i]",
+        "followUp[i].coding",
+        "identifier[i]",
+        "identifier[i].system",
+        "identifier[i].use",
+        "identifier[i].value",
+        "instantiatesCanonical[i]",
+        "instantiatesUri[i]",
+        "location",
+        "note[i]",
+        "note[i].authorReference",
+        "note[i].note.text",
+        "note[i].note.time",
+        "outcome",
+        "outcome[i].coding",
+        "partOf[i]",
+        "performedAge",
+        "performedDateTime",
+        "performedPeriod",
+        "performedRange",
+        "performedString",
+        "performed[x]",
+        "performer.actor",
+        "performer.function",
+        "performer.function.coding",
+        "performer.onBehalfOf",
+        "performer[i]",
+        "reasonCode[i]",
+        "reasonCode[i].coding",
+        "reasonReference[i]",
+        "recorder",
+        "report[i]",
+        "status",
+        "statusReason",
+        "statusReason.coding",
+        "subject",
+        "usedCode[i]",
+        "usedCode[i].coding",
+        "usedReference[i]"
+      ],
+      "marked": [
+        "code",
+        "code.coding",
+        "encounter",
+        "focalDevice.manipulated",
+        "performer.actor",
+        "status",
+        "subject"
+      ]
+    },
+    "QuestionnaireResponse": {
+      "path": "questionnaire-response/",
+      "revision": "Terakhir disunting pada 15 Desember 2024",
+      "fields": [
+        "author",
+        "authored",
+        "basedOn[i]",
+        "encounter",
+        "identifier",
+        "item.answer.item[i]",
+        "item.answer.valueAttachment",
+        "item.answer.valueBoolean",
+        "item.answer.valueCoding",
+        "item.answer.valueDate",
+        "item.answer.valueDateTime",
+        "item.answer.valueDecimal",
+        "item.answer.valueInteger",
+        "item.answer.valueQuantity",
+        "item.answer.valueReference",
+        "item.answer.valueString",
+        "item.answer.valueTime",
+        "item.answer.valueUri",
+        "item.answer.value[x]",
+        "item.answer[i]",
+        "item.definition",
+        "item.item[i]",
+        "item.linkId",
+        "item.text",
+        "item[i]",
+        "partOf[i]",
+        "questionnaire",
+        "source",
+        "status",
+        "subject"
+      ],
+      "marked": [
+        "item.linkId",
+        "status"
+      ]
+    },
+    "RelatedPerson": {
+      "path": "related-person/",
+      "revision": "Terakhir disunting pada 1 Desember 2026",
+      "fields": [
+        "active",
+        "address[i]",
+        "address[i].city",
+        "address[i].country",
+        "address[i].line",
+        "address[i].postalCode",
+        "address[i].use",
+        "birthDate",
+        "communication.language",
+        "communication.language.coding",
+        "communication.preferred",
+        "communication[i]",
+        "gender",
+        "identifier[i]",
+        "identifier[i].system",
+        "identifier[i].use",
+        "identifier[i].value",
+        "name[i]",
+        "patient",
+        "period",
+        "photo[i]",
+        "relationship[i]",
+        "relationship[i].coding",
+        "telecom[i]",
+        "telecom[i].system",
+        "telecom[i].use",
+        "telecom[i].value"
+      ],
+      "marked": [
+        "communication.language",
+        "communication.language.coding",
+        "patient"
+      ]
+    },
+    "RiskAssessment": {
+      "path": "risk-assessment/",
+      "revision": "Terakhir disunting pada 15 Desember 2024",
+      "fields": [
+        "basedOn",
+        "basis[i]",
+        "code",
+        "condition",
+        "encounter",
+        "identifier[i]",
+        "method",
+        "mitigation",
+        "note[i]",
+        "occurenceDateTime",
+        "occurencePeriod",
+        "occurence[x]",
+        "parent",
+        "performer",
+        "prediction.outcome",
+        "prediction.probabilityDecimal",
+        "prediction.probabilityRange",
+        "prediction.probability[x]",
+        "prediction.qualitativeRisk",
+        "prediction.rationale",
+        "prediction.relativeRisk",
+        "prediction.whenPeriod",
+        "prediction.whenRange",
+        "prediction.when[x]",
+        "prediction[i]",
+        "reasonCode",
+        "reasonReference",
+        "status",
+        "subject"
+      ],
+      "marked": [
+        "status",
+        "subject"
+      ]
+    },
+    "ServiceRequest": {
+      "path": "service-request/",
+      "revision": "Terakhir disunting pada 15 Desember 2024",
+      "fields": [
+        "asNeededBoolean",
+        "asNeededCodeableConcept",
+        "asNeededCodeableConcept.coding",
+        "asNeeded[x]",
+        "autheredOn",
+        "basedOn[i]",
+        "bodySite[i]",
+        "bodySite[i].coding",
+        "category[i]",
+        "category[i].coding",
+        "code",
+        "code.coding",
+        "doNotPerform",
+        "encounter",
+        "identifier[i]",
+        "identifier[i].system",
+        "identifier[i].use",
+        "identifier[i].value",
+        "instantiatesCanonical[i]",
+        "instantiatesUri[i]",
+        "insurance[i]",
+        "intent",
+        "locationCode[i]",
+        "locationCode[i].coding",
+        "locationReference[i]",
+        "note[i]",
+        "occurenceDateTime",
+        "occurencePeriod",
+        "occurencePeriod.end",
+        "occurencePeriod.start",
+        "occurenceTiming",
+        "occurrence[x]",
+        "orderDetail[i]",
+        "patientInstruction",
+        "performerType",
+        "performerType.coding",
+        "performer[i]",
+        "priority",
+        "quantityQuantity",
+        "quantityRange",
+        "quantityRatio",
+        "quantity[x]",
+        "reasonCode[i]",
+        "reasonCode[i].coding",
+        "reasonReference[i]",
+        "relevantHistory[i]",
+        "replaces[i]",
+        "requester",
+        "requisition",
+        "specimen[i]",
+        "status",
+        "subject",
+        "supportingInfo[i]"
+      ],
+      "marked": [
+        "code",
+        "encounter",
+        "intent",
+        "occurenceDateTime",
+        "status",
+        "subject"
+      ]
+    },
+    "Specimen": {
+      "path": "specimen/",
+      "revision": "Terakhir disunting pada 15 Desember 2024",
+      "fields": [
+        "accesssionIdentifier",
+        "collection",
+        "collection.bodySite",
+        "collection.collectedDateTime",
+        "collection.collectedPeriod",
+        "collection.collectedPeriod.end",
+        "collection.collectedPeriod.start",
+        "collection.collected[x]",
+        "collection.collector",
+        "collection.duration",
+        "collection.fastingStatusCodeableConcept",
+        "collection.fastingStatusDuration",
+        "collection.fastingStatus[x]",
+        "collection.method",
+        "collection.method.coding",
+        "collection.quantity",
+        "condition[i]",
+        "condition[i].coding",
+        "container.additiveCodeableConcept",
+        "container.additiveCodeableConcept.coding",
+        "container.additiveReference",
+        "container.additive[x]",
+        "container.capacity",
+        "container.description",
+        "container.identifier[i]",
+        "container.specimenQuantity",
+        "container.type",
+        "container.type.coding",
+        "container[i]",
+        "identifier[i]",
+        "identifier[i].system",
+        "identifier[i].use",
+        "identifier[i].value",
+        "note[i]",
+        "parent[i]",
+        "processing.additive[i]",
+        "processing.description",
+        "processing.procedure",
+        "processing.procedure.coding",
+        "processing.timeDateTime",
+        "processing.timePeriod",
+        "processing.timePeriod.end",
+        "processing.timePeriod.start",
+        "processing.time[x]",
+        "processing[i]",
+        "receivedTime",
+        "request[i]",
+        "status",
+        "subject",
+        "type",
+        "type.coding"
+      ],
+      "marked": [
+        "status",
+        "subject",
+        "type"
+      ]
+    },
+    "Substance": {
+      "path": "substance/",
+      "revision": "Terakhir disunting pada 15 Desember 2024",
+      "fields": [
+        "category[i]",
+        "code",
+        "description",
+        "identifier[i]",
+        "ingredient[i]",
+        "ingredient[i].quantity",
+        "ingredient[i].substanceCodeableConcept",
+        "ingredient[i].substanceReference",
+        "ingredient[i].substance[x]",
+        "instance",
+        "instance.expiry",
+        "instance.identifier",
+        "instance.quantity",
+        "status"
+      ],
+      "marked": [
+        "code",
+        "ingredient[i].substanceCodeableConcept",
+        "ingredient[i].substanceReference",
+        "ingredient[i].substance[x]",
+        "status"
+      ]
+    },
+    "SupplyDelivery": {
+      "path": "supply-delivery/",
+      "revision": "Terakhir disunting pada 14 November 2026",
+      "fields": [
+        "basedOn",
+        "destination",
+        "extension.receivingOrganization",
+        "identifier",
+        "occurrenceDateTime",
+        "occurrencePeriod",
+        "occurrenceTiming",
+        "occurrence[x]",
+        "partOf",
+        "patient",
+        "receiver",
+        "status",
+        "suppliedItem",
+        "suppliedItem.extension.suppliedBiologicallyDerivedProduct",
+        "suppliedItem.itemCodeableConcept",
+        "suppliedItem.itemReference",
+        "suppliedItem.item[x]",
+        "suppliedItem.quantity",
+        "suppliedItem[x]",
+        "supplier",
+        "type"
+      ],
+      "marked": [
+        "basedOn"
+      ]
+    },
+    "SupplyRequest": {
+      "path": "supply-request/",
+      "revision": "Terakhir disunting pada 6 November 2026",
+      "fields": [
+        "authoredOn",
+        "category",
+        "deliverFrom",
+        "deliverTo",
+        "identifier",
+        "item[x]",
+        "occurrence[x]",
+        "parameter",
+        "parameter.code",
+        "parameter.value[x]",
+        "priority",
+        "quantity",
+        "reasonCode",
+        "reasonReference",
+        "requester",
+        "status",
+        "supplier"
+      ],
+      "marked": [
+        "item[x]"
+      ]
+    },
+    "Task": {
+      "path": "task/",
+      "revision": "Terakhir disunting pada 1 Desember 2026",
+      "fields": [
+        "authoredOn",
+        "basedOn",
+        "businessStatus",
+        "code",
+        "description",
+        "encounter",
+        "executionPeriod",
+        "extension.documentName.valueString",
+        "focus",
+        "for",
+        "groupIdentifier",
+        "identifier",
+        "input",
+        "input.type",
+        "input.value[x]",
+        "instantiatesCanonical",
+        "instantiatesUri",
+        "insurance",
+        "intent",
+        "lastModified",
+        "location",
+        "note",
+        "output",
+        "output.extension.providerAttribute.bed-availability.available.valueInteger",
+        "output.extension.providerAttribute.bed-availability.category.valueString",
+        "output.extension.providerAttribute.bed-availability.name.valueString",
+        "output.extension.providerAttribute.bed-availability.occupied.valueInteger",
+        "output.extension.providerAttribute.bed-availability.total.valueInteger",
+        "output.extension.providerAttribute.bpjs-code.valueCode",
+        "output.extension.providerAttribute.distance.valueQuantity",
+        "output.extension.providerAttribute.estimated-time.valueQuantity",
+        "output.extension.providerAttribute.kemkes-code.valueCode",
+        "output.extension.providerAttribute.strata.valueCode",
+        "output.type",
+        "output.value[x]",
+        "owner",
+        "partOf",
+        "performerType",
+        "priority",
+        "reasonCode",
+        "reasonReference",
+        "relevantHistory",
+        "requester",
+        "restriction",
+        "restriction.period",
+        "restriction.recipient",
+        "restriction.repetitions",
+        "status",
+        "statusReason"
+      ],
+      "marked": [
+        "encounter",
+        "input.type",
+        "input.value[x]",
+        "intent",
+        "output.type",
+        "output.value[x]",
+        "status"
+      ]
+    }
+  },
+  "collections": {
+    "10": {
+      "name": "10. Use Case - Skrining Hipotiroid Kongenital (SHK)",
+      "id": "27201552-d0fa3e66-628f-48ea-93fa-0f0ab0342127",
+      "updatedAt": "2025-08-07T09:22:00.000Z",
+      "resources": [
+        "Bundle",
+        "Condition",
+        "DiagnosticReport",
+        "Encounter",
+        "Location",
+        "MedicationStatement",
+        "Observation",
+        "Organization",
+        "Patient",
+        "Practitioner",
+        "Procedure",
+        "RelatedPerson",
+        "ServiceRequest",
+        "Specimen"
+      ]
+    },
+    "11": {
+      "name": "11. Use Case - Kematian Maternal dan Perinatal",
+      "id": "30206597-08add5db-135b-4b9b-9f20-31bc95cc3e02",
+      "updatedAt": "2025-08-07T09:22:00.000Z",
+      "resources": [
+        "Bundle",
+        "Composition",
+        "Condition",
+        "Encounter",
+        "Location",
+        "Observation",
+        "Organization",
+        "Patient",
+        "Practitioner",
+        "QuestionnaireResponse"
+      ]
+    },
+    "12": {
+      "name": "12. Use Case - MTBS Prioritas",
+      "id": "45553805-7a916c15-f81c-464a-a4cf-7f50ea42ef72",
+      "updatedAt": "2026-12-02T00:25:13.000Z",
+      "resources": [
+        "Condition",
+        "Encounter",
+        "EpisodeOfCare",
+        "Location",
+        "MedicationDispense",
+        "MedicationRequest",
+        "Observation",
+        "Organization",
+        "Patient",
+        "Practitioner",
+        "Procedure",
+        "QuestionnaireResponse",
+        "RelatedPerson",
+        "ServiceRequest"
+      ]
+    },
+    "13": {
+      "name": "13. Use Case - Imunisasi",
+      "id": "27201552-32483086-7ab6-4087-a3a6-e7a7c706e84a",
+      "updatedAt": "2025-08-07T09:22:00.000Z",
+      "resources": [
+        "Bundle",
+        "Condition",
+        "Encounter",
+        "Immunization",
+        "Location",
+        "Observation",
+        "Organization",
+        "Patient",
+        "Practitioner",
+        "Procedure"
+      ]
+    },
+    "14": {
+      "name": "14. Use Case - Gizi",
+      "id": "30206597-bc5a78f8-4833-469c-8354-6cf010a6098c",
+      "updatedAt": "2025-08-07T09:22:00.000Z",
+      "resources": [
+        "AllergyIntolerance",
+        "Bundle",
+        "Condition",
+        "DiagnosticReport",
+        "Encounter",
+        "Immunization",
+        "Location",
+        "MedicationDispense",
+        "MedicationRequest",
+        "MedicationStatement",
+        "NutritionOrder",
+        "Observation",
+        "Organization",
+        "Patient",
+        "Practitioner",
+        "Procedure",
+        "QuestionnaireResponse",
+        "RelatedPerson",
+        "ServiceRequest",
+        "Specimen"
+      ]
+    },
+    "15": {
+      "name": "15. Use Case - Tumbuh Kembang",
+      "id": "30206597-5d4d0101-c665-4cb4-9b19-3f9470f24eeb",
+      "updatedAt": "2025-08-07T09:22:00.000Z",
+      "resources": [
+        "Bundle",
+        "Condition",
+        "DiagnosticReport",
+        "Encounter",
+        "ImagingStudy",
+        "Location",
+        "MedicationDispense",
+        "MedicationRequest",
+        "Observation",
+        "Organization",
+        "Patient",
+        "Practitioner",
+        "Procedure",
+        "QuestionnaireResponse",
+        "RelatedPerson",
+        "ServiceRequest",
+        "Specimen"
+      ]
+    },
+    "16": {
+      "name": "16. Use Case - Pelayanan Kesehatan Peduli Remaja (PKPR) Luar Gedung",
+      "id": "30206597-6e5769e6-029c-4532-be9d-2259332124e3",
+      "updatedAt": "2025-08-07T09:22:00.000Z",
+      "resources": [
+        "Bundle",
+        "Condition",
+        "Encounter",
+        "Location",
+        "MedicationStatement",
+        "Observation",
+        "Organization",
+        "Patient",
+        "Practitioner",
+        "Procedure",
+        "QuestionnaireResponse",
+        "ServiceRequest"
+      ]
+    },
+    "18": {
+      "name": "18. Use Case - Imunisasi Covid 19",
+      "id": "30206597-0237cf38-b2bd-456f-939d-f839cbb28371",
+      "updatedAt": "2025-08-07T09:22:00.000Z",
+      "resources": [
+        "Bundle",
+        "Condition",
+        "Encounter",
+        "Immunization",
+        "Location",
+        "Observation",
+        "Organization",
+        "Patient",
+        "Practitioner",
+        "Procedure",
+        "QuestionnaireResponse"
+      ]
+    },
+    "19": {
+      "name": "19. Use Case - Skrining PTM",
+      "id": "30206597-c07d2640-1496-49f6-8379-bf44522b9b3b",
+      "updatedAt": "2025-08-07T09:22:00.000Z",
+      "resources": [
+        "Composition",
+        "Condition",
+        "DiagnosticReport",
+        "Encounter",
+        "EpisodeOfCare",
+        "ImagingStudy",
+        "Location",
+        "Medication",
+        "MedicationDispense",
+        "MedicationRequest",
+        "Observation",
+        "Organization",
+        "Patient",
+        "Practitioner",
+        "Procedure",
+        "QuestionnaireResponse",
+        "RelatedPerson",
+        "ServiceRequest",
+        "Specimen"
+      ]
+    },
+    "20": {
+      "name": "20. Use Case - Registrasi Kanker",
+      "id": "30206597-1ab7a4f2-071c-4c25-b548-c260888b633d",
+      "updatedAt": "2025-08-07T09:22:00.000Z",
+      "resources": [
+        "ClinicalImpression",
+        "Composition",
+        "Condition",
+        "DiagnosticReport",
+        "Encounter",
+        "EpisodeOfCare",
+        "ImagingStudy",
+        "Location",
+        "Medication",
+        "MedicationDispense",
+        "MedicationRequest",
+        "Observation",
+        "Organization",
+        "Patient",
+        "Practitioner",
+        "Procedure",
+        "ServiceRequest",
+        "Specimen"
+      ]
+    },
+    "21": {
+      "name": "21. Use Case - Simplifikasi Registrasi Jantung",
+      "id": "45553805-1103bc50-c157-479a-a9c8-28b2f6027f2c",
+      "updatedAt": "2026-10-09T05:13:56.000Z",
+      "resources": [
+        "AllergyIntolerance",
+        "Bundle",
+        "CarePlan",
+        "ClinicalImpression",
+        "Composition",
+        "Condition",
+        "DiagnosticReport",
+        "Encounter",
+        "EpisodeOfCare",
+        "ImagingStudy",
+        "Location",
+        "Medication",
+        "MedicationDispense",
+        "MedicationRequest",
+        "MedicationStatement",
+        "Observation",
+        "Organization",
+        "Patient",
+        "Practitioner",
+        "Procedure",
+        "QuestionnaireResponse",
+        "ServiceRequest",
+        "Specimen"
+      ]
+    },
+    "22": {
+      "name": "22. Use Case - Simplifikasi Registrasi Stroke",
+      "id": "45553805-0b8c9252-0523-48f9-8917-fd518140d5d9",
+      "updatedAt": "2026-10-09T13:06:56.000Z",
+      "resources": [
+        "Bundle",
+        "ClinicalImpression",
+        "Composition",
+        "Condition",
+        "DiagnosticReport",
+        "Encounter",
+        "EpisodeOfCare",
+        "ImagingStudy",
+        "Location",
+        "Medication",
+        "MedicationDispense",
+        "MedicationRequest",
+        "MedicationStatement",
+        "Observation",
+        "Organization",
+        "Patient",
+        "Practitioner",
+        "Procedure",
+        "QuestionnaireResponse",
+        "RelatedPerson",
+        "ServiceRequest",
+        "Specimen"
+      ]
+    },
+    "23": {
+      "name": "23. Use Case - Registrasi Uronefrologi",
+      "id": "30206597-fe5e8e89-e122-48d6-aab2-eecc432c9795",
+      "updatedAt": "2025-08-07T09:22:00.000Z",
+      "resources": [
+        "Bundle",
+        "CarePlan",
+        "ClinicalImpression",
+        "Composition",
+        "Condition",
+        "DiagnosticReport",
+        "Encounter",
+        "EpisodeOfCare",
+        "ImagingStudy",
+        "Location",
+        "Medication",
+        "MedicationDispense",
+        "MedicationRequest",
+        "MedicationStatement",
+        "Observation",
+        "Organization",
+        "Patient",
+        "Practitioner",
+        "Procedure",
+        "QuestionnaireResponse",
+        "ServiceRequest",
+        "Specimen"
+      ]
+    },
+    "24": {
+      "name": "24. Use Case - Gigi",
+      "id": "30206597-180bab87-bfd1-4a01-9ab5-2cfb033089d1",
+      "updatedAt": "2025-08-07T09:22:00.000Z",
+      "resources": [
+        "AllergyIntolerance",
+        "Bundle",
+        "Condition",
+        "DiagnosticReport",
+        "Encounter",
+        "ImagingStudy",
+        "Location",
+        "Medication",
+        "MedicationDispense",
+        "MedicationRequest",
+        "MedicationStatement",
+        "Observation",
+        "Organization",
+        "Patient",
+        "Practitioner",
+        "Procedure",
+        "QuestionnaireResponse",
+        "ServiceRequest",
+        "Specimen"
+      ]
+    },
+    "25": {
+      "name": "25. Use Case - Modul Klaim (Asuransi Swasta)",
+      "id": "42907689-fe6a0af5-1dba-47de-af6d-d14963591eb0",
+      "updatedAt": "2026-01-23T06:37:46.000Z",
+      "resources": [
+        "Account",
+        "AllergyIntolerance",
+        "BillingStatus",
+        "CarePlan",
+        "ChargeItem",
+        "ChargeItemResponse",
+        "Claim",
+        "ClaimResponse",
+        "ClinicalImpression",
+        "Communication",
+        "CommunicationRequest",
+        "Composition",
+        "Condition",
+        "Coverage",
+        "CoverageEligibilityRequest",
+        "CoverageEligibilityResponse",
+        "DiagnosticReport",
+        "Encounter",
+        "EpisodeOfCare",
+        "FamilyMemberHistory",
+        "Goal",
+        "ImagingStudy",
+        "Invoice",
+        "Location",
+        "MedicationAdministration",
+        "MedicationDispense",
+        "MedicationRequest",
+        "MedicationStatement",
+        "NutritionOrder",
+        "Observation",
+        "Organization",
+        "Patient",
+        "PaymentNotice",
+        "PaymentReconciliation",
+        "Practitioner",
+        "Procedure",
+        "QuestionnaireResponse",
+        "RiskAssessment",
+        "ServiceRequest",
+        "Specimen"
+      ]
+    },
+    "26": {
+      "name": "26. Use Case - Modul Klaim (BPJS-K)",
+      "id": "45553805-4d40750f-205c-48ab-b0b4-8fa6f085adb0",
+      "updatedAt": "2026-09-03T00:37:02.000Z",
+      "resources": [
+        "Account",
+        "AllergyIntolerance",
+        "CarePlan",
+        "ChargeItem",
+        "ClinicalImpression",
+        "Composition",
+        "Condition",
+        "Coverage",
+        "CoverageEligibilityResponse",
+        "Device",
+        "DeviceDispense",
+        "DeviceRequest",
+        "DeviceUseStatement",
+        "DiagnosticReport",
+        "Encounter",
+        "FamilyMemberHistory",
+        "Goal",
+        "ImagingStudy",
+        "Invoice",
+        "Location",
+        "Medication",
+        "MedicationAdministration",
+        "MedicationDispense",
+        "MedicationRequest",
+        "MedicationStatement",
+        "NutritionOrder",
+        "Observation",
+        "Organization",
+        "Patient",
+        "Practitioner",
+        "Procedure",
+        "QuestionnaireResponse",
+        "RiskAssessment",
+        "ServiceRequest",
+        "Specimen",
+        "SupplyDelivery",
+        "SupplyRequest"
+      ]
+    },
+    "30": {
+      "name": "30. Use Case - Rujukan Pasien",
+      "id": "45553805-49494094-6b20-457f-8fe1-72cc40928114",
+      "updatedAt": "2026-12-02T00:32:18.000Z",
+      "resources": [
+        "AllergyIntolerance",
+        "Bundle",
+        "CarePlan",
+        "Condition",
+        "DiagnosticReport",
+        "Encounter",
+        "ImagingStudy",
+        "Location",
+        "MedicationAdministration",
+        "MedicationDispense",
+        "MedicationRequest",
+        "MedicationStatement",
+        "Observation",
+        "Organization",
+        "Patient",
+        "Practitioner",
+        "PractitionerRole",
+        "Procedure",
+        "QuestionnaireResponse",
+        "ServiceRequest",
+        "Specimen",
+        "Task"
+      ]
+    },
+    "31": {
+      "name": "31. Use Case - Registrasi Mata",
+      "id": "30206597-d6be2311-5fa1-44c9-b3ac-2effd8fe2b1d",
+      "updatedAt": "2025-08-07T09:22:00.000Z",
+      "resources": [
+        "AllergyIntolerance",
+        "ClinicalImpression",
+        "Composition",
+        "Condition",
+        "DiagnosticReport",
+        "Encounter",
+        "EpisodeOfCare",
+        "ImagingStudy",
+        "Location",
+        "MedicationDispense",
+        "MedicationRequest",
+        "MedicationStatement",
+        "Observation",
+        "Organization",
+        "Patient",
+        "Practitioner",
+        "Procedure",
+        "QuestionnaireResponse",
+        "ServiceRequest",
+        "Specimen",
+        "VisionPrescription"
+      ]
+    },
+    "32": {
+      "name": "32. Use Case - Registrasi Telinga",
+      "id": "42907689-adc25041-0e01-42ad-878e-bb613307be47",
+      "updatedAt": "2026-01-26T02:01:00.000Z",
+      "resources": [
+        "AllergyIntolerance",
+        "CarePlan",
+        "ClinicalImpression",
+        "Composition",
+        "Condition",
+        "DiagnosticReport",
+        "Encounter",
+        "EpisodeOfCare",
+        "FamilyMemberHistory",
+        "Goal",
+        "ImagingStudy",
+        "Location",
+        "MedicationAdministration",
+        "MedicationDispense",
+        "MedicationRequest",
+        "MedicationStatement",
+        "Observation",
+        "Organization",
+        "Patient",
+        "Practitioner",
+        "Procedure",
+        "QuestionnaireResponse",
+        "RiskAssessment",
+        "ServiceRequest",
+        "Specimen"
+      ]
+    },
+    "34": {
+      "name": "34. Use Case - Tuberkulosis",
+      "id": "30206597-f29fae5b-350e-4598-932e-02218bb01e8c",
+      "updatedAt": "2025-08-07T09:22:00.000Z",
+      "resources": [
+        "AllergyIntolerance",
+        "Bundle",
+        "CarePlan",
+        "Condition",
+        "DiagnosticReport",
+        "Encounter",
+        "EpisodeOfCare",
+        "ImagingStudy",
+        "Immunization",
+        "Location",
+        "MedicationDispense",
+        "MedicationRequest",
+        "MedicationStatement",
+        "Observation",
+        "Organization",
+        "Patient",
+        "Practitioner",
+        "Procedure",
+        "QuestionnaireResponse",
+        "ServiceRequest",
+        "Specimen"
+      ]
+    },
+    "36": {
+      "name": "36. Use Case - HIV",
+      "id": "42907689-b1c34f98-a553-417d-9406-ace4dfe18cd9",
+      "updatedAt": "2025-11-24T12:57:28.000Z",
+      "resources": [
+        "Condition",
+        "DiagnosticReport",
+        "Encounter",
+        "EpisodeOfCare",
+        "Location",
+        "Observation",
+        "Organization",
+        "Patient",
+        "Practitioner",
+        "QuestionnaireResponse",
+        "ServiceRequest",
+        "Specimen"
+      ]
+    },
+    "42": {
+      "name": "42. Use Case - Geriatri (Kesehatan Lansia)",
+      "id": "42907689-ce429970-5d62-415a-9a49-e527ea69b324",
+      "updatedAt": "2026-01-26T02:01:09.000Z",
+      "resources": [
+        "AllergyIntolerance",
+        "CarePlan",
+        "ClinicalImpression",
+        "Composition",
+        "Condition",
+        "DiagnosticReport",
+        "Encounter",
+        "FamilyMemberHistory",
+        "Goal",
+        "Location",
+        "MedicationDispense",
+        "MedicationRequest",
+        "MedicationStatement",
+        "Observation",
+        "Organization",
+        "Patient",
+        "Practitioner",
+        "Procedure",
+        "QuestionnaireResponse",
+        "RiskAssessment",
+        "ServiceRequest",
+        "Specimen"
+      ]
+    },
+    "43": {
+      "name": "43. Use Case - Upaya Berhenti Merokok (UBM)",
+      "id": "45553805-4566a7b8-89c5-4526-8f80-8583ff91f16f",
+      "updatedAt": "2025-11-24T08:02:00.000Z",
+      "resources": [
+        "CarePlan",
+        "Condition",
+        "DiagnosticReport",
+        "Encounter",
+        "Goal",
+        "Location",
+        "MedicationRequest",
+        "MedicationStatement",
+        "Observation",
+        "Organization",
+        "Patient",
+        "Practitioner",
+        "Procedure",
+        "QuestionnaireResponse",
+        "ServiceRequest",
+        "Specimen"
+      ]
+    },
+    "46": {
+      "name": "46. Use Case - Zoonosis: Gigitan Hewan Penular Rabies (GHPR)/Rabies",
+      "id": "45553805-e4305b38-30f5-46e2-9ef9-98621a8cb0aa",
+      "updatedAt": "2025-11-24T08:08:24.000Z",
+      "resources": [
+        "Condition",
+        "Encounter",
+        "Immunization",
+        "Location",
+        "MedicationAdministration",
+        "MedicationDispense",
+        "MedicationRequest",
+        "Observation",
+        "Organization",
+        "Patient",
+        "Practitioner",
+        "Procedure",
+        "QuestionnaireResponse",
+        "ServiceRequest"
+      ]
+    },
+    "47": {
+      "name": "47. Use Case - Anthrax",
+      "id": "42907689-510b3f3b-58d9-4c95-8fe9-adb664a212b0",
+      "updatedAt": "2026-01-26T02:01:20.000Z",
+      "resources": [
+        "Condition",
+        "DiagnosticReport",
+        "Encounter",
+        "ImagingStudy",
+        "Location",
+        "MedicationAdministration",
+        "MedicationDispense",
+        "MedicationRequest",
+        "MedicationStatement",
+        "Observation",
+        "Organization",
+        "Patient",
+        "Practitioner",
+        "Procedure",
+        "QuestionnaireResponse",
+        "ServiceRequest",
+        "Specimen"
+      ]
+    },
+    "48": {
+      "name": "48. Use Case - Sertifikat Medis Penyebab Kematian (SMPK)",
+      "id": "45553805-2238f433-26eb-47ed-9595-2e72df6fe023",
+      "updatedAt": "2026-12-18T06:29:41.000Z",
+      "resources": [
+        "Composition",
+        "Condition",
+        "Encounter",
+        "Location",
+        "Observation",
+        "Organization",
+        "Patient",
+        "Practitioner",
+        "ServiceRequest"
+      ]
+    },
+    "49": {
+      "name": "49. Use Case - Data Kelahiran",
+      "id": "45553805-e77dfeea-9fec-4bb6-93f7-164929e60f6f",
+      "updatedAt": "2026-08-26T07:42:12.000Z",
+      "resources": [
+        "Bundle",
+        "DocumentReference",
+        "Encounter",
+        "EpisodeOfCare",
+        "Location",
+        "Observation",
+        "Organization",
+        "Patient",
+        "Practitioner",
+        "RelatedPerson",
+        "Task"
+      ]
+    },
+    "51": {
+      "name": "51. Use Case - TTE",
+      "id": "45553805-a660faa5-8bee-47a2-b3a9-fd94ef3c271f",
+      "updatedAt": "2026-12-15T06:58:42.000Z",
+      "resources": [
+        "Bundle",
+        "Composition",
+        "Consent",
+        "DiagnosticReport",
+        "DocumentReference",
+        "Observation",
+        "Provenance",
+        "RelatedPerson",
+        "ServiceRequest",
+        "Task"
+      ]
+    },
+    "52": {
+      "name": "52. Use Case - UPD",
+      "id": "45553805-e2559439-3402-4417-bb30-78f2834bb5f8",
+      "updatedAt": "2026-12-03T03:23:01.000Z",
+      "resources": [
+        "BiologicallyDerivedProduct",
+        "Condition",
+        "DiagnosticReport",
+        "Encounter",
+        "Location",
+        "Observation",
+        "Organization",
+        "Patient",
+        "Practitioner",
+        "Procedure",
+        "ServiceRequest",
+        "Specimen",
+        "SupplyDelivery",
+        "SupplyRequest"
+      ]
+    },
+    "53": {
+      "name": "53. Use Case - Medical Check Up (MCU)",
+      "id": "45553805-bd198aab-2593-44be-a00f-7333502017d6",
+      "updatedAt": "2026-10-05T03:23:29.000Z",
+      "resources": [
+        "Account",
+        "AllergyIntolerance",
+        "CarePlan",
+        "Composition",
+        "Condition",
+        "DiagnosticReport",
+        "Encounter",
+        "FamilyMemberHistory",
+        "ImagingStudy",
+        "Location",
+        "MedicationDispense",
+        "MedicationStatement",
+        "Observation",
+        "Organization",
+        "Patient",
+        "Practitioner",
+        "Procedure",
+        "QuestionnaireResponse",
+        "ServiceRequest",
+        "Specimen"
+      ]
+    },
+    "00": {
+      "name": "00. FHIR Resource - Contoh Penggunaan",
+      "id": "30206597-3e0ded1b-e3c9-4047-8a0f-a28932071dff",
+      "updatedAt": "2025-08-07T09:22:00.000Z",
+      "resources": [
+        "Account",
+        "AllergyIntolerance",
+        "CarePlan",
+        "ChargeItem",
+        "Claim",
+        "ClaimResponse",
+        "ClinicalImpression",
+        "Composition",
+        "Condition",
+        "Coverage",
+        "CoverageEligibilityRequest",
+        "CoverageEligibilityResponse",
+        "DiagnosticReport",
+        "Encounter",
+        "EpisodeOfCare",
+        "ImagingStudy",
+        "Immunization",
+        "Invoice",
+        "Location",
+        "Medication",
+        "MedicationDispense",
+        "MedicationRequest",
+        "Observation",
+        "Organization",
+        "Patient",
+        "PaymentNotice",
+        "PaymentReconciliation",
+        "Practitioner",
+        "Procedure",
+        "QuestionnaireResponse",
+        "RelatedPerson",
+        "ServiceRequest",
+        "Specimen"
+      ]
+    },
+    "01": {
+      "name": "01. Pelayanan - Rawat Jalan",
+      "id": "45553805-db19c0ef-3331-4c48-b0db-55cbe5f19a5c",
+      "updatedAt": "2026-10-01T01:08:11.000Z",
+      "resources": [
+        "AllergyIntolerance",
+        "Bundle",
+        "CarePlan",
+        "ClinicalImpression",
+        "Composition",
+        "Condition",
+        "Device",
+        "DeviceDispense",
+        "DeviceRequest",
+        "DeviceUseStatement",
+        "DiagnosticReport",
+        "Encounter",
+        "FamilyMemberHistory",
+        "Goal",
+        "ImagingStudy",
+        "Location",
+        "Medication",
+        "MedicationAdministration",
+        "MedicationDispense",
+        "MedicationRequest",
+        "MedicationStatement",
+        "NutritionOrder",
+        "Observation",
+        "Organization",
+        "Patient",
+        "Practitioner",
+        "Procedure",
+        "QuestionnaireResponse",
+        "RiskAssessment",
+        "ServiceRequest",
+        "Specimen",
+        "SupplyDelivery",
+        "SupplyRequest"
+      ]
+    },
+    "02": {
+      "name": "02. Pelayanan - Rawat Inap",
+      "id": "45553805-1e597585-2230-411e-a1d8-fca742fdbae0",
+      "updatedAt": "2026-10-01T01:09:31.000Z",
+      "resources": [
+        "AllergyIntolerance",
+        "Bundle",
+        "CarePlan",
+        "ClinicalImpression",
+        "Composition",
+        "Condition",
+        "Device",
+        "DeviceDispense",
+        "DeviceRequest",
+        "DeviceUseStatement",
+        "DiagnosticReport",
+        "Encounter",
+        "FamilyMemberHistory",
+        "Goal",
+        "ImagingStudy",
+        "Location",
+        "Medication",
+        "MedicationAdministration",
+        "MedicationDispense",
+        "MedicationRequest",
+        "MedicationStatement",
+        "NutritionOrder",
+        "Observation",
+        "Organization",
+        "Patient",
+        "Practitioner",
+        "Procedure",
+        "QuestionnaireResponse",
+        "RiskAssessment",
+        "ServiceRequest",
+        "Specimen",
+        "SupplyDelivery",
+        "SupplyRequest"
+      ]
+    },
+    "03": {
+      "name": "03. Pelayanan - IGD",
+      "id": "45553805-8cd9d635-c239-47cf-a4d6-5b67f96a18f8",
+      "updatedAt": "2026-12-03T02:42:21.000Z",
+      "resources": [
+        "AllergyIntolerance",
+        "Bundle",
+        "CarePlan",
+        "ClinicalImpression",
+        "Composition",
+        "Condition",
+        "Device",
+        "DeviceDispense",
+        "DeviceRequest",
+        "DeviceUseStatement",
+        "DiagnosticReport",
+        "Encounter",
+        "FamilyMemberHistory",
+        "Goal",
+        "ImagingStudy",
+        "Location",
+        "MedicationAdministration",
+        "MedicationDispense",
+        "MedicationRequest",
+        "MedicationStatement",
+        "Observation",
+        "Organization",
+        "Patient",
+        "Practitioner",
+        "Procedure",
+        "QuestionnaireResponse",
+        "RiskAssessment",
+        "ServiceRequest",
+        "Specimen",
+        "SupplyDelivery",
+        "SupplyRequest"
+      ]
+    },
+    "04": {
+      "name": "04. Pelayanan - Farmasi",
+      "id": "45553805-92588bac-d025-41e6-8f2b-129a74703795",
+      "updatedAt": "2026-12-02T00:30:09.000Z",
+      "resources": [
+        "Bundle",
+        "Condition",
+        "DocumentReference",
+        "Encounter",
+        "Location",
+        "MedicationDispense",
+        "MedicationRequest",
+        "Observation",
+        "Organization",
+        "Patient",
+        "Practitioner"
+      ]
+    },
+    "06": {
+      "name": "06. Use Case - Antenatal Care (ANC)",
+      "id": "45553805-17a6fab1-d9a7-4c23-ad50-4f2ab2c5b976",
+      "updatedAt": "2026-12-02T00:28:15.000Z",
+      "resources": [
+        "Bundle",
+        "Condition",
+        "DiagnosticReport",
+        "Encounter",
+        "EpisodeOfCare",
+        "ImagingStudy",
+        "Immunization",
+        "Location",
+        "MedicationDispense",
+        "MedicationRequest",
+        "Observation",
+        "Organization",
+        "Patient",
+        "Practitioner",
+        "Procedure",
+        "QuestionnaireResponse",
+        "ServiceRequest",
+        "Specimen"
+      ]
+    },
+    "07": {
+      "name": "07. Use Case - Intranatal Care (INC)",
+      "id": "45553805-1f93805e-2d2b-4494-9afb-60477eaf9a4d",
+      "updatedAt": "2026-12-02T00:27:45.000Z",
+      "resources": [
+        "AllergyIntolerance",
+        "Bundle",
+        "Condition",
+        "Encounter",
+        "EpisodeOfCare",
+        "Location",
+        "MedicationDispense",
+        "MedicationRequest",
+        "Observation",
+        "Organization",
+        "Patient",
+        "Practitioner",
+        "Procedure",
+        "QuestionnaireResponse",
+        "ServiceRequest"
+      ]
+    },
+    "08": {
+      "name": "08. Use Case - Postnatal Care (PNC)",
+      "id": "30206597-b1f10ccc-f97f-4d64-9fdf-49c5c0b04e25",
+      "updatedAt": "2025-08-07T09:22:00.000Z",
+      "resources": [
+        "AllergyIntolerance",
+        "Bundle",
+        "CarePlan",
+        "Condition",
+        "DiagnosticReport",
+        "Encounter",
+        "EpisodeOfCare",
+        "Location",
+        "Medication",
+        "MedicationDispense",
+        "MedicationRequest",
+        "Observation",
+        "Organization",
+        "Patient",
+        "Practitioner",
+        "Procedure",
+        "QuestionnaireResponse",
+        "ServiceRequest",
+        "Specimen"
+      ]
+    },
+    "09": {
+      "name": "09. Use Case - Neonatus",
+      "id": "45553805-bf293c60-f1f8-4d85-927b-00b01ee7d1c2",
+      "updatedAt": "2026-12-02T00:26:06.000Z",
+      "resources": [
+        "AllergyIntolerance",
+        "Bundle",
+        "Condition",
+        "DiagnosticReport",
+        "Encounter",
+        "EpisodeOfCare",
+        "Immunization",
+        "Location",
+        "MedicationDispense",
+        "MedicationRequest",
+        "Observation",
+        "Organization",
+        "Patient",
+        "Practitioner",
+        "Procedure",
+        "QuestionnaireResponse",
+        "ServiceRequest",
+        "Specimen"
+      ]
+    },
+    "Additional: Set-up DICOM Router": {
+      "name": "Additional: Set-up DICOM Router",
+      "id": "30206597-774d767a-100f-4a57-b414-150489ec877a",
+      "updatedAt": "2025-08-07T09:22:00.000Z",
+      "resources": []
+    },
+    "Master Data API - APIGEE (v2.0) (PUBLIC)": {
+      "name": "Master Data API - APIGEE (v2.0) (PUBLIC)",
+      "id": "45553805-0642f7e0-aee9-4bba-b1fd-2342818d6bc7",
+      "updatedAt": "2026-08-10T13:52:20.000Z",
+      "resources": []
+    },
+    "Master Data API - KPTL": {
+      "name": "Master Data API - KPTL",
+      "id": "45553805-aa1dcad3-8a16-4b4d-bcbc-9fecbce4dfcf",
+      "updatedAt": "2025-11-24T07:45:03.000Z",
+      "resources": []
+    },
+    "SATUSEHAT RME": {
+      "name": "SATUSEHAT RME",
+      "id": "45553805-3b1038e0-978b-4804-b567-bba649690c2a",
+      "updatedAt": "2026-09-04T03:32:41.000Z",
+      "resources": []
+    }
+  },
+  "routes": {
+    "dicom-router POST /fhir/ServiceRequest": {
+      "collections": [
+        "01",
+        "03",
+        "06",
+        "15",
+        "19",
+        "24",
+        "25",
+        "26",
+        "30",
+        "47",
+        "53"
+      ],
+      "params": []
+    },
+    "dicom-router POST /ServiceRequest": {
+      "collections": [
+        "02",
+        "26"
+      ],
+      "params": []
+    },
+    "fhir-r4 GET /AllergyIntolerance": {
+      "collections": [
+        "00",
+        "21"
+      ],
+      "params": [
+        "code",
+        "patient"
+      ],
+      "paramsByCollection": {
+        "21": [
+          "patient"
+        ]
+      }
+    },
+    "fhir-r4 GET /AllergyIntolerance/{id}": {
+      "collections": [
+        "00"
+      ],
+      "params": []
+    },
+    "fhir-r4 GET /BiologicallyDerivedProduct": {
+      "collections": [
+        "52"
+      ],
+      "params": [
+        "identifier"
+      ]
+    },
+    "fhir-r4 GET /CarePlan": {
+      "collections": [
+        "00",
+        "30",
+        "34",
+        "43"
+      ],
+      "params": [
+        "_count",
+        "_id",
+        "_include",
+        "_sort",
+        "category",
+        "subject"
+      ],
+      "paramsByCollection": {
+        "30": [
+          "_id",
+          "_include",
+          "subject"
+        ],
+        "34": [
+          "category",
+          "subject"
+        ],
+        "43": [
+          "_count",
+          "_sort",
+          "category",
+          "subject"
+        ],
+        "00": [
+          "subject"
+        ]
+      }
+    },
+    "fhir-r4 GET /CarePlan/{id}": {
+      "collections": [
+        "00"
+      ],
+      "params": []
+    },
+    "fhir-r4 GET /ChargeItem": {
+      "collections": [
+        "00",
+        "25"
+      ],
+      "params": [
+        "_id",
+        "account",
+        "subject"
+      ],
+      "paramsByCollection": {
+        "00": [
+          "account",
+          "subject"
+        ]
+      }
+    },
+    "fhir-r4 GET /ChargeItem/{id}": {
+      "collections": [
+        "00",
+        "25"
+      ],
+      "params": []
+    },
+    "fhir-r4 GET /Claim": {
+      "collections": [
+        "00",
+        "25"
+      ],
+      "params": [
+        "identifier"
+      ]
+    },
+    "fhir-r4 GET /Claim/{id}/$everything": {
+      "collections": [
+        "25"
+      ],
+      "params": []
+    },
+    "fhir-r4 GET /ClaimResponse": {
+      "collections": [
+        "25"
+      ],
+      "params": [
+        "identifier",
+        "request"
+      ]
+    },
+    "fhir-r4 GET /ClinicalImpression": {
+      "collections": [
+        "00"
+      ],
+      "params": [
+        "encounter",
+        "subject"
+      ]
+    },
+    "fhir-r4 GET /ClinicalImpression/{id}": {
+      "collections": [
+        "00"
+      ],
+      "params": []
+    },
+    "fhir-r4 GET /Composition": {
+      "collections": [
+        "00"
+      ],
+      "params": [
+        "encounter",
+        "subject"
+      ]
+    },
+    "fhir-r4 GET /Composition/{id}": {
+      "collections": [
+        "00",
+        "48"
+      ],
+      "params": []
+    },
+    "fhir-r4 GET /Condition": {
+      "collections": [
+        "00",
+        "10",
+        "19"
+      ],
+      "params": [
+        "clinical-status",
+        "code",
+        "encounter",
+        "subject"
+      ],
+      "paramsByCollection": {
+        "10": [
+          "encounter"
+        ],
+        "19": [
+          "clinical-status",
+          "code",
+          "subject"
+        ],
+        "00": [
+          "encounter",
+          "subject"
+        ]
+      }
+    },
+    "fhir-r4 GET /Condition/{id}": {
+      "collections": [
+        "00",
+        "10"
+      ],
+      "params": []
+    },
+    "fhir-r4 GET /Coverage": {
+      "collections": [
+        "00",
+        "25",
+        "26"
+      ],
+      "params": [
+        "identifier",
+        "patient"
+      ]
+    },
+    "fhir-r4 GET /CoverageEligibilityRequest": {
+      "collections": [
+        "00",
+        "25"
+      ],
+      "params": [
+        "identifier",
+        "patient"
+      ]
+    },
+    "fhir-r4 GET /CoverageEligibilityRequest/{id}/$everything": {
+      "collections": [
+        "00",
+        "25"
+      ],
+      "params": []
+    },
+    "fhir-r4 GET /CoverageEligibilityResponse": {
+      "collections": [
+        "00",
+        "25"
+      ],
+      "params": [
+        "request"
+      ]
+    },
+    "fhir-r4 GET /DiagnosticReport": {
+      "collections": [
+        "00",
+        "10",
+        "34"
+      ],
+      "params": [
+        "based-on",
+        "encounter",
+        "performer",
+        "specimen",
+        "subject"
+      ],
+      "paramsByCollection": {
+        "10": [
+          "based-on",
+          "performer",
+          "subject"
+        ],
+        "34": [
+          "based-on",
+          "performer",
+          "subject"
+        ],
+        "00": [
+          "encounter",
+          "specimen",
+          "subject"
+        ]
+      }
+    },
+    "fhir-r4 GET /DiagnosticReport/{id}": {
+      "collections": [
+        "00"
+      ],
+      "params": []
+    },
+    "fhir-r4 GET /DocumentReference": {
+      "collections": [
+        "04"
+      ],
+      "params": [
+        "_include",
+        "identifier"
+      ]
+    },
+    "fhir-r4 GET /DocumentReference/{id}": {
+      "collections": [
+        "04"
+      ],
+      "params": []
+    },
+    "fhir-r4 GET /Encounter": {
+      "collections": [
+        "00",
+        "11",
+        "30"
+      ],
+      "params": [
+        "date",
+        "identifier",
+        "service-provider",
+        "subject"
+      ],
+      "paramsByCollection": {
+        "11": [
+          "identifier"
+        ],
+        "30": [
+          "date",
+          "service-provider",
+          "subject"
+        ],
+        "00": [
+          "subject"
+        ]
+      }
+    },
+    "fhir-r4 GET /Encounter/{id}": {
+      "collections": [
+        "00",
+        "25"
+      ],
+      "params": []
+    },
+    "fhir-r4 GET /Encounter/{id}/$everything": {
+      "collections": [
+        "30"
+      ],
+      "params": []
+    },
+    "fhir-r4 GET /EpisodeOfCare": {
+      "collections": [
+        "00",
+        "06",
+        "07",
+        "08",
+        "09",
+        "12",
+        "19",
+        "20",
+        "21",
+        "22",
+        "23",
+        "25",
+        "31",
+        "32",
+        "34",
+        "36",
+        "49"
+      ],
+      "params": [
+        "Organizatio",
+        "care-manager",
+        "organization",
+        "patient",
+        "status",
+        "subject",
+        "type"
+      ],
+      "paramsByCollection": {
+        "12": [
+          "patient",
+          "type"
+        ],
+        "19": [
+          "patient",
+          "status",
+          "type"
+        ],
+        "20": [
+          "organization",
+          "patient",
+          "status",
+          "type"
+        ],
+        "21": [
+          "organization",
+          "patient",
+          "status",
+          "type"
+        ],
+        "22": [
+          "organization",
+          "patient",
+          "status",
+          "type"
+        ],
+        "23": [
+          "patient",
+          "status",
+          "type"
+        ],
+        "25": [
+          "patient",
+          "status",
+          "type"
+        ],
+        "31": [
+          "organization",
+          "patient",
+          "status",
+          "type"
+        ],
+        "32": [
+          "organization",
+          "patient",
+          "status",
+          "type"
+        ],
+        "34": [
+          "organization",
+          "patient",
+          "status",
+          "type"
+        ],
+        "36": [
+          "organization",
+          "patient",
+          "status",
+          "type"
+        ],
+        "49": [
+          "patient",
+          "status",
+          "type"
+        ],
+        "00": [
+          "care-manager",
+          "organization",
+          "subject"
+        ],
+        "06": [
+          "organization",
+          "patient",
+          "status",
+          "type"
+        ],
+        "07": [
+          "patient",
+          "status",
+          "type"
+        ],
+        "08": [
+          "patient",
+          "status",
+          "type"
+        ],
+        "09": [
+          "Organizatio",
+          "patient",
+          "status",
+          "type"
+        ]
+      }
+    },
+    "fhir-r4 GET /EpisodeOfCare/{id}": {
+      "collections": [
+        "00",
+        "07",
+        "19",
+        "20",
+        "21",
+        "22",
+        "23",
+        "31",
+        "32",
+        "34",
+        "36"
+      ],
+      "params": []
+    },
+    "fhir-r4 GET /Goal": {
+      "collections": [
+        "43"
+      ],
+      "params": [
+        "_count",
+        "_sort",
+        "category",
+        "subject"
+      ]
+    },
+    "fhir-r4 GET /ImagingStudy": {
+      "collections": [
+        "00",
+        "01",
+        "02",
+        "03",
+        "06",
+        "15",
+        "19",
+        "20",
+        "21",
+        "22",
+        "23",
+        "24",
+        "25",
+        "26",
+        "30",
+        "31",
+        "32",
+        "34",
+        "47",
+        "53"
+      ],
+      "params": [
+        "identifier"
+      ]
+    },
+    "fhir-r4 GET /Immunization": {
+      "collections": [
+        "00",
+        "46"
+      ],
+      "params": [
+        "date",
+        "patient",
+        "vaccineCode"
+      ],
+      "paramsByCollection": {
+        "46": [
+          "patient",
+          "vaccineCode"
+        ],
+        "00": [
+          "date",
+          "patient"
+        ]
+      }
+    },
+    "fhir-r4 GET /Immunization/{id}": {
+      "collections": [
+        "00"
+      ],
+      "params": []
+    },
+    "fhir-r4 GET /Location": {
+      "collections": [
+        "00",
+        "04",
+        "09",
+        "12",
+        "13",
+        "14",
+        "15",
+        "16",
+        "19",
+        "23",
+        "43"
+      ],
+      "params": [
+        "_revinclude",
+        "identifier",
+        "name",
+        "organization"
+      ],
+      "paramsByCollection": {
+        "12": [
+          "name",
+          "organization"
+        ],
+        "13": [
+          "identifier",
+          "name",
+          "organization"
+        ],
+        "14": [],
+        "15": [
+          "_revinclude",
+          "organization"
+        ],
+        "16": [
+          "organization"
+        ],
+        "19": [
+          "organization"
+        ],
+        "23": [
+          "organization"
+        ],
+        "43": [
+          "organization"
+        ],
+        "00": [
+          "identifier",
+          "name",
+          "organization"
+        ],
+        "04": [
+          "organization"
+        ],
+        "09": [
+          "organization"
+        ]
+      }
+    },
+    "fhir-r4 GET /Location/{id}": {
+      "collections": [
+        "00",
+        "13"
+      ],
+      "params": []
+    },
+    "fhir-r4 GET /Medication/{id}": {
+      "collections": [
+        "00"
+      ],
+      "params": []
+    },
+    "fhir-r4 GET /MedicationDispense": {
+      "collections": [
+        "00",
+        "01",
+        "02",
+        "03",
+        "04",
+        "21",
+        "22",
+        "23",
+        "24",
+        "25",
+        "26",
+        "47",
+        "53"
+      ],
+      "params": [
+        "context",
+        "prescription",
+        "subject"
+      ],
+      "paramsByCollection": {
+        "21": [
+          "subject"
+        ],
+        "22": [
+          "subject"
+        ],
+        "23": [
+          "subject"
+        ],
+        "24": [
+          "subject"
+        ],
+        "25": [
+          "subject"
+        ],
+        "26": [
+          "subject"
+        ],
+        "53": [
+          "subject"
+        ],
+        "01": [
+          "subject"
+        ],
+        "02": [
+          "subject"
+        ],
+        "03": [
+          "subject"
+        ],
+        "04": [
+          "context",
+          "subject"
+        ]
+      }
+    },
+    "fhir-r4 GET /MedicationDispense/{id}": {
+      "collections": [
+        "00",
+        "47"
+      ],
+      "params": []
+    },
+    "fhir-r4 GET /MedicationRequest": {
+      "collections": [
+        "00",
+        "04"
+      ],
+      "params": [
+        "encounter",
+        "identifier",
+        "subject"
+      ],
+      "paramsByCollection": {
+        "00": [
+          "encounter",
+          "subject"
+        ],
+        "04": [
+          "identifier"
+        ]
+      }
+    },
+    "fhir-r4 GET /MedicationRequest/{id}": {
+      "collections": [
+        "00"
+      ],
+      "params": []
+    },
+    "fhir-r4 GET /MedicationStatement": {
+      "collections": [
+        "10"
+      ],
+      "params": [
+        "context",
+        "subject"
+      ]
+    },
+    "fhir-r4 GET /MedicationStatement/{id}": {
+      "collections": [
+        "10"
+      ],
+      "params": []
+    },
+    "fhir-r4 GET /Observation": {
+      "collections": [
+        "00",
+        "10",
+        "34",
+        "52"
+      ],
+      "params": [
+        "_count",
+        "_sort",
+        "based-on",
+        "code",
+        "encounter",
+        "performer",
+        "subject"
+      ],
+      "paramsByCollection": {
+        "10": [
+          "based-on",
+          "encounter",
+          "performer",
+          "subject"
+        ],
+        "34": [
+          "based-on",
+          "encounter",
+          "performer",
+          "subject"
+        ],
+        "52": [
+          "_count",
+          "_sort",
+          "code",
+          "encounter",
+          "subject"
+        ],
+        "00": [
+          "based-on",
+          "encounter",
+          "subject"
+        ]
+      }
+    },
+    "fhir-r4 GET /Observation/{id}": {
+      "collections": [
+        "00",
+        "10",
+        "34",
+        "48"
+      ],
+      "params": []
+    },
+    "fhir-r4 GET /Organization": {
+      "collections": [
+        "00",
+        "09",
+        "12",
+        "13",
+        "14",
+        "15",
+        "16",
+        "19",
+        "23",
+        "30",
+        "43"
+      ],
+      "params": [
+        "_revinclude",
+        "name",
+        "partof",
+        "type"
+      ],
+      "paramsByCollection": {
+        "12": [
+          "name",
+          "partof"
+        ],
+        "13": [
+          "name",
+          "partof"
+        ],
+        "14": [
+          "_revinclude",
+          "partof"
+        ],
+        "15": [
+          "_revinclude",
+          "partof"
+        ],
+        "16": [
+          "_revinclude",
+          "partof"
+        ],
+        "19": [
+          "_revinclude",
+          "partof"
+        ],
+        "23": [
+          "_revinclude",
+          "partof"
+        ],
+        "30": [
+          "name",
+          "type"
+        ],
+        "43": [
+          "_revinclude",
+          "partof"
+        ],
+        "00": [
+          "name",
+          "partof"
+        ],
+        "09": [
+          "_revinclude",
+          "partof"
+        ]
+      }
+    },
+    "fhir-r4 GET /Organization/{id}": {
+      "collections": [
+        "00",
+        "13",
+        "30"
+      ],
+      "params": []
+    },
+    "fhir-r4 GET /Patient": {
+      "collections": [
+        "00",
+        "01",
+        "02",
+        "03",
+        "04",
+        "06",
+        "07",
+        "08",
+        "09",
+        "10",
+        "11",
+        "12",
+        "13",
+        "14",
+        "15",
+        "16",
+        "18",
+        "19",
+        "20",
+        "21",
+        "22",
+        "23",
+        "24",
+        "25",
+        "26",
+        "30",
+        "31",
+        "32",
+        "34",
+        "36",
+        "42",
+        "43",
+        "46",
+        "47",
+        "48",
+        "49",
+        "52",
+        "53"
+      ],
+      "params": [
+        "birthdate",
+        "gender",
+        "identifier",
+        "name"
+      ],
+      "paramsByCollection": {
+        "12": [
+          "birthdate",
+          "identifier",
+          "name"
+        ],
+        "14": [
+          "identifier",
+          "name"
+        ],
+        "15": [
+          "identifier",
+          "name"
+        ],
+        "16": [
+          "birthdate",
+          "gender",
+          "name"
+        ],
+        "18": [
+          "birthdate",
+          "gender",
+          "name"
+        ],
+        "21": [
+          "birthdate",
+          "gender",
+          "name"
+        ],
+        "24": [
+          "birthdate",
+          "identifier",
+          "name"
+        ],
+        "43": [
+          "birthdate",
+          "identifier",
+          "name"
+        ],
+        "48": [
+          "birthdate",
+          "identifier",
+          "name"
+        ],
+        "02": [
+          "birthdate",
+          "identifier",
+          "name"
+        ],
+        "03": [
+          "birthdate",
+          "identifier",
+          "name"
+        ],
+        "04": [
+          "birthdate",
+          "identifier",
+          "name"
+        ],
+        "06": [
+          "birthdate",
+          "identifier",
+          "name"
+        ],
+        "07": [
+          "birthdate",
+          "identifier",
+          "name"
+        ],
+        "08": [
+          "birthdate",
+          "gender",
+          "name"
+        ],
+        "09": [
+          "birthdate",
+          "identifier",
+          "name"
+        ]
+      }
+    },
+    "fhir-r4 GET /Patient/{id}": {
+      "collections": [
+        "01",
+        "02",
+        "03",
+        "04",
+        "06",
+        "07",
+        "08",
+        "09",
+        "10",
+        "11",
+        "12",
+        "13",
+        "16",
+        "18",
+        "19",
+        "20",
+        "21",
+        "22",
+        "23",
+        "24",
+        "25",
+        "26",
+        "30",
+        "31",
+        "34",
+        "36",
+        "46",
+        "47",
+        "48",
+        "52"
+      ],
+      "params": []
+    },
+    "fhir-r4 GET /Patient/{id}/$everything": {
+      "collections": [
+        "30"
+      ],
+      "params": []
+    },
+    "fhir-r4 GET /PaymentNotice": {
+      "collections": [
+        "00",
+        "25"
+      ],
+      "params": [
+        "request"
+      ]
+    },
+    "fhir-r4 GET /PaymentReconciliation": {
+      "collections": [
+        "00",
+        "25"
+      ],
+      "params": [
+        "detail-request"
+      ]
+    },
+    "fhir-r4 GET /Practitioner": {
+      "collections": [
+        "00",
+        "02",
+        "03",
+        "04",
+        "06",
+        "07",
+        "09",
+        "11",
+        "12",
+        "13",
+        "14",
+        "15",
+        "19",
+        "20",
+        "22",
+        "23",
+        "24",
+        "26",
+        "30",
+        "32",
+        "34",
+        "42",
+        "43",
+        "48",
+        "49",
+        "52",
+        "53"
+      ],
+      "params": [
+        "birthdate",
+        "gender",
+        "identifier",
+        "name"
+      ],
+      "paramsByCollection": {
+        "14": [
+          "identifier",
+          "name"
+        ],
+        "15": [
+          "identifier",
+          "name"
+        ],
+        "43": [
+          "birthdate",
+          "identifier",
+          "name"
+        ]
+      }
+    },
+    "fhir-r4 GET /Practitioner/{id}": {
+      "collections": [
+        "01",
+        "02",
+        "03",
+        "04",
+        "06",
+        "07",
+        "08",
+        "09",
+        "10",
+        "11",
+        "12",
+        "13",
+        "16",
+        "18",
+        "19",
+        "20",
+        "21",
+        "22",
+        "23",
+        "24",
+        "25",
+        "26",
+        "30",
+        "31",
+        "34",
+        "36",
+        "46",
+        "47",
+        "48",
+        "52"
+      ],
+      "params": []
+    },
+    "fhir-r4 GET /PractitionerRole": {
+      "collections": [
+        "30"
+      ],
+      "params": [
+        "identifier"
+      ]
+    },
+    "fhir-r4 GET /PractitionerRole/{id}": {
+      "collections": [
+        "30"
+      ],
+      "params": []
+    },
+    "fhir-r4 GET /Procedure": {
+      "collections": [
+        "00",
+        "10",
+        "52"
+      ],
+      "params": [
+        "category",
+        "encounter",
+        "subject"
+      ],
+      "paramsByCollection": {
+        "10": [
+          "encounter"
+        ],
+        "52": [
+          "category",
+          "subject"
+        ],
+        "00": [
+          "encounter",
+          "subject"
+        ]
+      }
+    },
+    "fhir-r4 GET /Procedure/{id}": {
+      "collections": [
+        "00",
+        "10"
+      ],
+      "params": []
+    },
+    "fhir-r4 GET /QuestionnaireResponse": {
+      "collections": [
+        "00",
+        "34"
+      ],
+      "params": [
+        "encounter",
+        "patient"
+      ],
+      "paramsByCollection": {
+        "34": [
+          "encounter"
+        ]
+      }
+    },
+    "fhir-r4 GET /QuestionnaireResponse/{id}": {
+      "collections": [
+        "00",
+        "34"
+      ],
+      "params": []
+    },
+    "fhir-r4 GET /RelatedPerson": {
+      "collections": [
+        "00",
+        "10",
+        "12",
+        "14",
+        "15",
+        "19"
+      ],
+      "params": [
+        "identifier",
+        "patient"
+      ],
+      "paramsByCollection": {
+        "10": [
+          "patient"
+        ],
+        "19": [
+          "patient"
+        ],
+        "00": [
+          "identifier"
+        ]
+      }
+    },
+    "fhir-r4 GET /ServiceRequest": {
+      "collections": [
+        "00",
+        "10",
+        "21",
+        "30",
+        "34"
+      ],
+      "params": [
+        "_id",
+        "_include",
+        "_lastUpdated",
+        "category",
+        "encounter",
+        "identifier",
+        "occurrence",
+        "perfomer",
+        "performer",
+        "requester",
+        "status",
+        "subject"
+      ],
+      "paramsByCollection": {
+        "10": [
+          "_lastUpdated",
+          "category",
+          "identifier",
+          "performer",
+          "requester"
+        ],
+        "21": [
+          "identifier"
+        ],
+        "30": [
+          "_id",
+          "_include",
+          "category",
+          "identifier",
+          "occurrence",
+          "perfomer",
+          "status",
+          "subject"
+        ],
+        "34": [
+          "_lastUpdated",
+          "category",
+          "identifier",
+          "performer",
+          "requester"
+        ],
+        "00": [
+          "encounter",
+          "identifier",
+          "subject"
+        ]
+      }
+    },
+    "fhir-r4 GET /ServiceRequest/{id}": {
+      "collections": [
+        "00",
+        "10",
+        "30",
+        "34"
+      ],
+      "params": []
+    },
+    "fhir-r4 GET /Specimen": {
+      "collections": [
+        "00",
+        "10",
+        "34"
+      ],
+      "params": [
+        "collected",
+        "collector",
+        "identifier",
+        "request",
+        "subject"
+      ],
+      "paramsByCollection": {
+        "10": [
+          "identifier",
+          "request"
+        ],
+        "34": [
+          "identifier",
+          "request"
+        ]
+      }
+    },
+    "fhir-r4 GET /Specimen/{id}": {
+      "collections": [
+        "00",
+        "10",
+        "34"
+      ],
+      "params": []
+    },
+    "fhir-r4 GET /Task": {
+      "collections": [
+        "30",
+        "49"
+      ],
+      "params": [
+        "_id",
+        "_include",
+        "code",
+        "identifier",
+        "owner",
+        "requester"
+      ],
+      "paramsByCollection": {
+        "30": [
+          "_id",
+          "_include",
+          "code",
+          "owner",
+          "requester"
+        ],
+        "49": [
+          "identifier"
+        ]
+      }
+    },
+    "fhir-r4 GET /Task/{id}": {
+      "collections": [
+        "49"
+      ],
+      "params": []
+    },
+    "fhir-r4 PATCH /Account/{id}": {
+      "collections": [
+        "00",
+        "25"
+      ],
+      "params": []
+    },
+    "fhir-r4 PATCH /AllergyIntolerance/{id}": {
+      "collections": [
+        "00"
+      ],
+      "params": []
+    },
+    "fhir-r4 PATCH /CarePlan/{id}": {
+      "collections": [
+        "00",
+        "34",
+        "43"
+      ],
+      "params": []
+    },
+    "fhir-r4 PATCH /ClinicalImpression/{id}": {
+      "collections": [
+        "00",
+        "01",
+        "02",
+        "03",
+        "25",
+        "26",
+        "32",
+        "42"
+      ],
+      "params": []
+    },
+    "fhir-r4 PATCH /Composition/{id}": {
+      "collections": [
+        "00",
+        "48"
+      ],
+      "params": []
+    },
+    "fhir-r4 PATCH /Condition/{id}": {
+      "collections": [
+        "00"
+      ],
+      "params": []
+    },
+    "fhir-r4 PATCH /DiagnosticReport/{id}": {
+      "collections": [
+        "00"
+      ],
+      "params": []
+    },
+    "fhir-r4 PATCH /Encounter/{id}": {
+      "collections": [
+        "00",
+        "09",
+        "25",
+        "26",
+        "30"
+      ],
+      "params": []
+    },
+    "fhir-r4 PATCH /EpisodeOfCare/{id}": {
+      "collections": [
+        "00",
+        "07",
+        "08",
+        "09",
+        "20",
+        "21",
+        "22",
+        "23",
+        "31",
+        "32",
+        "34"
+      ],
+      "params": []
+    },
+    "fhir-r4 PATCH /Goal/{id}": {
+      "collections": [
+        "43"
+      ],
+      "params": []
+    },
+    "fhir-r4 PATCH /Immunization/{id}": {
+      "collections": [
+        "00"
+      ],
+      "params": []
+    },
+    "fhir-r4 PATCH /Location/{id}": {
+      "collections": [
+        "00",
+        "02",
+        "07",
+        "13",
+        "14",
+        "20",
+        "21",
+        "22",
+        "25",
+        "26",
+        "48",
+        "49"
+      ],
+      "params": []
+    },
+    "fhir-r4 PATCH /Medication/{id}": {
+      "collections": [
+        "00"
+      ],
+      "params": []
+    },
+    "fhir-r4 PATCH /MedicationDispense/{id}": {
+      "collections": [
+        "00"
+      ],
+      "params": []
+    },
+    "fhir-r4 PATCH /MedicationRequest/{id}": {
+      "collections": [
+        "00"
+      ],
+      "params": []
+    },
+    "fhir-r4 PATCH /Observation/{id}": {
+      "collections": [
+        "00",
+        "48"
+      ],
+      "params": []
+    },
+    "fhir-r4 PATCH /Organization/{id}": {
+      "collections": [
+        "00",
+        "13"
+      ],
+      "params": []
+    },
+    "fhir-r4 PATCH /Patient/{id}": {
+      "collections": [
+        "00",
+        "11",
+        "46",
+        "47",
+        "48",
+        "49",
+        "53"
+      ],
+      "params": []
+    },
+    "fhir-r4 PATCH /Procedure/{id}": {
+      "collections": [
+        "00"
+      ],
+      "params": []
+    },
+    "fhir-r4 PATCH /RelatedPerson/{id}": {
+      "collections": [
+        "00"
+      ],
+      "params": []
+    },
+    "fhir-r4 PATCH /ServiceRequest/{id}": {
+      "collections": [
+        "00"
+      ],
+      "params": []
+    },
+    "fhir-r4 PATCH /Specimen/{id}": {
+      "collections": [
+        "00",
+        "10",
+        "34"
+      ],
+      "params": []
+    },
+    "fhir-r4 PATCH /Task/{id}": {
+      "collections": [
+        "30"
+      ],
+      "params": []
+    },
+    "fhir-r4 POST /": {
+      "collections": [
+        "01",
+        "02",
+        "03",
+        "04",
+        "06",
+        "07",
+        "08",
+        "09",
+        "10",
+        "11",
+        "13",
+        "14",
+        "15",
+        "16",
+        "18",
+        "21",
+        "22",
+        "23",
+        "24",
+        "30",
+        "34",
+        "49",
+        "51"
+      ],
+      "params": []
+    },
+    "fhir-r4 POST /Account": {
+      "collections": [
+        "00",
+        "25",
+        "26",
+        "53"
+      ],
+      "params": []
+    },
+    "fhir-r4 POST /AllergyIntolerance": {
+      "collections": [
+        "00",
+        "01",
+        "02",
+        "03",
+        "07",
+        "08",
+        "09",
+        "14",
+        "21",
+        "24",
+        "25",
+        "26",
+        "30",
+        "31",
+        "32",
+        "34",
+        "42",
+        "53"
+      ],
+      "params": []
+    },
+    "fhir-r4 POST /BillingStatus": {
+      "collections": [
+        "25"
+      ],
+      "params": []
+    },
+    "fhir-r4 POST /BiologicallyDerivedProduct": {
+      "collections": [
+        "52"
+      ],
+      "params": []
+    },
+    "fhir-r4 POST /CarePlan": {
+      "collections": [
+        "00",
+        "01",
+        "02",
+        "03",
+        "08",
+        "21",
+        "23",
+        "25",
+        "26",
+        "32",
+        "34",
+        "42",
+        "43",
+        "53"
+      ],
+      "params": []
+    },
+    "fhir-r4 POST /ChargeItem": {
+      "collections": [
+        "00",
+        "25",
+        "26"
+      ],
+      "params": []
+    },
+    "fhir-r4 POST /ChargeItemResponse": {
+      "collections": [
+        "25"
+      ],
+      "params": []
+    },
+    "fhir-r4 POST /Claim": {
+      "collections": [
+        "00",
+        "25"
+      ],
+      "params": []
+    },
+    "fhir-r4 POST /ClaimResponse": {
+      "collections": [
+        "00",
+        "25"
+      ],
+      "params": []
+    },
+    "fhir-r4 POST /ClinicalImpression": {
+      "collections": [
+        "00",
+        "01",
+        "02",
+        "03",
+        "20",
+        "21",
+        "22",
+        "23",
+        "25",
+        "26",
+        "31",
+        "32",
+        "42"
+      ],
+      "params": []
+    },
+    "fhir-r4 POST /Communication": {
+      "collections": [
+        "25"
+      ],
+      "params": []
+    },
+    "fhir-r4 POST /CommunicationRequest": {
+      "collections": [
+        "25"
+      ],
+      "params": []
+    },
+    "fhir-r4 POST /Composition": {
+      "collections": [
+        "00",
+        "01",
+        "02",
+        "03",
+        "11",
+        "19",
+        "20",
+        "21",
+        "22",
+        "23",
+        "25",
+        "26",
+        "31",
+        "32",
+        "42",
+        "48",
+        "51",
+        "53"
+      ],
+      "params": []
+    },
+    "fhir-r4 POST /Composition/{id}": {
+      "collections": [
+        "51"
+      ],
+      "params": []
+    },
+    "fhir-r4 POST /Condition": {
+      "collections": [
+        "00",
+        "01",
+        "02",
+        "03",
+        "04",
+        "06",
+        "07",
+        "08",
+        "09",
+        "10",
+        "11",
+        "12",
+        "13",
+        "14",
+        "15",
+        "16",
+        "18",
+        "19",
+        "20",
+        "21",
+        "22",
+        "23",
+        "24",
+        "25",
+        "26",
+        "30",
+        "31",
+        "32",
+        "34",
+        "36",
+        "42",
+        "43",
+        "46",
+        "47",
+        "48",
+        "52",
+        "53"
+      ],
+      "params": []
+    },
+    "fhir-r4 POST /Consent": {
+      "collections": [
+        "51"
+      ],
+      "params": []
+    },
+    "fhir-r4 POST /Coverage": {
+      "collections": [
+        "00",
+        "25",
+        "26"
+      ],
+      "params": []
+    },
+    "fhir-r4 POST /CoverageEligibilityRequest": {
+      "collections": [
+        "00",
+        "25"
+      ],
+      "params": []
+    },
+    "fhir-r4 POST /CoverageEligibilityResponse": {
+      "collections": [
+        "00",
+        "25",
+        "26"
+      ],
+      "params": []
+    },
+    "fhir-r4 POST /Device": {
+      "collections": [
+        "01",
+        "02",
+        "03",
+        "26"
+      ],
+      "params": []
+    },
+    "fhir-r4 POST /DeviceDispense": {
+      "collections": [
+        "01",
+        "02",
+        "03",
+        "26"
+      ],
+      "params": []
+    },
+    "fhir-r4 POST /DeviceRequest": {
+      "collections": [
+        "01",
+        "02",
+        "03",
+        "26"
+      ],
+      "params": []
+    },
+    "fhir-r4 POST /DeviceUseStatement": {
+      "collections": [
+        "01",
+        "02",
+        "03",
+        "26"
+      ],
+      "params": []
+    },
+    "fhir-r4 POST /DiagnosticReport": {
+      "collections": [
+        "00",
+        "01",
+        "02",
+        "03",
+        "06",
+        "08",
+        "09",
+        "10",
+        "14",
+        "15",
+        "19",
+        "20",
+        "21",
+        "22",
+        "23",
+        "24",
+        "25",
+        "26",
+        "30",
+        "31",
+        "32",
+        "34",
+        "36",
+        "42",
+        "43",
+        "47",
+        "51",
+        "52",
+        "53"
+      ],
+      "params": []
+    },
+    "fhir-r4 POST /DocumentReference": {
+      "collections": [
+        "04",
+        "49",
+        "51"
+      ],
+      "params": []
+    },
+    "fhir-r4 POST /Encounter": {
+      "collections": [
+        "00",
+        "01",
+        "02",
+        "03",
+        "04",
+        "06",
+        "07",
+        "08",
+        "09",
+        "10",
+        "11",
+        "12",
+        "13",
+        "14",
+        "15",
+        "16",
+        "18",
+        "19",
+        "20",
+        "21",
+        "22",
+        "23",
+        "24",
+        "25",
+        "26",
+        "30",
+        "31",
+        "32",
+        "34",
+        "36",
+        "42",
+        "43",
+        "46",
+        "47",
+        "48",
+        "49",
+        "52",
+        "53"
+      ],
+      "params": []
+    },
+    "fhir-r4 POST /EpisodeOfCare": {
+      "collections": [
+        "00",
+        "06",
+        "08",
+        "09",
+        "12",
+        "19",
+        "20",
+        "21",
+        "22",
+        "23",
+        "31",
+        "32",
+        "34",
+        "36",
+        "49"
+      ],
+      "params": []
+    },
+    "fhir-r4 POST /FamilyMemberHistory": {
+      "collections": [
+        "01",
+        "02",
+        "03",
+        "25",
+        "26",
+        "32",
+        "42",
+        "53"
+      ],
+      "params": []
+    },
+    "fhir-r4 POST /Goal": {
+      "collections": [
+        "01",
+        "02",
+        "03",
+        "25",
+        "26",
+        "32",
+        "42",
+        "43"
+      ],
+      "params": []
+    },
+    "fhir-r4 POST /ImagingStudy": {
+      "collections": [
+        "00"
+      ],
+      "params": []
+    },
+    "fhir-r4 POST /Immunization": {
+      "collections": [
+        "00",
+        "06",
+        "09",
+        "13",
+        "14",
+        "18",
+        "34",
+        "46"
+      ],
+      "params": []
+    },
+    "fhir-r4 POST /Invoice": {
+      "collections": [
+        "00",
+        "25",
+        "26"
+      ],
+      "params": []
+    },
+    "fhir-r4 POST /Location": {
+      "collections": [
+        "00",
+        "01",
+        "02",
+        "03",
+        "04",
+        "06",
+        "07",
+        "08",
+        "09",
+        "10",
+        "11",
+        "12",
+        "13",
+        "14",
+        "15",
+        "16",
+        "18",
+        "19",
+        "20",
+        "21",
+        "22",
+        "23",
+        "24",
+        "25",
+        "26",
+        "30",
+        "31",
+        "32",
+        "34",
+        "36",
+        "42",
+        "43",
+        "46",
+        "47",
+        "48",
+        "49",
+        "52",
+        "53"
+      ],
+      "params": []
+    },
+    "fhir-r4 POST /Medication": {
+      "collections": [
+        "00",
+        "01",
+        "02",
+        "08",
+        "19",
+        "20",
+        "21",
+        "22",
+        "23",
+        "24",
+        "26"
+      ],
+      "params": []
+    },
+    "fhir-r4 POST /MedicationAdministration": {
+      "collections": [
+        "01",
+        "02",
+        "03",
+        "25",
+        "26",
+        "30",
+        "32",
+        "46",
+        "47"
+      ],
+      "params": []
+    },
+    "fhir-r4 POST /MedicationDispense": {
+      "collections": [
+        "00",
+        "01",
+        "02",
+        "03",
+        "04",
+        "06",
+        "07",
+        "08",
+        "09",
+        "12",
+        "14",
+        "15",
+        "19",
+        "20",
+        "21",
+        "22",
+        "23",
+        "24",
+        "25",
+        "26",
+        "30",
+        "31",
+        "32",
+        "34",
+        "42",
+        "46",
+        "47"
+      ],
+      "params": []
+    },
+    "fhir-r4 POST /MedicationRequest": {
+      "collections": [
+        "00",
+        "01",
+        "02",
+        "03",
+        "04",
+        "06",
+        "07",
+        "08",
+        "09",
+        "12",
+        "14",
+        "15",
+        "19",
+        "20",
+        "21",
+        "22",
+        "23",
+        "24",
+        "25",
+        "26",
+        "30",
+        "31",
+        "32",
+        "34",
+        "42",
+        "43",
+        "46",
+        "47"
+      ],
+      "params": []
+    },
+    "fhir-r4 POST /MedicationStatement": {
+      "collections": [
+        "01",
+        "02",
+        "03",
+        "14",
+        "16",
+        "21",
+        "22",
+        "23",
+        "24",
+        "25",
+        "26",
+        "30",
+        "31",
+        "32",
+        "34",
+        "42",
+        "43",
+        "47",
+        "53"
+      ],
+      "params": []
+    },
+    "fhir-r4 POST /NutritionOrder": {
+      "collections": [
+        "01",
+        "02",
+        "14",
+        "25",
+        "26"
+      ],
+      "params": []
+    },
+    "fhir-r4 POST /Observation": {
+      "collections": [
+        "00",
+        "01",
+        "02",
+        "03",
+        "04",
+        "06",
+        "07",
+        "08",
+        "09",
+        "10",
+        "11",
+        "12",
+        "13",
+        "14",
+        "15",
+        "16",
+        "18",
+        "19",
+        "20",
+        "21",
+        "22",
+        "23",
+        "24",
+        "25",
+        "26",
+        "30",
+        "31",
+        "32",
+        "34",
+        "36",
+        "42",
+        "43",
+        "46",
+        "47",
+        "48",
+        "49",
+        "51",
+        "52",
+        "53"
+      ],
+      "params": []
+    },
+    "fhir-r4 POST /Organization": {
+      "collections": [
+        "00",
+        "01",
+        "02",
+        "03",
+        "04",
+        "06",
+        "07",
+        "08",
+        "09",
+        "10",
+        "11",
+        "12",
+        "13",
+        "14",
+        "15",
+        "16",
+        "18",
+        "19",
+        "20",
+        "21",
+        "22",
+        "23",
+        "24",
+        "25",
+        "26",
+        "30",
+        "31",
+        "32",
+        "34",
+        "36",
+        "42",
+        "43",
+        "46",
+        "47",
+        "48",
+        "49",
+        "52",
+        "53"
+      ],
+      "params": []
+    },
+    "fhir-r4 POST /Patient": {
+      "collections": [
+        "00",
+        "02",
+        "03",
+        "04",
+        "06",
+        "07",
+        "09",
+        "10",
+        "11",
+        "12",
+        "19",
+        "20",
+        "22",
+        "23",
+        "24",
+        "26",
+        "30",
+        "36",
+        "46",
+        "47",
+        "48",
+        "49",
+        "53"
+      ],
+      "params": []
+    },
+    "fhir-r4 POST /PaymentNotice": {
+      "collections": [
+        "00",
+        "25"
+      ],
+      "params": []
+    },
+    "fhir-r4 POST /PaymentReconciliation": {
+      "collections": [
+        "00",
+        "25"
+      ],
+      "params": []
+    },
+    "fhir-r4 POST /Procedure": {
+      "collections": [
+        "00",
+        "01",
+        "02",
+        "03",
+        "06",
+        "07",
+        "08",
+        "09",
+        "12",
+        "13",
+        "14",
+        "15",
+        "16",
+        "18",
+        "19",
+        "20",
+        "21",
+        "22",
+        "23",
+        "24",
+        "25",
+        "26",
+        "30",
+        "31",
+        "32",
+        "34",
+        "42",
+        "43",
+        "46",
+        "47",
+        "52",
+        "53"
+      ],
+      "params": []
+    },
+    "fhir-r4 POST /Provenance": {
+      "collections": [
+        "51"
+      ],
+      "params": []
+    },
+    "fhir-r4 POST /QuestionnaireResponse": {
+      "collections": [
+        "00",
+        "01",
+        "02",
+        "03",
+        "06",
+        "07",
+        "08",
+        "09",
+        "11",
+        "12",
+        "14",
+        "15",
+        "16",
+        "18",
+        "19",
+        "21",
+        "22",
+        "23",
+        "24",
+        "25",
+        "26",
+        "30",
+        "31",
+        "32",
+        "34",
+        "36",
+        "42",
+        "43",
+        "46",
+        "47",
+        "53"
+      ],
+      "params": []
+    },
+    "fhir-r4 POST /RelatedPerson": {
+      "collections": [
+        "00",
+        "12",
+        "14",
+        "15",
+        "19",
+        "22",
+        "49",
+        "51"
+      ],
+      "params": []
+    },
+    "fhir-r4 POST /RiskAssessment": {
+      "collections": [
+        "01",
+        "02",
+        "03",
+        "25",
+        "26",
+        "32",
+        "42"
+      ],
+      "params": []
+    },
+    "fhir-r4 POST /ServiceRequest": {
+      "collections": [
+        "00",
+        "01",
+        "02",
+        "03",
+        "06",
+        "07",
+        "08",
+        "09",
+        "10",
+        "12",
+        "14",
+        "15",
+        "16",
+        "19",
+        "20",
+        "21",
+        "22",
+        "23",
+        "24",
+        "25",
+        "26",
+        "30",
+        "31",
+        "32",
+        "34",
+        "36",
+        "42",
+        "43",
+        "46",
+        "47",
+        "48",
+        "51",
+        "52",
+        "53"
+      ],
+      "params": []
+    },
+    "fhir-r4 POST /Specimen": {
+      "collections": [
+        "00",
+        "01",
+        "02",
+        "03",
+        "06",
+        "08",
+        "09",
+        "10",
+        "14",
+        "15",
+        "19",
+        "20",
+        "21",
+        "22",
+        "23",
+        "24",
+        "25",
+        "26",
+        "30",
+        "31",
+        "32",
+        "34",
+        "36",
+        "42",
+        "43",
+        "47",
+        "52",
+        "53"
+      ],
+      "params": []
+    },
+    "fhir-r4 POST /SupplyDelivery": {
+      "collections": [
+        "01",
+        "02",
+        "03",
+        "26",
+        "52"
+      ],
+      "params": []
+    },
+    "fhir-r4 POST /SupplyRequest": {
+      "collections": [
+        "01",
+        "02",
+        "03",
+        "26",
+        "52"
+      ],
+      "params": []
+    },
+    "fhir-r4 POST /Task": {
+      "collections": [
+        "30",
+        "49",
+        "51"
+      ],
+      "params": []
+    },
+    "fhir-r4 POST /VisionPrescription": {
+      "collections": [
+        "31"
+      ],
+      "params": []
+    },
+    "fhir-r4 PUT /AllergyIntolerance/{id}": {
+      "collections": [
+        "00"
+      ],
+      "params": []
+    },
+    "fhir-r4 PUT /BiologicallyDerivedProduct/{id}": {
+      "collections": [
+        "52"
+      ],
+      "params": []
+    },
+    "fhir-r4 PUT /CarePlan/{id}": {
+      "collections": [
+        "00"
+      ],
+      "params": []
+    },
+    "fhir-r4 PUT /ClinicalImpression/{id}": {
+      "collections": [
+        "00"
+      ],
+      "params": []
+    },
+    "fhir-r4 PUT /Composition/{id}": {
+      "collections": [
+        "00"
+      ],
+      "params": []
+    },
+    "fhir-r4 PUT /Condition/{id}": {
+      "collections": [
+        "00",
+        "02"
+      ],
+      "params": []
+    },
+    "fhir-r4 PUT /Coverage/{id}": {
+      "collections": [
+        "25"
+      ],
+      "params": []
+    },
+    "fhir-r4 PUT /DiagnosticReport/{id}": {
+      "collections": [
+        "00"
+      ],
+      "params": []
+    },
+    "fhir-r4 PUT /Encounter/{id}": {
+      "collections": [
+        "00",
+        "01",
+        "02",
+        "03",
+        "04",
+        "06",
+        "07",
+        "08",
+        "09",
+        "10",
+        "11",
+        "12",
+        "13",
+        "14",
+        "15",
+        "16",
+        "18",
+        "19",
+        "20",
+        "21",
+        "22",
+        "23",
+        "24",
+        "25",
+        "26",
+        "30",
+        "31",
+        "32",
+        "34",
+        "36",
+        "42",
+        "43",
+        "46",
+        "47",
+        "48",
+        "49",
+        "52",
+        "53"
+      ],
+      "params": []
+    },
+    "fhir-r4 PUT /EpisodeOfCare/{id}": {
+      "collections": [
+        "00"
+      ],
+      "params": []
+    },
+    "fhir-r4 PUT /Goal/{id}": {
+      "collections": [
+        "01",
+        "02",
+        "03",
+        "25",
+        "26",
+        "32",
+        "42"
+      ],
+      "params": []
+    },
+    "fhir-r4 PUT /ImagingStudy/{id}": {
+      "collections": [
+        "00"
+      ],
+      "params": []
+    },
+    "fhir-r4 PUT /Immunization/{id}": {
+      "collections": [
+        "00"
+      ],
+      "params": []
+    },
+    "fhir-r4 PUT /Location/{id}": {
+      "collections": [
+        "00",
+        "13"
+      ],
+      "params": []
+    },
+    "fhir-r4 PUT /Medication/{id}": {
+      "collections": [
+        "00"
+      ],
+      "params": []
+    },
+    "fhir-r4 PUT /MedicationDispense/{id}": {
+      "collections": [
+        "00"
+      ],
+      "params": []
+    },
+    "fhir-r4 PUT /MedicationRequest/{id}": {
+      "collections": [
+        "00"
+      ],
+      "params": []
+    },
+    "fhir-r4 PUT /Observation/{id}": {
+      "collections": [
+        "00"
+      ],
+      "params": []
+    },
+    "fhir-r4 PUT /Organization/{id}": {
+      "collections": [
+        "00",
+        "13"
+      ],
+      "params": []
+    },
+    "fhir-r4 PUT /Procedure/{id}": {
+      "collections": [
+        "00"
+      ],
+      "params": []
+    },
+    "fhir-r4 PUT /QuestionnaireResponse/{id}": {
+      "collections": [
+        "00"
+      ],
+      "params": []
+    },
+    "fhir-r4 PUT /RelatedPerson/{id}": {
+      "collections": [
+        "00"
+      ],
+      "params": []
+    },
+    "fhir-r4 PUT /ServiceRequest/{id}": {
+      "collections": [
+        "00"
+      ],
+      "params": []
+    },
+    "fhir-r4 PUT /Specimen/{id}": {
+      "collections": [
+        "00"
+      ],
+      "params": []
+    },
+    "fhir-r4 PUT /Task/{id}": {
+      "collections": [
+        "30"
+      ],
+      "params": []
+    },
+    "kfa-v2 GET /products": {
+      "collections": [
+        "Master Data API - APIGEE (v2.0) (PUBLIC)"
+      ],
+      "params": [
+        "code",
+        "identifier"
+      ]
+    },
+    "kfa-v2 GET /products/all": {
+      "collections": [
+        "Master Data API - APIGEE (v2.0) (PUBLIC)"
+      ],
+      "params": [
+        "page",
+        "product_type",
+        "size"
+      ]
+    },
+    "kptl POST /base_code": {
+      "collections": [
+        "Master Data API - KPTL"
+      ],
+      "params": []
+    },
+    "kptl POST /base_code_by_modifier": {
+      "collections": [
+        "Master Data API - KPTL"
+      ],
+      "params": []
+    },
+    "kptl POST /base_code_combination": {
+      "collections": [
+        "Master Data API - KPTL"
+      ],
+      "params": []
+    },
+    "kptl POST /code": {
+      "collections": [
+        "Master Data API - KPTL"
+      ],
+      "params": []
+    },
+    "kptl POST /modifier": {
+      "collections": [
+        "Master Data API - KPTL"
+      ],
+      "params": []
+    },
+    "kptl POST /modifier_value": {
+      "collections": [
+        "Master Data API - KPTL"
+      ],
+      "params": []
+    },
+    "oauth2 POST /accesstoken": {
+      "collections": [
+        "00",
+        "01",
+        "02",
+        "03",
+        "04",
+        "06",
+        "07",
+        "08",
+        "09",
+        "10",
+        "11",
+        "12",
+        "13",
+        "14",
+        "15",
+        "16",
+        "18",
+        "19",
+        "20",
+        "21",
+        "22",
+        "23",
+        "24",
+        "25",
+        "26",
+        "30",
+        "31",
+        "32",
+        "34",
+        "36",
+        "42",
+        "43",
+        "46",
+        "47",
+        "48",
+        "49",
+        "51",
+        "52",
+        "53",
+        "Additional: Set-up DICOM Router",
+        "Master Data API - APIGEE (v2.0) (PUBLIC)",
+        "Master Data API - KPTL",
+        "SATUSEHAT RME"
+      ],
+      "params": [
+        "grant_type"
+      ]
+    },
+    "platform GET /dicom-router": {
+      "collections": [
+        "Additional: Set-up DICOM Router"
+      ],
+      "params": []
+    },
+    "platform GET /dicom-router-installer": {
+      "collections": [
+        "Additional: Set-up DICOM Router"
+      ],
+      "params": []
+    },
+    "platform GET /farmalkes-price-jkn": {
+      "collections": [
+        "Master Data API - APIGEE (v2.0) (PUBLIC)"
+      ],
+      "params": [
+        "kfa_code",
+        "limit",
+        "page"
+      ]
+    },
+    "platform GET /kfa/farmalkes-price-jkn": {
+      "collections": [
+        "Master Data API - APIGEE (v2.0) (PUBLIC)"
+      ],
+      "params": [
+        "kfa_code",
+        "limit",
+        "page"
+      ]
+    },
+    "platform GET /masterdata/v1/cities": {
+      "collections": [
+        "Master Data API - APIGEE (v2.0) (PUBLIC)"
+      ],
+      "params": [
+        "province_codes"
+      ]
+    },
+    "platform GET /masterdata/v1/districts": {
+      "collections": [
+        "Master Data API - APIGEE (v2.0) (PUBLIC)"
+      ],
+      "params": [
+        "city_codes"
+      ]
+    },
+    "platform GET /masterdata/v1/mastersaranaindex/mastersarana": {
+      "collections": [
+        "Master Data API - APIGEE (v2.0) (PUBLIC)"
+      ],
+      "params": [
+        "jenis_sarana",
+        "limit",
+        "page"
+      ]
+    },
+    "platform GET /masterdata/v1/provinces": {
+      "collections": [
+        "Master Data API - APIGEE (v2.0) (PUBLIC)"
+      ],
+      "params": [
+        "codes"
+      ]
+    },
+    "platform GET /masterdata/v1/sub-districts": {
+      "collections": [
+        "Master Data API - APIGEE (v2.0) (PUBLIC)"
+      ],
+      "params": [
+        "district_codes"
+      ]
+    },
+    "platform GET /masterdata/v2/cities": {
+      "collections": [
+        "Master Data API - APIGEE (v2.0) (PUBLIC)"
+      ],
+      "params": [
+        "current_page",
+        "next",
+        "prev"
+      ]
+    },
+    "platform GET /masterdata/v2/districts": {
+      "collections": [
+        "Master Data API - APIGEE (v2.0) (PUBLIC)"
+      ],
+      "params": [
+        "current_page",
+        "next",
+        "prev"
+      ]
+    },
+    "platform GET /masterdata/v2/provinces": {
+      "collections": [
+        "Master Data API - APIGEE (v2.0) (PUBLIC)"
+      ],
+      "params": [
+        "current_page",
+        "next",
+        "prev"
+      ]
+    },
+    "platform GET /masterdata/v2/sub-districts": {
+      "collections": [
+        "Master Data API - APIGEE (v2.0) (PUBLIC)"
+      ],
+      "params": [
+        "current_page",
+        "next",
+        "prev"
+      ]
+    },
+    "platform GET /v1/data-kelahiran-rme/status": {
+      "collections": [
+        "49"
+      ],
+      "params": [
+        "faskes_code",
+        "transaction_number"
+      ]
+    },
+    "platform POST /kfa-v3/alkes/products": {
+      "collections": [
+        "Master Data API - APIGEE (v2.0) (PUBLIC)"
+      ],
+      "params": []
+    },
+    "platform POST /kfa-v3/alkes/template": {
+      "collections": [
+        "Master Data API - APIGEE (v2.0) (PUBLIC)"
+      ],
+      "params": []
+    },
+    "platform POST /ssrme/v2/ntl/chl": {
+      "collections": [
+        "SATUSEHAT RME"
+      ],
+      "params": []
+    },
+    "platform POST /ssrme/v2/ntl/shl": {
+      "collections": [
+        "SATUSEHAT RME"
+      ],
+      "params": []
+    },
+    "webhook POST /": {
+      "collections": [
+        "25"
+      ],
+      "params": []
+    }
+  }
+}

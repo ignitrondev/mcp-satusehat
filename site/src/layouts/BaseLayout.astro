@@ -1,4 +1,6 @@
 ---
+import '../styles/theme.css';
+import { version } from '../../../package.json';
 import type { Locale } from '../i18n/translations';
 
 interface Props {
@@ -10,171 +12,170 @@ interface Props {
 const {
   lang = 'en',
   title = 'SATUSEHAT MCP | Up-to-date FHIR R4 specs for AI agents',
-  description = 'Open-source Model Context Protocol (MCP) server for SATUSEHAT FHIR R4: 27 FHIR R4 schemas, 16 Kemenkes playbooks, terminology lookup, payload validator, and local sandbox tools.',
+  description = 'Open-source Model Context Protocol (MCP) server for SATUSEHAT FHIR R4: 61 API targets, 48 integration guides, terminology lookup, payload validator, and local sandbox tools.',
 } = Astro.props;
+
+const siteOrigin = (Astro.site?.toString() ?? 'https://satusehat-mcp.ignitrondev.space/').replace(/\/$/, '');
+const path = Astro.url.pathname.replace(/^\/id(?=\/|$)/, '').replace(/\/?$/, '/');
+const enUrl = siteOrigin + path;
+const idUrl = siteOrigin + '/id' + path;
+const canonicalUrl = lang === 'id' ? idUrl : enUrl;
+const ogImageUrl = `${siteOrigin}/og-image.png`;
+const ogLocale = lang === 'id' ? 'id_ID' : 'en_US';
+const ogLocaleAlt = lang === 'id' ? 'en_US' : 'id_ID';
+
+const keywords =
+  lang === 'id'
+    ? 'SATUSEHAT MCP, MCP Server SATUSEHAT, FHIR R4 Indonesia, Integrasi SATUSEHAT, Kemenkes SATUSEHAT API, Validator Payload FHIR R4, KFA v2, LOINC Indonesia, SIMRS, EMR, RME, Claude Code MCP, Cursor MCP, @ignitrondev/mcp-satusehat, IgnitronDev'
+    : 'SATUSEHAT MCP, @ignitrondev/mcp-satusehat, MCP Server SATUSEHAT, FHIR R4 Indonesia, Kemenkes SATUSEHAT API, HL7 FHIR R4 validator, KFA v2 API, LOINC Indonesia, SIMRS EMR RME, Model Context Protocol, Claude Code MCP, Cursor MCP, IgnitronDev';
+
+const faqItems =
+  lang === 'id'
+    ? [
+        {
+          q: 'Apa itu @ignitrondev/mcp-satusehat?',
+          a: '@ignitrondev/mcp-satusehat adalah server Model Context Protocol (MCP) open-source tidak resmi buatan IgnitronDev untuk platform SATUSEHAT FHIR R4 Kemenkes RI, berisi 61 target API FHIR R4, 48 panduan integrasi klinis, terminologi LOINC/ICD-10/KFA, validator payload real-time, dan tools sandbox lokal.',
+        },
+        {
+          q: 'Bagaimana cara memasang SATUSEHAT MCP di Claude Code, Cursor, atau VS Code?',
+          a: 'Untuk akses instan tanpa setup kredensial, jalankan "claude mcp add --transport http satusehat https://satusehat-mcp.ignitrondev.space/mcp" atau pasang URL remote di .cursor/mcp.json. Untuk 13 tools lengkap termasuk lookup Sandbox dan KFA v2, jalankan lokal via stdio dengan "bunx @ignitrondev/mcp-satusehat" atau "npx -y @ignitrondev/mcp-satusehat".',
+        },
+        {
+          q: 'Apakah aman untuk data pasien (NIK/PHI) dan apakah resmi dari Kemenkes?',
+          a: 'Ini proyek komunitas open-source (MIT) oleh IgnitronDev dan tidak berafiliasi dengan Kementerian Kesehatan RI / DTO Kemenkes. Endpoint remote /mcp bersifat 100% stateless khusus dokumentasi dan validator (nol penyimpanan PHI), sedangkan akses API live hanya berjalan lokal di mesin Anda dan write ke production diblokir permanen di kode.',
+        },
+      ]
+    : [
+        {
+          q: 'What is @ignitrondev/mcp-satusehat?',
+          a: '@ignitrondev/mcp-satusehat is an unofficial open-source Model Context Protocol (MCP) server by IgnitronDev for Indonesia\'s SATUSEHAT FHIR R4 platform, providing 61 FHIR R4 API targets, 48 Kemenkes clinical integration guides, LOINC/ICD-10/KFA terminologies, a real-time payload validator, and local sandbox tools.',
+        },
+        {
+          q: 'How do I connect SATUSEHAT MCP to Claude Code, Cursor, or VS Code?',
+          a: 'Run "claude mcp add --transport http satusehat https://satusehat-mcp.ignitrondev.space/mcp" for instant stateless docs and payload validation, or configure "bunx @ignitrondev/mcp-satusehat" / "npx -y @ignitrondev/mcp-satusehat" over local stdio for all 13 tools including live Sandbox and KFA v2 lookups.',
+        },
+        {
+          q: 'Is SATUSEHAT MCP safe for patient PHI and affiliated with Kemenkes RI?',
+          a: 'It is an independent MIT-licensed community project by IgnitronDev and is not affiliated with Kementerian Kesehatan RI / DTO Kemenkes. The public remote /mcp endpoint is strictly stateless offline reference & validation (zero PHI stored), live API lookups run only locally over stdio, and production writes are permanently blocked in code.',
+        },
+      ];
+
+const jsonLd = path.startsWith('/docs/') ? {
+  '@context': 'https://schema.org',
+  '@type': 'TechArticle',
+  headline: title,
+  description,
+  inLanguage: lang,
+  url: canonicalUrl,
+  isPartOf: { '@id': siteOrigin + '/#website' },
+} : {
+  '@context': 'https://schema.org',
+  '@graph': [
+    {
+      '@type': 'WebSite',
+      '@id': `${siteOrigin}/#website`,
+      url: enUrl,
+      name: 'SATUSEHAT MCP Server',
+      alternateName: '@ignitrondev/mcp-satusehat',
+      inLanguage: ['en', 'id'],
+      publisher: { '@id': 'https://ignitrondev.space/#organization' },
+    },
+    {
+      '@type': 'Organization',
+      '@id': 'https://ignitrondev.space/#organization',
+      name: 'IgnitronDev',
+      url: 'https://ignitrondev.space/',
+      sameAs: ['https://github.com/ignitrondev'],
+    },
+    {
+      '@type': ['SoftwareApplication', 'SoftwareSourceCode'],
+      '@id': `${siteOrigin}/#software`,
+      name: '@ignitrondev/mcp-satusehat',
+      alternateName: 'SATUSEHAT MCP Server',
+      description,
+      url: canonicalUrl,
+      codeRepository: 'https://github.com/ignitrondev/mcp-satusehat',
+      installUrl: 'https://www.npmjs.com/package/@ignitrondev/mcp-satusehat',
+      softwareVersion: version,
+      applicationCategory: 'DeveloperApplication',
+      operatingSystem: 'Cross-platform (Linux, macOS, Windows)',
+      programmingLanguage: 'TypeScript',
+      runtimePlatform: 'Node.js, Bun, Cloudflare Workers',
+      license: 'https://opensource.org/licenses/MIT',
+      isAccessibleForFree: true,
+      offers: {
+        '@type': 'Offer',
+        price: '0',
+        priceCurrency: 'USD',
+      },
+      creator: { '@id': 'https://ignitrondev.space/#organization' },
+      sameAs: [
+        'https://github.com/ignitrondev/mcp-satusehat',
+        'https://www.npmjs.com/package/@ignitrondev/mcp-satusehat',
+        'https://ignitrondev.space/products/satusehat-mcp/',
+      ],
+    },
+    {
+      '@type': 'FAQPage',
+      '@id': `${canonicalUrl}#faq`,
+      mainEntity: faqItems.map((item) => ({
+        '@type': 'Question',
+        name: item.q,
+        acceptedAnswer: {
+          '@type': 'Answer',
+          text: item.a,
+        },
+      })),
+    },
+  ],
+};
 ---
 
 <!doctype html>
-<html lang={lang} class="dark">
+<html lang={lang}>
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>{title}</title>
     <meta name="description" content={description} />
+    <meta name="keywords" content={keywords} />
+    <meta name="author" content="IgnitronDev" />
+    <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1" />
+    <meta name="theme-color" content="#f45510" />
+
+    <link rel="canonical" href={canonicalUrl} />
+    <link rel="alternate" hreflang="en" href={enUrl} />
+    <link rel="alternate" hreflang="id" href={idUrl} />
+    <link rel="alternate" hreflang="x-default" href={enUrl} />
+    <link rel="sitemap" type="application/xml" href="/sitemap.xml" />
+    <link rel="alternate" type="text/plain" title="LLMs.txt" href="/llms.txt" />
+
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="SATUSEHAT MCP by IgnitronDev" />
     <meta property="og:title" content={title} />
     <meta property="og:description" content={description} />
-    <meta property="og:type" content="website" />
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link
-      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap"
-      rel="stylesheet"
-    />
+    <meta property="og:url" content={canonicalUrl} />
+    <meta property="og:locale" content={ogLocale} />
+    <meta property="og:locale:alternate" content={ogLocaleAlt} />
+    <meta property="og:image" content={ogImageUrl} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="SATUSEHAT MCP Server — 61 FHIR R4 API targets, 48 Kemenkes playbooks, and payload validator" />
+
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={title} />
+    <meta name="twitter:description" content={description} />
+    <meta name="twitter:image" content={ogImageUrl} />
+
+    <link rel="icon" type="image/svg+xml" href="/mark.svg" />
+    <script type="application/ld+json" set:html={JSON.stringify(jsonLd)} />
+    <script is:inline>
+      try {
+        document.documentElement.classList.toggle('dark', localStorage.getItem('theme') === 'dark');
+      } catch {}
+    </script>
   </head>
-  <body>
+  <body class="bg-paper text-ink">
     <slot />
   </body>
 </html>
-
-<style is:global>
-  :root {
-    --bg: #0c0c0e;
-    --surface: #141417;
-    --surface-2: #19191e;
-    --surface-hover: #17171c;
-    --border: #24242b;
-    --border-subtle: #1b1b21;
-    --border-strong: #32323c;
-    --text: #f3f4f6;
-    --muted: #9ca3af;
-    --subtle: #6b7280;
-    --green: #10b981;
-    --green-bright: #22c55e;
-    --green-soft: rgba(16, 185, 129, 0.12);
-    --green-border: rgba(16, 185, 129, 0.32);
-    --red: #f87171;
-    --red-soft: rgba(248, 113, 113, 0.1);
-    --red-border: rgba(248, 113, 113, 0.28);
-    --amber: #fbbf24;
-    --amber-soft: rgba(251, 191, 36, 0.1);
-    --amber-border: rgba(251, 191, 36, 0.28);
-    --radius-sm: 6px;
-    --radius-md: 8px;
-  }
-
-  * {
-    box-sizing: border-box;
-    margin: 0;
-    padding: 0;
-  }
-
-  html {
-    scroll-behavior: smooth;
-    -webkit-font-smoothing: antialiased;
-    text-rendering: optimizeLegibility;
-  }
-
-  body {
-    background-color: var(--bg);
-    background-image: radial-gradient(ellipse 90% 340px at 50% 40px, rgba(16, 185, 129, 0.12), transparent 72%);
-    background-repeat: no-repeat;
-    color: var(--text);
-    font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
-    font-size: 14px;
-    line-height: 1.55;
-  }
-
-  code,
-  pre,
-  .mono {
-    font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
-  }
-
-  a {
-    color: inherit;
-    text-decoration: none;
-  }
-
-  :focus-visible {
-    outline: 2px solid var(--green);
-    outline-offset: 2px;
-  }
-
-  .wrap {
-    max-width: 960px;
-    margin: 0 auto;
-    padding: 0 24px;
-  }
-
-  .section-gap {
-    margin-top: 64px;
-  }
-
-  .panel {
-    background: var(--surface);
-    border: 1px solid var(--border);
-    border-radius: var(--radius-md);
-    overflow: hidden;
-  }
-
-  .btn-copy {
-    background: var(--surface-2);
-    color: var(--muted);
-    border: 1px solid var(--border);
-    border-radius: var(--radius-sm);
-    padding: 4px 10px;
-    font-size: 12px;
-    font-family: 'JetBrains Mono', monospace;
-    cursor: pointer;
-    transition: color 0.15s, border-color 0.15s, background 0.15s;
-  }
-
-  .btn-copy:hover {
-    color: var(--text);
-    border-color: var(--border-strong);
-  }
-
-  .btn-primary {
-    display: inline-flex;
-    align-items: center;
-    gap: 6px;
-    background: var(--green);
-    color: #05130d;
-    border: 1px solid var(--green);
-    border-radius: var(--radius-sm);
-    padding: 6px 14px;
-    font-size: 13px;
-    font-weight: 600;
-    cursor: pointer;
-    font-family: inherit;
-    transition: filter 0.15s;
-  }
-
-  .btn-primary:hover {
-    filter: brightness(1.08);
-  }
-
-  h2 {
-    font-size: 17px;
-    font-weight: 600;
-    letter-spacing: -0.015em;
-    color: var(--text);
-    margin-bottom: 6px;
-  }
-
-  .lead {
-    color: var(--muted);
-    font-size: 13.5px;
-    max-width: 640px;
-    margin-bottom: 18px;
-  }
-
-  @media (max-width: 640px) {
-    .wrap {
-      padding: 0 16px;
-    }
-    .section-gap {
-      margin-top: 48px;
-    }
-  }
-</style>

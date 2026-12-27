@@ -1,6 +1,7 @@
 #!/usr/bin/env node
 import { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
 import { StdioServerTransport } from '@modelcontextprotocol/sdk/server/stdio.js';
+import manifest from '../package.json' with { type: 'json' };
 import { loadSatusehatConfig } from './config/env.js';
 import { SatusehatClient } from './services/satusehatClient.js';
 import { registerSatusehatToolsAndResources } from './tools/registerTools.js';
@@ -11,7 +12,7 @@ async function main(): Promise<void> {
 
   const server = new McpServer({
     name: 'mcp-satusehat',
-    version: '1.0.0',
+    version: manifest.version,
   });
 
   registerSatusehatToolsAndResources(server, client);

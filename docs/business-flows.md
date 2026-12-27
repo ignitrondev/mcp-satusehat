@@ -1,4 +1,4 @@
-# 16 Playbook Alur Bisnis SATUSEHAT (`@ignitrondev/mcp-satusehat`)
+# Alur utama SATUSEHAT (`@ignitrondev/mcp-satusehat`)
 
 Bahasa Indonesia | [English](./business-flows.en.md)
 
@@ -16,3 +16,5 @@ Bahasa Indonesia | [English](./business-flows.en.md)
    - **INC & Bayi Baru Lahir:** Bayi wajib dibuatkan `Patient` (`nik-ibu`), `RelatedPerson`, dan `Encounter` sendiri sebelum kirim `Observation` APGAR/BB lahir dan `Immunization` HB-0.
    - **Imunisasi (ASIK):** `Immunization` memakai `patient.reference`, kode vaksin KFA, `lotNumber`, dan `protocolApplied[].doseNumberPositiveInt`.
    - **Stunting / Gizi & PTM:** `Observation` antropometri/Z-score atau TD/HbA1c + `Condition` + `NutritionOrder`/`CarePlan`.
+
+[Lihat semua koleksi dan ID workflow](./catalog.md)

@@ -1,6 +1,8 @@
+import { collectionSource, OPERATIONS } from './sources.js';
+import { SATUSEHAT_RESOURCES } from './resources.js';
 import type { EndpointCategory, SatusehatEndpointSpec } from '../types/satusehat.js';
 
-export const SATUSEHAT_ENDPOINTS: readonly SatusehatEndpointSpec[] = [
+const curated: readonly SatusehatEndpointSpec[] = [
   // AUTH
   {
     id: 'oauth2-accesstoken',
@@ -42,11 +44,11 @@ export const SATUSEHAT_ENDPOINTS: readonly SatusehatEndpointSpec[] = [
   {
     id: 'patient-create-newborn',
     category: 'master',
-    name: 'Create Patient (Bayi Baru Lahir / NIK Ibu)',
+    name: 'Create Patient (NIK / NIK Ibu untuk BBL)',
     method: 'POST',
     service: 'fhir-r4',
     path: '/Patient',
-    summary: 'Mendaftarkan bayi baru lahir menggunakan NIK Ibu (nik-ibu) ketika NIK anak belum terbit.',
+    summary: 'Registrasi berdasarkan NIK pasien atau NIK ibu (nik-ibu) untuk bayi baru lahir sesuai alur.',
     requiredHeaders: ['Authorization: Bearer <token>', 'Content-Type: application/json'],
     dependsOn: ['oauth2-accesstoken'],
     notes: 'Sertakan birthDate, gender, dan multipleBirthInteger bila kembar.',
@@ -459,20 +461,74 @@ export const SATUSEHAT_ENDPOINTS: readonly SatusehatEndpointSpec[] = [
   },
 ];
 
+function categoryFor(op: typeof OPERATIONS[number]): EndpointCategory {
+  if (!op.resourceType) return op.service === 'kfa-v2' || op.path.includes('kfa') ? 'kfa' : 'platform';
+  const known = curated.find(e => e.service === op.service && e.path === '/' + op.resourceType);
+  if (known) return known.category;
+  switch (SATUSEHAT_RESOURCES[op.resourceType]?.category) {
+    case 'Billing & Claims': return 'billing';
+    case 'Devices & Supply': return 'logistics';
+    case 'Program & Document': return 'documents';
+    case 'Master & Identity': return 'master';
+    case 'Diagnostic & Imaging': return 'diagnostic';
+    default: return 'clinical';
+  }
+}
+
+function buildCatalog(collection?: string): SatusehatEndpointSpec[] {
+  const catalog = curated.map(endpoint => ({ ...endpoint }));
+  for (const op of OPERATIONS) {
+    const { method, path, service, collections, resourceType } = op;
+    if (collection && !collections.includes(collection)) continue;
+    const overrides: Record<string, string[]> | undefined =
+      'paramsByCollection' in op ? op.paramsByCollection : undefined;
+    const params = collection ? overrides?.[collection] ?? op.params : op.params;
+    const source = collectionSource(collection || collections[0]!);
+    const observed = {
+      collections: collection ? [collection] : collections, observedQueryKeys: params, sourceUrl: source.url,
+    };
+    const matching = catalog.filter(e => e.method === method && e.service === service &&
+      e.path.split('?')[0] === path && (!collection || !e.queryParams ||
+        e.queryParams.every(param => params.includes(param.split('=')[0]!))));
+    if (matching.length) {
+      for (const endpoint of matching) Object.assign(endpoint, observed);
+      continue;
+    }
+    const resource = resourceType && SATUSEHAT_RESOURCES[resourceType];
+    const headers = resource ? ['Authorization: Bearer <token>'] : [];
+    if (resource && method !== 'GET') headers.push('Content-Type: ' + (method === 'PATCH' ? 'application/json-patch+json' : 'application/json'));
+    catalog.push({
+      id: [service, method, path].join('-').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/-$/, ''),
+      name: method + ' ' + path, service, category: categoryFor(op), method, path,
+      summary: resource ? resource.purpose : 'Operasi dari koleksi ' + source.name,
+      requiredHeaders: headers,
+      queryParams: params.filter(p => !['Organizatio', 'perfomer'].includes(p)).map(p => p + '={' + p + '}'),
+      notes: 'Operasi teramati di Postman. Periksa parameter, header dan hak akses sesuai modul.',
+      ...observed,
+    });
+  }
+  return collection ? catalog.filter(ep => ep.collections) : catalog;
+}
+export const SATUSEHAT_ENDPOINTS: readonly SatusehatEndpointSpec[] = buildCatalog();
+
 export function filterEndpoints(params: {
+  collection?: string;
+  method?: SatusehatEndpointSpec['method'];
   category?: EndpointCategory;
   search?: string;
 }): SatusehatEndpointSpec[] {
   const needle = params.search?.trim().toLowerCase();
 
-  return SATUSEHAT_ENDPOINTS.filter((ep) => {
+  const endpoints = params.collection ? buildCatalog(params.collection) : SATUSEHAT_ENDPOINTS;
+  return endpoints.filter((ep) => {
+    if (params.method && ep.method !== params.method) return false;
     if (params.category && ep.category !== params.category) {
       return false;
     }
     if (!needle) {
       return true;
     }
-    const haystack = [ep.id, ep.name, ep.path, ep.summary, ep.notes ?? ''].join(' ').toLowerCase();
+    const haystack = [ep.id, ep.name, ep.path, ep.summary, ep.service, ep.notes ?? '', ...(ep.queryParams ?? []), ...(ep.observedQueryKeys ?? [])].join(' ').toLowerCase();
     return haystack.includes(needle);
   });
 }

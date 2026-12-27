@@ -1,4 +1,4 @@
-# 16 SATUSEHAT Clinical & National Program Flows
+# Core SATUSEHAT workflows
 
 [Bahasa Indonesia](./business-flows.md) | English
 
@@ -16,3 +16,5 @@
    - **INC & Newborns:** Register the newborn as a separate `Patient` (`nik-ibu`), link `RelatedPerson`, and open a separate newborn `Encounter` before posting APGAR/birth weight `Observation` and HB-0 `Immunization`.
    - **Immunization (ASIK):** `Immunization` uses `patient.reference`, KFA vaccine code, `lotNumber`, and `protocolApplied[].doseNumberPositiveInt`.
    - **Stunting & Chronic NCD (PTM):** Anthropometry/Z-score or BP/HbA1c `Observation` + `Condition` + `NutritionOrder`/`CarePlan`.
+
+[See all public collections and their workflow IDs](./catalog.md)

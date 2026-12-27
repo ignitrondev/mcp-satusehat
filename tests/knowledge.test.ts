@@ -26,9 +26,9 @@ describe('SATUSEHAT v1.0 full playbook & security guardrails', () => {
     await expect(client.fhirSandboxWrite('POST', '/Encounter', { resourceType: 'Encounter' })).rejects.toThrow(/production/i);
   });
 
-  it('covers all 16 official SATUSEHAT playbooks and 35+ endpoints', () => {
+  it('covers the original workflows and public collections', () => {
     const summaries = listWorkflowSummaries();
-    expect(summaries.length).toBe(16);
+    expect(summaries.length).toBe(48);
     expect(summaries.map((s) => s.id)).toEqual(
       expect.arrayContaining([
         'outpatient',
@@ -48,9 +48,9 @@ describe('SATUSEHAT v1.0 full playbook & security guardrails', () => {
     );
     expect(SATUSEHAT_WORKFLOWS.anc_pregnancy.usesEpisodeOfCare).toBe(true);
     expect(SATUSEHAT_WORKFLOWS.tuberculosis.usesEpisodeOfCare).toBe(true);
-    expect(SATUSEHAT_ENDPOINTS.length).toBeGreaterThanOrEqual(35);
-    expect(filterEndpoints({ category: 'immunization' }).length).toBe(1);
-    expect(filterEndpoints({ category: 'radiology' }).length).toBe(1);
+    expect(SATUSEHAT_ENDPOINTS.length).toBeGreaterThanOrEqual(200);
+    expect(filterEndpoints({ category: 'immunization' }).length).toBeGreaterThan(1);
+    expect(filterEndpoints({ category: 'radiology' }).length).toBeGreaterThan(1);
   });
 
   it('provides clean-room SIMRS blueprints and full terminologies', () => {

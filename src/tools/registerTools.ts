@@ -1,184 +1,18 @@
 import type { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
-import { z } from 'zod';
+import { z } from 'zod/v4';
 import { summarizeConfigSafely } from '../config/env.js';
-import { filterEndpoints, SATUSEHAT_ENDPOINTS } from '../knowledge/endpoints.js';
-import { listResourceSummaries, listSupportedResourceTypes, SATUSEHAT_RESOURCES } from '../knowledge/resources.js';
+import { SATUSEHAT_ENDPOINTS } from '../knowledge/endpoints.js';
+import { SATUSEHAT_RESOURCES } from '../knowledge/resources.js';
+import { SATUSEHAT_WORKFLOWS } from '../knowledge/workflows.js';
 import { RECOMMENDED_OUTBOX_ARCHITECTURE, SIMRS_INTEGRATION_BLUEPRINTS } from '../knowledge/simrsBlueprint.js';
-import { searchTerminologies } from '../knowledge/terminologies.js';
-import { listWorkflowSummaries, SATUSEHAT_WORKFLOWS } from '../knowledge/workflows.js';
-import { validateSatusehatPayload } from '../services/payloadValidator.js';
 import type { SatusehatClient } from '../services/satusehatClient.js';
-import type { EndpointCategory, WorkflowId } from '../types/satusehat.js';
-
-const WORKFLOW_IDS = [
-  'master_org_location',
-  'patient_practitioner_lookup',
-  'consent_kyc',
-  'outpatient',
-  'emergency',
-  'inpatient',
-  'laboratory',
-  'radiology',
-  'pharmacy',
-  'anc_pregnancy',
-  'inc_delivery',
-  'pnc_postnatal',
-  'immunization',
-  'tuberculosis',
-  'stunting_nutrition',
-  'ptm_chronic',
-] as const;
-
-const ENDPOINT_CATEGORIES = [
-  'auth',
-  'master',
-  'clinical',
-  'diagnostic',
-  'radiology',
-  'pharmacy',
-  'immunization',
-  'kfa',
-  'consent',
-  'kyc',
-] as const;
-
-function jsonResult(data: unknown) {
-  return {
-    content: [{ type: 'text' as const, text: JSON.stringify(data, null, 2) }],
-  };
-}
-
-function errorResult(message: string) {
-  return {
-    isError: true,
-    content: [{ type: 'text' as const, text: message }],
-  };
-}
+import { errorResult, jsonResult, OFFLINE_TOOLS } from './offlineTools.js';
 
 export function registerSatusehatToolsAndResources(server: McpServer, client: SatusehatClient): void {
-  // 1. Playbook Workflow Architecture (16 Playbooks)
-  server.tool(
-    'satusehat_get_workflow',
-    'Ambil alur bisnis & urutan pengiriman resource FHIR R4 SATUSEHAT (16 Playbook Kemenkes: Rajal, IGD, Ranap, Lab, Radiologi, Farmasi, ANC, INC/BBL, PNC, Imunisasi, TBC, Stunting/Gizi, PTM, Consent/KYC, Master Org/Location). Kosongkan workflow_id untuk melihat daftar semua playbook.',
-    {
-      workflow_id: z.enum(WORKFLOW_IDS).optional().describe('ID playbook SATUSEHAT yang ingin dilihat detailnya.'),
-    },
-    async ({ workflow_id }) => {
-      if (!workflow_id) {
-        return jsonResult({
-          totalPlaybooks: WORKFLOW_IDS.length,
-          availableWorkflows: listWorkflowSummaries(),
-        });
-      }
-      return jsonResult(SATUSEHAT_WORKFLOWS[workflow_id as WorkflowId]);
-    },
-  );
-
-  // 2. Complete Endpoint Catalog
-  server.tool(
-    'satusehat_list_endpoints',
-    'Cari dan tampilkan katalog lengkap endpoint resmi SATUSEHAT (OAuth2, FHIR R4, KFA v2, Consent v1, KYC v1, Radiologi, Imunisasi, Bundle) beserta method, path, header wajib, dan dependensi.',
-    {
-      category: z.enum(ENDPOINT_CATEGORIES).optional().describe('Filter kategori endpoint.'),
-      search: z.string().optional().describe('Kata kunci pencarian (mis. Encounter, Immunization, ImagingStudy, KFA, nik-ibu).'),
-    },
-    async ({ category, search }) => {
-      const config = client.getConfig();
-      const endpoints = filterEndpoints({
-        category: category as EndpointCategory | undefined,
-        search,
-      });
-      return jsonResult({
-        environment: config.environment,
-        baseUrls: config.baseUrls,
-        count: endpoints.length,
-        endpoints,
-      });
-    },
-  );
-
-  // 3. Detailed FHIR Resource Spec + Example JSON (27 Resources)
-  server.tool(
-    'satusehat_get_resource_spec',
-    'Ambil spesifikasi lengkap dari 27 resource FHIR R4 SATUSEHAT (field wajib, URI identifier, pitfalls, dan contoh JSON payload valid). Kosongkan resource_type untuk melihat semua resource.',
-    {
-      resource_type: z
-        .string()
-        .optional()
-        .describe('Nama resource FHIR R4 (mis. Encounter, Immunization, ImagingStudy, MedicationAdministration, EpisodeOfCare, Bundle).'),
-    },
-    async ({ resource_type }) => {
-      if (!resource_type) {
-        return jsonResult({
-          totalResources: listSupportedResourceTypes().length,
-          resources: listResourceSummaries(),
-        });
-      }
-      const key = Object.keys(SATUSEHAT_RESOURCES).find(
-        (k) => k.toLowerCase() === resource_type.trim().toLowerCase(),
-      );
-      if (!key) {
-        return errorResult(
-          `Resource "${resource_type}" belum tersedia. Pilihan: ${listSupportedResourceTypes().join(', ')}`,
-        );
-      }
-      return jsonResult(SATUSEHAT_RESOURCES[key]);
-    },
-  );
-
-  // 4. Terminology Lookup
-  server.tool(
-    'satusehat_get_terminology',
-    'Cari kode terminologi standar SATUSEHAT (LOINC TTV/Obstetri/APGAR/Stunting, SNOMED Spesimen, DICOM Modality, Vaksin Imunisasi, ICD-10 TBC/PTM, Discharge Disposition, URI resmi Kemkes).',
-    {
-      query: z.string().optional().describe('Kata kunci pencarian (mis. LOINC, APGAR, Stunting, Sputum, DICOM, BCG, BLPL, KFA).'),
-    },
-    async ({ query }) => {
-      const groups = searchTerminologies(query);
-      return jsonResult({ count: groups.length, terminologies: groups });
-    },
-  );
-
-  // 5. Payload Validator (All 27 Resources)
-  server.tool(
-    'satusehat_validate_payload',
-    'Validasi payload JSON FHIR R4 sebelum dikirim ke SATUSEHAT (cek resourceType, format Reference, timestamp +07:00, URI http/https, jebakan context vs encounter pada MedicationDispense/Administration, patient vs subject pada Immunization/Allergy/NutritionOrder, Encounter finished, dan Bundle transaction).',
-    {
-      payload_json: z.string().describe('String JSON payload resource FHIR R4 yang akan divalidasi.'),
-    },
-    async ({ payload_json }) => {
-      try {
-        const parsed: unknown = JSON.parse(payload_json);
-        return jsonResult(validateSatusehatPayload(parsed));
-      } catch (error: unknown) {
-        const detail = error instanceof Error ? error.message : String(error);
-        return errorResult(`JSON tidak valid: ${detail}`);
-      }
-    },
-  );
-
-  // 6. Generic SIMRS Blueprint & Outbox Architecture
-  server.tool(
-    'satusehat_get_simrs_blueprint',
-    'Tampilkan blueprint arsitektur integrasi SIMRS/EMR ke SATUSEHAT (kolom wajib per modul, trigger sinkronisasi, dan pola Transactional Outbox + Exponential Backoff).',
-    {
-      domain_filter: z.string().optional().describe('Filter domain (mis. Pasien, Farmasi, Lab, Radiologi, Imunisasi, Kunjungan).'),
-    },
-    async ({ domain_filter }) => {
-      const needle = domain_filter?.trim().toLowerCase();
-      const blueprints = needle
-        ? SIMRS_INTEGRATION_BLUEPRINTS.filter((b) =>
-            [b.domain, ...b.typicalTables, ...b.fhirResources].join(' ').toLowerCase().includes(needle),
-          )
-        : SIMRS_INTEGRATION_BLUEPRINTS;
-      return jsonResult({
-        provider: 'IgnitronDev',
-        moduleCount: blueprints.length,
-        blueprints,
-        recommendedOutboxArchitecture: RECOMMENDED_OUTBOX_ARCHITECTURE,
-      });
-    },
-  );
+  for (const tool of OFFLINE_TOOLS) {
+    server.registerTool(tool.name, { description: tool.description, inputSchema: tool.schema },
+      async (args: unknown) => tool.run(args, client.getConfig()));
+  }
 
   // 7. Config Check
   server.tool(
@@ -203,7 +37,6 @@ export function registerSatusehatToolsAndResources(server: McpServer, client: Sa
           environment: client.getConfig().environment,
           organizationName: token.organizationName ?? null,
           expiresAt: new Date(token.expiresAtMs).toISOString(),
-          tokenPreview: `${token.accessToken.slice(0, 8)}...`,
         });
       } catch (error: unknown) {
         return errorResult(error instanceof Error ? error.message : String(error));
@@ -291,12 +124,14 @@ export function registerSatusehatToolsAndResources(server: McpServer, client: Sa
       payload_json: z.string().describe('JSON payload resource FHIR R4.'),
     },
     async ({ method, resource_path, payload_json }) => {
+      let parsed: unknown;
       try {
-        const parsed: unknown = JSON.parse(payload_json);
-        const validation = validateSatusehatPayload(parsed);
-        if (!validation.valid) {
-          return errorResult(`Payload gagal validasi sebelum kirim:\n${JSON.stringify(validation, null, 2)}`);
-        }
+        parsed = JSON.parse(payload_json);
+      } catch {
+        return errorResult('JSON tidak valid.');
+      }
+      if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) return errorResult('Payload harus JSON object.');
+      try {
         return jsonResult(
           await client.fhirSandboxWrite(method, resource_path, parsed as Record<string, unknown>),
         );
@@ -319,7 +154,7 @@ export function registerSatusehatToolsAndResources(server: McpServer, client: Sa
   server.resource(
     'satusehat-workflows',
     'satusehat://catalog/workflows',
-    { mimeType: 'application/json', description: '16 Playbook alur bisnis lengkap SATUSEHAT (Rajal, IGD, Ranap, Lab, Radiologi, Farmasi, ANC, INC/BBL, PNC, Imunisasi, TBC, Stunting, PTM).' },
+    { mimeType: 'application/json', description: 'Panduan integrasi klinis, administrasi dan platform SATUSEHAT.' },
     async () => ({
       contents: [{ uri: 'satusehat://catalog/workflows', mimeType: 'application/json', text: JSON.stringify(SATUSEHAT_WORKFLOWS, null, 2) }],
     }),
@@ -328,7 +163,7 @@ export function registerSatusehatToolsAndResources(server: McpServer, client: Sa
   server.resource(
     'satusehat-resources',
     'satusehat://catalog/resources',
-    { mimeType: 'application/json', description: 'Spesifikasi lengkap 27 FHIR R4 resources SATUSEHAT beserta contoh payload valid.' },
+    { mimeType: 'application/json', description: 'Katalog FHIR dan JSON khusus SATUSEHAT beserta sumber dan contoh sintetis.' },
     async () => ({
       contents: [{ uri: 'satusehat://catalog/resources', mimeType: 'application/json', text: JSON.stringify(SATUSEHAT_RESOURCES, null, 2) }],
     }),
