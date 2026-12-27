@@ -4,8 +4,6 @@
 
 Server Model Context Protocol (MCP) untuk **SATUSEHAT FHIR R4** (Kementerian Kesehatan RI). Menyediakan spesifikasi resource FHIR R4, playbook klinis Kemenkes, terminologi LOINC/ICD/KFA, validator payload, dan lookup sandbox lokal untuk AI coding agent Anda.
 
-![Preview @ignitrondev/mcp-satusehat](./docs/assets/satusehat-mcp-tools.svg)
-
 > Proyek komunitas tidak resmi (unofficial) oleh **IgnitronDev**. Tidak berafiliasi atau didukung secara resmi oleh Kementerian Kesehatan RI / DTO Kemenkes. Jangan mengirimkan NIK atau data pasien asli (PHI) ke endpoint remote publik; jalankan secara lokal lewat `stdio` dengan kredensial fasyankes Anda sendiri untuk akses API langsung.
 
 ## Instalasi

@@ -4,8 +4,6 @@ English | [Bahasa Indonesia](./README.id.md)
 
 Model Context Protocol (MCP) server for **SATUSEHAT FHIR R4** (Ministry of Health of Indonesia). Gives coding agents accurate FHIR R4 schemas, Kemenkes clinical playbooks, LOINC/ICD/KFA terminologies, payload validation, and optional local sandbox lookups.
 
-![@ignitrondev/mcp-satusehat preview](./docs/assets/satusehat-mcp-tools.svg)
-
 > Unofficial community project by **IgnitronDev**. Not affiliated with or endorsed by Kementerian Kesehatan RI / DTO Kemenkes. Do not send real patient NIK or PHI to public remote endpoints; run locally via `stdio` with your own facility credentials for live API access.
 
 ## Installation
