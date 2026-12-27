@@ -110,16 +110,39 @@ describe('developer dashboard requires a real OAuth session', () => {
     const home=await request('/dashboard/',{headers:{Cookie:session}});
     expect(home.status).toBe(200);
     expect(home.headers.get('Cache-Control')).toContain('no-store');
-    expect(await home.text()).toContain('Hello, example-dev.');
+    const html=await home.text();
+    expect(html).toContain('Hello, example-dev.');
+    const csrf=html.match(/name="csrf" value="([A-Za-z0-9_-]{43})"/)?.[1];
+    expect(csrf).toBeTruthy();
+    expect(html).not.toContain(session.split('=')[1]);
+    const post=(originHeader: string | undefined, csrfValue: string | undefined, cookie=session, fetchSite?: string)=>request('/auth/logout',{
+      method:'POST',headers:{Cookie:cookie,...(originHeader===undefined?{}:{Origin:originHeader}),...(fetchSite?{'Sec-Fetch-Site':fetchSite}:{})},
+      body:new URLSearchParams(csrfValue===undefined?{}:{csrf:csrfValue}),
+    });
     const split = session.lastIndexOf('.') + 1;
     const tampered = session.slice(0, split) + (session[split] === 'A' ? 'B' : 'A') + session.slice(split + 1);
     expect((await request('/dashboard/',{headers:{Cookie:tampered}})).headers.get('Location')).toBe('/login/');
-    expect((await request('/auth/logout',{method:'POST',headers:{Cookie:session,Origin:'https://other.invalid'}})).status).toBe(403);
-    const logout=await request('/auth/logout',{method:'POST',headers:{Cookie:session,Origin:origin}});
+    expect((await post('https://other.invalid',csrf)).status).toBe(403);
+    expect((await post('null',csrf,session,'cross-site')).status).toBe(403);
+    expect((await post('null',undefined)).status).toBe(403);
+    expect((await post(origin,'a'.repeat(43)===csrf?'b'.repeat(43):'a'.repeat(43))).status).toBe(403);
+    expect((await post('null',csrf,tampered)).status).toBe(403);
+    const otherStart=await request('/auth/github');
+    const otherState=new URL(otherStart.headers.get('Location')!).searchParams.get('state');
+    fetch.mockResolvedValueOnce(Response.json({access_token:'mock-other-token'})).mockResolvedValueOnce(Response.json({id:456,login:'other-dev'}));
+    const otherCb=await request('/auth/github/callback?code=test&state='+otherState,{headers:{Cookie:cookiePair(otherStart,'__Host-satusehat_oauth')}});
+    const otherSession=cookiePair(otherCb,'__Host-satusehat_session');
+    expect((await post('null',csrf,otherSession)).status).toBe(403);
+    expect((await request('/auth/logout',{headers:{Cookie:session}})).status).toBe(404);
+    expect((await post(origin,csrf)).status).toBe(303);
+    expect((await post(undefined,csrf)).status).toBe(303);
+    // Referrer-Policy: no-referrer can serialize an HTML form's Origin as "null".
+    const logout=await post('null',csrf);
     expect(logout.headers.get('Location')).toBe('/login/');
     expect(logout.headers.getSetCookie()).toEqual(expect.arrayContaining([expect.stringContaining('Max-Age=0')]));
     vi.useFakeTimers();vi.setSystemTime(Date.now()+9*60*60*1000);
     expect((await request('/dashboard/',{headers:{Cookie:session}})).headers.get('Location')).toBe('/login/');
+    expect((await post('null',csrf)).status).toBe(403);
   });
   it('rejects auth on alternate hostnames',async()=>{
     const res=await worker.fetch(new Request('https://preview.invalid/auth/github'),env);
