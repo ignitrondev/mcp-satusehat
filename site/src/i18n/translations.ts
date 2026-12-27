@@ -61,6 +61,8 @@ export interface SiteCopy {
   install: {
     heading: string;
     lead: string;
+    agentTab: string;
+    agentHint: string;
     hints: {
       claude: string;
       cursor: string;
@@ -175,6 +177,8 @@ export const COPY: Record<Locale, SiteCopy> = {
     },
     install: {
       heading: 'Connect to your agent',
+      agentTab: 'AI prompt',
+      agentHint: 'Copy this prompt into your coding agent. It reads the current documentation, selects the right configuration, and verifies the connection. Or use a manual setup tab.',
       lead: 'Use the stateless remote HTTP endpoint for instant docs & validation, or run locally via bunx/npx for live facility sandbox access.',
       hints: {
         claude: 'Connect directly to the stateless remote HTTP MCP endpoint in one command.',
@@ -290,6 +294,8 @@ export const COPY: Record<Locale, SiteCopy> = {
     },
     install: {
       heading: 'Hubungkan ke agent Anda',
+      agentTab: 'Prompt AI',
+      agentHint: 'Salin prompt ini ke agen coding. Agen membaca dokumentasi terbaru, memilih konfigurasi yang sesuai, dan menguji koneksi. Atau gunakan tab setup manual.',
       lead: 'Pakai remote HTTP endpoint stateless untuk dokumentasi & validasi instan, atau jalankan lokal via bunx/npx untuk akses sandbox fasyankes.',
       hints: {
         claude: 'Hubungkan langsung ke remote endpoint HTTP stateless dalam satu perintah.',

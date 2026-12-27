@@ -34,7 +34,7 @@ export const GET: APIRoute = ({ site }) => {
 claude mcp add --transport http satusehat ${origin}/mcp
 \`\`\`
 
-### Cursor / VS Code (Remote HTTP)
+### Cursor (Remote HTTP)
 \`\`\`json
 {
   "mcpServers": {
@@ -45,7 +45,19 @@ claude mcp add --transport http satusehat ${origin}/mcp
 }
 \`\`\`
 
-### Local stdio (Bun or Node.js >= 20, Full 13 Tools incl. Live Sandbox & KFA v2)
+### VS Code (Remote HTTP, .vscode/mcp.json)
+\`\`\`json
+{
+  "servers": {
+    "satusehat": {
+      "type": "http",
+      "url": "${origin}/mcp"
+    }
+  }
+}
+\`\`\`
+
+### Local stdio (Bun or Node.js >= 22.12, Full 13 Tools incl. Live Sandbox & KFA v2)
 \`\`\`json
 {
   "mcpServers": {
@@ -62,10 +74,10 @@ claude mcp add --transport http satusehat ${origin}/mcp
 }
 \`\`\`
 
-## Privacy & Safety Guarantees
+## Privacy & Safety Boundaries
 
 - Unofficial community project by IgnitronDev; NOT affiliated with or endorsed by Kementerian Kesehatan RI / DTO Kemenkes.
-- The public remote \`/mcp\` endpoint exposes offline knowledge and payload validation only (stateless, zero storage, never send real patient NIK/PHI).
+- The public remote \`/mcp\` endpoint exposes offline knowledge and payload validation only (stateless server, synthetic data only; never send real patient NIK/PHI or credentials).
 - Live OAuth2, FHIR R4 GET, KFA v2, and Consent v1 lookups run strictly on the developer's local machine via \`stdio\` using facility credentials.
 - \`satusehat_sandbox_write\` permanently blocks \`production\` at the code level.
 
