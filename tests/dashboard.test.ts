@@ -22,7 +22,7 @@ describe('developer dashboard requires a real OAuth session', () => {
     expect((await request('/dashboard/',undefined,{ASSETS:env.ASSETS})).headers.get('Location')).toBe('/login/');
     expect((await request('/auth/github',undefined,{ASSETS:env.ASSETS})).status).toBe(503);
     const login=await request('/login/');
-    expect(await login.text()).toContain('Lanjutkan dengan GitHub');
+    expect(await login.text()).toContain('Continue with GitHub');
     expect(login.headers.get('Cache-Control')).toContain('no-store');
   });
   it('rejects missing, mismatched and expired OAuth state without exchanging a code',async()=>{
@@ -66,7 +66,11 @@ describe('developer dashboard requires a real OAuth session', () => {
     expect((await request(callback,init)).headers.get('Location')).toContain('reason=network');
     expect((await request('/auth/github/callback?error=access_denied')).headers.get('Location')).toContain('reason=cancelled');
     const page=await request('/login/?error=oauth&reason=credentials');
-    expect(await page.text()).toContain('Konfigurasi autentikasi GitHub perlu diperiksa');
+    const errorHtml=await page.text();
+    expect(errorHtml).toContain('<html lang="en">');
+    expect(errorHtml).toContain('<p class="login-error" role="alert">GitHub authentication is misconfigured.');
+    expect(errorHtml).not.toContain('class="notice" role="alert"');
+    expect(errorHtml).toContain('href="/docs/"');
     expect(await (await request('/login/?error=oauth&reason=mock-sensitive-message')).text()).not.toContain('mock-sensitive-message');
   });
   it('uses a compatible manual redirect mode and refuses redirects at both OAuth endpoints',async()=>{
@@ -106,7 +110,7 @@ describe('developer dashboard requires a real OAuth session', () => {
     const home=await request('/dashboard/',{headers:{Cookie:session}});
     expect(home.status).toBe(200);
     expect(home.headers.get('Cache-Control')).toContain('no-store');
-    expect(await home.text()).toContain('Halo, example-dev.');
+    expect(await home.text()).toContain('Hello, example-dev.');
     const split = session.lastIndexOf('.') + 1;
     const tampered = session.slice(0, split) + (session[split] === 'A' ? 'B' : 'A') + session.slice(split + 1);
     expect((await request('/dashboard/',{headers:{Cookie:tampered}})).headers.get('Location')).toBe('/login/');
