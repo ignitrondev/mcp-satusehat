@@ -16,8 +16,8 @@ const local = (command: 'bunx' | 'npx') =>
     },
   });
 const clients = [
-  { id: 'claude', label: 'Claude Code', code: 'claude mcp add --transport http satusehat ' + remote },
-  { id: 'cursor', label: 'Cursor', code: json({ mcpServers: { satusehat: { url: remote } } }) },
+  { id: 'claude', label: 'Claude Code', logo: 'claude' as const, code: 'claude mcp add --transport http satusehat ' + remote },
+  { id: 'cursor', label: 'Cursor', logo: 'cursor' as const, code: json({ mcpServers: { satusehat: { url: remote } } }) },
   { id: 'vscode', label: 'VS Code', code: json({ servers: { satusehat: { type: 'http', url: remote } } }) },
   { id: 'bun', label: 'Bun', code: local('bunx') },
   { id: 'npx', label: 'Node', code: local('npx') },

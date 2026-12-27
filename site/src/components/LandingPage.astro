@@ -5,6 +5,7 @@ import BaseLayout from '../layouts/BaseLayout.astro';
 import Header from './Header';
 import Footer from './Footer.astro';
 import ServerStack from './ServerStack.astro';
+import AgentStrip from './AgentStrip.astro';
 import GitHubIcon from './GitHubIcon.astro';
 import CatalogTabs from './CatalogTabs';
 import InstallBox from './InstallBox';
@@ -35,6 +36,7 @@ const copy = COPY[locale];
           <a href="#install" class={button('primary','h-11 px-2.5 min-[370px]:px-4 sm:px-5')}>{copy.hero.start} <ArrowRight size={17} /></a>
           <a href={github} target="_blank" rel="noreferrer" class={button('outline','h-11 px-2.5 min-[370px]:px-4 sm:px-5')}><GitHubIcon />{copy.hero.github}</a>
         </div>
+        <AgentStrip locale={locale} />
       </div>
       <ServerStack />
     </section>
