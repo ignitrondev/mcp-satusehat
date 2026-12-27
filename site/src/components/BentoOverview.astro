@@ -1,0 +1,277 @@
+---
+import type { SiteCopy } from '../i18n/translations';
+
+interface Props {
+  copy: SiteCopy['bento'];
+}
+
+const { copy } = Astro.props;
+---
+
+<section class="bento section-gap" aria-label="Architecture and capabilities">
+  <div class="bento-card span-2">
+    <h3>{copy.archTitle}</h3>
+    <p class="card-desc">{copy.archDesc}</p>
+
+    <div class="arch-flow" role="img" aria-label={copy.archTitle}>
+      <div class="node">
+        <span class="mono node-tag">CLIENT</span>
+        <strong>{copy.archClient}</strong>
+        <span class="mono node-sub">Cursor · Claude Code · VS Code</span>
+      </div>
+
+      <div class="lanes">
+        <div class="lane local">
+          <span class="mono lane-badge">stdio</span>
+          <div>
+            <div class="lane-title">{copy.archLocalTitle}</div>
+            <div class="lane-sub mono">{copy.archLocalSub}</div>
+          </div>
+        </div>
+        <div class="lane remote">
+          <span class="mono lane-badge">HTTPS</span>
+          <div>
+            <div class="lane-title">{copy.archRemoteTitle}</div>
+            <div class="lane-sub mono">{copy.archRemoteSub}</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="node target">
+        <span class="mono node-tag">KEMENKES RI</span>
+        <strong>{copy.archTarget}</strong>
+        <span class="mono node-sub">OAuth2 · FHIR R4 · KFA v2</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="bento-card">
+    <h3>{copy.securityTitle}</h3>
+    <p class="card-desc">{copy.securityDesc}</p>
+    <ul class="sec-list">
+      {copy.securityPoints.map((pt) => (
+        <li>
+          <span class="check" aria-hidden="true">✓</span>
+          <span>{pt}</span>
+        </li>
+      ))}
+    </ul>
+  </div>
+
+  <div class="bento-card span-3">
+    <div class="cov-head">
+      <div>
+        <h3>{copy.coverageTitle}</h3>
+        <p class="card-desc">{copy.coverageDesc}</p>
+      </div>
+      <div class="metrics">
+        {copy.metrics.map((m) => (
+          <div class="metric">
+            <span class="metric-val mono">{m.value}</span>
+            <span class="metric-label">{m.label}</span>
+          </div>
+        ))}
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+  .bento {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 12px;
+  }
+
+  .bento-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-md);
+    padding: 20px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .span-2 {
+    grid-column: span 2;
+  }
+
+  .span-3 {
+    grid-column: span 3;
+  }
+
+  .bento-card h3 {
+    font-size: 15px;
+    font-weight: 600;
+    letter-spacing: -0.01em;
+    color: var(--text);
+  }
+
+  .card-desc {
+    font-size: 13px;
+    color: var(--muted);
+    line-height: 1.55;
+  }
+
+  .arch-flow {
+    margin-top: 6px;
+    display: grid;
+    grid-template-columns: 1fr 1.55fr 1fr;
+    gap: 10px;
+    align-items: center;
+  }
+
+  .node {
+    background: #0c0c0f;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 12px;
+    display: grid;
+    gap: 3px;
+  }
+
+  .node.target {
+    border-color: var(--green-border);
+  }
+
+  .node-tag {
+    font-size: 10px;
+    color: var(--subtle);
+    letter-spacing: 0.06em;
+  }
+
+  .node strong {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--text);
+  }
+
+  .node-sub {
+    font-size: 10.5px;
+    color: var(--muted);
+  }
+
+  .lanes {
+    display: grid;
+    gap: 8px;
+  }
+
+  .lane {
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    border-radius: 7px;
+    padding: 9px 11px;
+    display: flex;
+    align-items: flex-start;
+    gap: 9px;
+  }
+
+  .lane-badge {
+    font-size: 10px;
+    padding: 2px 6px;
+    border-radius: 4px;
+    flex-shrink: 0;
+    margin-top: 1px;
+  }
+
+  .lane.local .lane-badge {
+    color: var(--green);
+    background: var(--green-soft);
+    border: 1px solid var(--green-border);
+  }
+
+  .lane.remote .lane-badge {
+    color: var(--text);
+    background: #23232b;
+    border: 1px solid var(--border-strong);
+  }
+
+  .lane-title {
+    font-size: 12.5px;
+    font-weight: 500;
+    color: var(--text);
+  }
+
+  .lane-sub {
+    font-size: 10.5px;
+    color: var(--muted);
+    margin-top: 1px;
+  }
+
+  .sec-list {
+    list-style: none;
+    display: grid;
+    gap: 10px;
+    margin-top: 4px;
+    font-size: 13px;
+    color: #d4d4dc;
+  }
+
+  .sec-list li {
+    display: flex;
+    gap: 9px;
+    align-items: flex-start;
+    line-height: 1.45;
+  }
+
+  .check {
+    color: var(--green);
+    font-weight: 600;
+    flex-shrink: 0;
+  }
+
+  .cov-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 20px;
+    flex-wrap: wrap;
+  }
+
+  .metrics {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(110px, 1fr));
+    gap: 10px;
+    flex: 1;
+    max-width: 560px;
+  }
+
+  .metric {
+    background: #0c0c0f;
+    border: 1px solid var(--border-subtle);
+    border-radius: 7px;
+    padding: 10px 12px;
+    display: grid;
+    gap: 2px;
+  }
+
+  .metric-val {
+    font-size: 20px;
+    font-weight: 600;
+    color: var(--text);
+    line-height: 1.2;
+  }
+
+  .metric-label {
+    font-size: 11.5px;
+    color: var(--muted);
+  }
+
+  @media (max-width: 900px) {
+    .bento {
+      grid-template-columns: 1fr;
+    }
+    .span-2,
+    .span-3 {
+      grid-column: span 1;
+    }
+    .arch-flow {
+      grid-template-columns: 1fr;
+    }
+    .metrics {
+      grid-template-columns: repeat(2, 1fr);
+      max-width: none;
+    }
+  }
+</style>

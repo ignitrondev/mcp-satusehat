@@ -21,10 +21,13 @@ const {
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>{title}</title>
     <meta name="description" content={description} />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:type" content="website" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
-      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap"
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap"
       rel="stylesheet"
     />
   </head>
@@ -35,17 +38,27 @@ const {
 
 <style is:global>
   :root {
-    --bg: #0a0a0a;
-    --surface: #111113;
-    --surface-hover: #17171a;
-    --border: #222226;
-    --border-subtle: #1a1a1e;
-    --text: #ededed;
-    --muted: #8a8a93;
-    --subtle: #5c5c66;
-    --green: #34d399;
+    --bg: #09090b;
+    --surface: #111114;
+    --surface-2: #16161a;
+    --surface-hover: #1a1a20;
+    --border: #23232a;
+    --border-subtle: #1b1b21;
+    --border-strong: #32323c;
+    --text: #f4f4f5;
+    --muted: #9898a3;
+    --subtle: #666672;
+    --green: #10b981;
+    --green-soft: rgba(16, 185, 129, 0.12);
+    --green-border: rgba(16, 185, 129, 0.28);
     --red: #f87171;
+    --red-soft: rgba(248, 113, 113, 0.1);
+    --red-border: rgba(248, 113, 113, 0.28);
     --amber: #fbbf24;
+    --amber-soft: rgba(251, 191, 36, 0.1);
+    --amber-border: rgba(251, 191, 36, 0.28);
+    --radius-sm: 6px;
+    --radius-md: 10px;
   }
 
   * {
@@ -57,6 +70,7 @@ const {
   html {
     scroll-behavior: smooth;
     -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
   }
 
   body {
@@ -78,48 +92,55 @@ const {
     text-decoration: none;
   }
 
-  .wrap {
-    max-width: 840px;
-    margin: 0 auto;
-    padding: 0 20px;
+  :focus-visible {
+    outline: 2px solid var(--green);
+    outline-offset: 2px;
   }
 
-  .divider {
-    border: 0;
-    border-top: 1px solid var(--border-subtle);
-    margin: 48px 0;
+  .wrap {
+    max-width: 1080px;
+    margin: 0 auto;
+    padding: 0 24px;
+  }
+
+  .section-gap {
+    margin-top: 72px;
   }
 
   .panel {
     background: var(--surface);
     border: 1px solid var(--border);
-    border-radius: 8px;
+    border-radius: var(--radius-md);
     overflow: hidden;
   }
 
   .btn-copy {
-    background: transparent;
+    background: var(--surface-2);
     color: var(--muted);
     border: 1px solid var(--border);
-    border-radius: 5px;
-    padding: 4px 10px;
+    border-radius: var(--radius-sm);
+    padding: 5px 11px;
     font-size: 12px;
     font-family: 'JetBrains Mono', monospace;
     cursor: pointer;
-    transition: color 0.15s, border-color 0.15s;
+    transition: color 0.15s, border-color 0.15s, background 0.15s;
   }
 
   .btn-copy:hover {
     color: var(--text);
-    border-color: #3a3a42;
+    border-color: var(--border-strong);
+    background: var(--surface-hover);
   }
 
-  .btn-solid {
+  .btn-primary {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
     background: var(--text);
     color: var(--bg);
     border: 1px solid var(--text);
-    border-radius: 6px;
-    padding: 7px 14px;
+    border-radius: var(--radius-sm);
+    padding: 8px 14px;
     font-size: 13px;
     font-weight: 500;
     cursor: pointer;
@@ -127,14 +148,35 @@ const {
     transition: opacity 0.15s;
   }
 
-  .btn-solid:hover {
-    opacity: 0.88;
+  .btn-primary:hover {
+    opacity: 0.9;
+  }
+
+  .btn-secondary {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    background: var(--surface);
+    color: var(--text);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    padding: 8px 14px;
+    font-size: 13px;
+    font-weight: 500;
+    cursor: pointer;
+    font-family: inherit;
+    transition: border-color 0.15s, background 0.15s;
+  }
+
+  .btn-secondary:hover {
+    background: var(--surface-hover);
+    border-color: var(--border-strong);
   }
 
   h2 {
-    font-size: 16px;
+    font-size: 20px;
     font-weight: 600;
-    letter-spacing: -0.01em;
+    letter-spacing: -0.02em;
     color: var(--text);
     margin-bottom: 6px;
   }
@@ -142,6 +184,16 @@ const {
   .lead {
     color: var(--muted);
     font-size: 14px;
-    margin-bottom: 18px;
+    max-width: 640px;
+    margin-bottom: 20px;
+  }
+
+  @media (max-width: 640px) {
+    .wrap {
+      padding: 0 16px;
+    }
+    .section-gap {
+      margin-top: 52px;
+    }
   }
 </style>
