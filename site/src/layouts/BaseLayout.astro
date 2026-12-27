@@ -9,8 +9,8 @@ interface Props {
 
 const {
   lang = 'en',
-  title = '@ignitrondev/mcp-satusehat | SATUSEHAT FHIR R4 MCP Server',
-  description = 'Open-source Model Context Protocol (MCP) server for SATUSEHAT FHIR R4: 16 Kemenkes playbooks, 27 FHIR R4 schemas, terminology lookup, payload validator, and local sandbox/KFA v2 tools.',
+  title = 'SATUSEHAT MCP | Up-to-date FHIR R4 specs for AI agents',
+  description = 'Open-source Model Context Protocol (MCP) server for SATUSEHAT FHIR R4: 27 FHIR R4 schemas, 16 Kemenkes playbooks, terminology lookup, payload validator, and local sandbox tools.',
 } = Astro.props;
 ---
 
@@ -38,19 +38,20 @@ const {
 
 <style is:global>
   :root {
-    --bg: #09090b;
-    --surface: #111114;
-    --surface-2: #16161a;
-    --surface-hover: #1a1a20;
-    --border: #23232a;
+    --bg: #0c0c0e;
+    --surface: #141417;
+    --surface-2: #19191e;
+    --surface-hover: #17171c;
+    --border: #24242b;
     --border-subtle: #1b1b21;
     --border-strong: #32323c;
-    --text: #f4f4f5;
-    --muted: #9898a3;
-    --subtle: #666672;
+    --text: #f3f4f6;
+    --muted: #9ca3af;
+    --subtle: #6b7280;
     --green: #10b981;
+    --green-bright: #22c55e;
     --green-soft: rgba(16, 185, 129, 0.12);
-    --green-border: rgba(16, 185, 129, 0.28);
+    --green-border: rgba(16, 185, 129, 0.32);
     --red: #f87171;
     --red-soft: rgba(248, 113, 113, 0.1);
     --red-border: rgba(248, 113, 113, 0.28);
@@ -58,7 +59,7 @@ const {
     --amber-soft: rgba(251, 191, 36, 0.1);
     --amber-border: rgba(251, 191, 36, 0.28);
     --radius-sm: 6px;
-    --radius-md: 10px;
+    --radius-md: 8px;
   }
 
   * {
@@ -74,11 +75,13 @@ const {
   }
 
   body {
-    background: var(--bg);
+    background-color: var(--bg);
+    background-image: radial-gradient(ellipse 90% 340px at 50% 40px, rgba(16, 185, 129, 0.12), transparent 72%);
+    background-repeat: no-repeat;
     color: var(--text);
     font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
     font-size: 14px;
-    line-height: 1.6;
+    line-height: 1.55;
   }
 
   code,
@@ -98,13 +101,13 @@ const {
   }
 
   .wrap {
-    max-width: 1080px;
+    max-width: 960px;
     margin: 0 auto;
     padding: 0 24px;
   }
 
   .section-gap {
-    margin-top: 72px;
+    margin-top: 64px;
   }
 
   .panel {
@@ -119,7 +122,7 @@ const {
     color: var(--muted);
     border: 1px solid var(--border);
     border-radius: var(--radius-sm);
-    padding: 5px 11px;
+    padding: 4px 10px;
     font-size: 12px;
     font-family: 'JetBrains Mono', monospace;
     cursor: pointer;
@@ -129,63 +132,41 @@ const {
   .btn-copy:hover {
     color: var(--text);
     border-color: var(--border-strong);
-    background: var(--surface-hover);
   }
 
   .btn-primary {
     display: inline-flex;
     align-items: center;
-    gap: 8px;
-    background: var(--text);
-    color: var(--bg);
-    border: 1px solid var(--text);
+    gap: 6px;
+    background: var(--green);
+    color: #05130d;
+    border: 1px solid var(--green);
     border-radius: var(--radius-sm);
-    padding: 8px 14px;
+    padding: 6px 14px;
     font-size: 13px;
-    font-weight: 500;
+    font-weight: 600;
     cursor: pointer;
     font-family: inherit;
-    transition: opacity 0.15s;
+    transition: filter 0.15s;
   }
 
   .btn-primary:hover {
-    opacity: 0.9;
-  }
-
-  .btn-secondary {
-    display: inline-flex;
-    align-items: center;
-    gap: 8px;
-    background: var(--surface);
-    color: var(--text);
-    border: 1px solid var(--border);
-    border-radius: var(--radius-sm);
-    padding: 8px 14px;
-    font-size: 13px;
-    font-weight: 500;
-    cursor: pointer;
-    font-family: inherit;
-    transition: border-color 0.15s, background 0.15s;
-  }
-
-  .btn-secondary:hover {
-    background: var(--surface-hover);
-    border-color: var(--border-strong);
+    filter: brightness(1.08);
   }
 
   h2 {
-    font-size: 20px;
+    font-size: 17px;
     font-weight: 600;
-    letter-spacing: -0.02em;
+    letter-spacing: -0.015em;
     color: var(--text);
     margin-bottom: 6px;
   }
 
   .lead {
     color: var(--muted);
-    font-size: 14px;
+    font-size: 13.5px;
     max-width: 640px;
-    margin-bottom: 20px;
+    margin-bottom: 18px;
   }
 
   @media (max-width: 640px) {
@@ -193,7 +174,7 @@ const {
       padding: 0 16px;
     }
     .section-gap {
-      margin-top: 52px;
+      margin-top: 48px;
     }
   }
 </style>
