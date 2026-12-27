@@ -4,29 +4,26 @@ export interface SiteCopy {
   lang: Locale;
   pageTitle: string;
   pageDesc: string;
-  banner: {
-    tag: string;
-    text: string;
-  };
   nav: {
+    overview: string;
     install: string;
     validator: string;
     docs: string;
-    installCta: string;
+    theme: string;
+    language: string;
   };
-  hero: {
-    titleGreen: string;
-    titleWhite: string;
-    subtitle: string;
-    copyCli: string;
-    copied: string;
-    installLink: string;
-    addToCursor: string;
-    githubLabel: string;
+  hero: { subtitle: string; start: string; github: string; addToCursor: string };
+  controls: {
+    filter: string;
+    all: string;
+    next: string;
+    previous: string;
+    close: string;
+    openValidator: string;
+    clear: string;
   };
   explorer: {
     heading: string;
-    poweredBy: string;
     searchPlaceholder: string;
     tabResources: string;
     tabPlaybooks: string;
@@ -57,8 +54,6 @@ export interface SiteCopy {
       mandatoryFields: string;
       pitfalls: string;
       sampleJson: string;
-      copyJson: string;
-      copied: string;
       stepsUnit: string;
     };
     toolDescriptions: Record<string, string>;
@@ -66,8 +61,6 @@ export interface SiteCopy {
   install: {
     heading: string;
     lead: string;
-    copy: string;
-    copied: string;
     hints: {
       claude: string;
       cursor: string;
@@ -103,45 +96,47 @@ export interface SiteCopy {
 export const COPY: Record<Locale, SiteCopy> = {
   en: {
     lang: 'en',
-    pageTitle: 'SATUSEHAT MCP | Up-to-date FHIR R4 specs for AI agents',
+    pageTitle: 'SATUSEHAT MCP | SATUSEHAT integration guides for AI agents',
     pageDesc:
-      'Open-source Model Context Protocol (MCP) server for SATUSEHAT FHIR R4: 27 FHIR R4 schemas, 16 Kemenkes playbooks, terminology lookup, payload validator, and local sandbox tools.',
-    banner: {
-      tag: 'New:',
-      text: '@ignitrondev/mcp-satusehat v1.0.0 is live on npm (bunx / npx & remote /mcp)',
-    },
+      'Open-source Model Context Protocol (MCP) server for SATUSEHAT FHIR R4: 61 API targets, 48 integration guides, terminology lookup, payload validator, and local sandbox tools.',
     nav: {
-      install: 'Install',
+      overview: 'Overview',
+      install: 'Installation',
       validator: 'Validator',
       docs: 'Docs',
-      installCta: '+ Install MCP',
+      theme: 'Toggle theme',
+      language: 'Language',
     },
     hero: {
-      titleGreen: 'SATUSEHAT FHIR R4',
-      titleWhite: 'for AI agents',
       subtitle:
-        'Get verified Kemenkes playbooks, FHIR R4 schemas, and payload validation into Claude, Codex, Cursor and other agents',
-      copyCli: 'Copy CLI',
-      copied: 'Copied',
-      installLink: 'Install',
+        'Give your AI agents access to SATUSEHAT FHIR R4 resources, integration guides, and local payload validation.',
+      start: 'Get started',
+      github: 'View on GitHub',
       addToCursor: 'Add to Cursor',
-      githubLabel: 'GitHub · MIT',
+    },
+    controls: {
+      filter: 'Filter',
+      all: 'All',
+      next: 'Next page',
+      previous: 'Previous page',
+      close: 'Close',
+      openValidator: 'Open in validator',
+      clear: 'Clear search',
     },
     explorer: {
-      heading: 'Explore 27 FHIR R4 Resources & 16 Playbooks. Find Exactly What You Need.',
-      poweredBy: 'Powered by IgnitronDev · Stateless /mcp',
-      searchPlaceholder: 'Encounter, MedicationDispense, ANC, LOINC...',
+      heading: 'Explore 61 API targets and 48 integration guides',
+      searchPlaceholder: 'Search',
       tabResources: 'Resources',
       tabPlaybooks: 'Playbooks',
       tabTools: 'Tools',
       emptyText: 'No matching entries found.',
       colsResource: {
-        name: 'Name',
+        name: 'Resource',
         endpoint: 'Endpoint',
         category: 'Category',
         methods: 'Methods',
         fields: 'Fields',
-        spec: 'Spec',
+        spec: 'Format',
       },
       colsPlaybook: {
         name: 'Playbook',
@@ -157,19 +152,17 @@ export const COPY: Record<Locale, SiteCopy> = {
         desc: 'Description',
       },
       detail: {
-        mandatoryFields: 'Mandatory Fields',
+        mandatoryFields: 'Local required fields',
         pitfalls: 'Common Pitfalls',
-        sampleJson: 'Valid JSON Sample',
-        copyJson: 'Copy JSON',
-        copied: 'Copied',
+        sampleJson: 'Synthetic example',
         stepsUnit: 'steps',
       },
       toolDescriptions: {
-        satusehat_get_workflow: 'FHIR R4 resource sequence for 16 Kemenkes clinical playbooks',
-        satusehat_list_endpoints: 'Search 39 OAuth2, FHIR R4, KFA v2, Consent, and KYC endpoints',
-        satusehat_get_resource_spec: 'Required fields, pitfalls, and valid JSON for 27 FHIR R4 resources',
+        satusehat_get_workflow: '48 guides covering clinical, administrative and platform workflows',
+        satusehat_list_endpoints: 'Search 204 endpoint entries by collection, method or query parameter',
+        satusehat_get_resource_spec: 'Local checks, sources and JSON examples for 61 targets',
         satusehat_get_terminology: 'LOINC, SNOMED-CT, ICD-10/9-CM, DICOM, vaccines, and Kemkes URIs',
-        satusehat_validate_payload: 'Validate FHIR R4 JSON (+07:00, context/patient fields, Bundle)',
+        satusehat_validate_payload: 'Validate FHIR R4 JSON (UTC +00:00, context/patient fields, Bundle)',
         satusehat_get_simrs_blueprint: 'Generic SIMRS table mapping and Transactional Outbox pattern',
         satusehat_check_config: 'Check active environment and OAuth2 credential readiness safely',
         satusehat_test_auth: 'Verify OAuth2 client_credentials token acquisition and expiry',
@@ -183,15 +176,14 @@ export const COPY: Record<Locale, SiteCopy> = {
     install: {
       heading: 'Connect to your agent',
       lead: 'Use the stateless remote HTTP endpoint for instant docs & validation, or run locally via bunx/npx for live facility sandbox access.',
-      copy: 'Copy',
-      copied: 'Copied',
       hints: {
         claude: 'Connect directly to the stateless remote HTTP MCP endpoint in one command.',
         cursor: 'Save in .cursor/mcp.json (project) or ~/.cursor/mcp.json (global).',
         vscode: 'Save in .vscode/mcp.json to enable MCP tools in VS Code Copilot Agent mode.',
         bun: 'Runs locally via bunx with all 13 tools. Leave env empty for offline mode.',
-        npx: 'Runs locally via Node.js (>= 20) with all 13 tools. Leave env empty for offline mode.',
-        remote: 'Streamable HTTP endpoint for clients supporting remote MCP URLs (6 offline tools, zero PHI).',
+        npx: 'Runs locally via Node.js (>= 22.12) with all 13 tools. Leave env empty for offline mode.',
+        remote:
+          'Streamable HTTP endpoint for clients supporting remote MCP URLs (6 offline tools, synthetic data only).',
       },
     },
     validatorSection: {
@@ -200,17 +192,18 @@ export const COPY: Record<Locale, SiteCopy> = {
       validateBtn: 'Validate',
       rawToggle: 'Raw JSON',
       structuredToggle: 'Diagnostics',
-      validBadge: 'VALID PAYLOAD',
+      validBadge: 'LOCAL CHECKS PASSED',
       invalidBadge: 'VALIDATION FAILED',
       errorsHeading: 'Errors',
       warningsHeading: 'Warnings',
-      noIssues: 'No errors or warnings detected. Ready for SATUSEHAT staging test.',
+      noIssues: 'No errors or warnings detected. Check the use-case requirements before submission.',
       sampleDispense: 'MedicationDispense (error)',
       sampleEncounter: 'Encounter finished (error)',
       sampleImmunization: 'Immunization (valid)',
     },
     footer: {
-      disclaimer: 'Unofficial community project by IgnitronDev. Not affiliated with Kementerian Kesehatan RI / DTO Kemenkes.',
+      disclaimer:
+        'Unofficial community project by IgnitronDev. Not affiliated with Kementerian Kesehatan RI / DTO Kemenkes.',
       architecture: 'Architecture',
       flows: 'Business Flows',
       health: 'Remote Health',
@@ -220,43 +213,45 @@ export const COPY: Record<Locale, SiteCopy> = {
     lang: 'id',
     pageTitle: 'SATUSEHAT MCP | Spesifikasi FHIR R4 untuk AI agent',
     pageDesc:
-      'Server Model Context Protocol (MCP) open-source untuk SATUSEHAT FHIR R4: 27 skema FHIR R4, 16 playbook Kemenkes, terminologi LOINC/ICD/KFA, validator payload, dan lookup sandbox lokal.',
-    banner: {
-      tag: 'Baru:',
-      text: '@ignitrondev/mcp-satusehat v1.0.0 sudah live di npm (bunx / npx & remote /mcp)',
-    },
+      'Server Model Context Protocol (MCP) open-source untuk SATUSEHAT FHIR R4: 61 target API, 48 panduan integrasi, terminologi LOINC/ICD/KFA, validator payload, dan lookup sandbox lokal.',
     nav: {
+      overview: 'Ringkasan',
       install: 'Instalasi',
       validator: 'Validator',
       docs: 'Dokumentasi',
-      installCta: '+ Pasang MCP',
+      theme: 'Ubah tema',
+      language: 'Bahasa',
     },
     hero: {
-      titleGreen: 'SATUSEHAT FHIR R4',
-      titleWhite: 'untuk AI agent',
       subtitle:
-        'Bawa playbook resmi Kemenkes, skema FHIR R4, dan validator payload langsung ke Claude, Codex, Cursor dan agent lainnya',
-      copyCli: 'Salin CLI',
-      copied: 'Tersalin',
-      installLink: 'Instalasi',
+        'Hubungkan agen AI ke referensi FHIR R4 SATUSEHAT, panduan integrasi, dan validasi payload lokal.',
+      start: 'Mulai',
+      github: 'Lihat di GitHub',
       addToCursor: 'Pasang di Cursor',
-      githubLabel: 'GitHub · MIT',
+    },
+    controls: {
+      filter: 'Filter',
+      all: 'Semua',
+      next: 'Halaman berikutnya',
+      previous: 'Halaman sebelumnya',
+      close: 'Tutup',
+      openValidator: 'Buka di validator',
+      clear: 'Hapus pencarian',
     },
     explorer: {
-      heading: 'Jelajahi 27 Resource FHIR R4 & 16 Playbook. Temukan Yang Anda Butuhkan.',
-      poweredBy: 'Didukung IgnitronDev · Stateless /mcp',
-      searchPlaceholder: 'Encounter, MedicationDispense, ANC, LOINC...',
+      heading: 'Jelajahi 61 target API dan 48 panduan integrasi',
+      searchPlaceholder: 'Cari',
       tabResources: 'Resources',
       tabPlaybooks: 'Playbooks',
       tabTools: 'Tools',
       emptyText: 'Tidak ada data yang cocok.',
       colsResource: {
-        name: 'Nama',
+        name: 'Resource',
         endpoint: 'Endpoint',
         category: 'Kategori',
         methods: 'Method',
         fields: 'Field',
-        spec: 'Spec',
+        spec: 'Format',
       },
       colsPlaybook: {
         name: 'Playbook',
@@ -272,19 +267,17 @@ export const COPY: Record<Locale, SiteCopy> = {
         desc: 'Fungsi',
       },
       detail: {
-        mandatoryFields: 'Field Wajib',
+        mandatoryFields: 'Field wajib lokal',
         pitfalls: 'Jebakan Umum',
-        sampleJson: 'Contoh JSON Valid',
-        copyJson: 'Salin JSON',
-        copied: 'Tersalin',
+        sampleJson: 'Contoh sintetis',
         stepsUnit: 'langkah',
       },
       toolDescriptions: {
-        satusehat_get_workflow: 'Urutan resource FHIR R4 untuk 16 playbook resmi Kemenkes',
-        satusehat_list_endpoints: 'Cari 39 endpoint OAuth2, FHIR R4, KFA v2, Consent, dan KYC',
-        satusehat_get_resource_spec: 'Field wajib, jebakan umum, dan contoh JSON valid 27 resource FHIR R4',
+        satusehat_get_workflow: '48 panduan alur klinis, administrasi, dan platform',
+        satusehat_list_endpoints: 'Cari 204 entri endpoint menurut koleksi, method atau parameter',
+        satusehat_get_resource_spec: 'Aturan lokal, sumber, dan contoh JSON untuk 61 target',
         satusehat_get_terminology: 'Lookup LOINC, SNOMED-CT, ICD-10/9-CM, DICOM, vaksin, dan URI Kemkes',
-        satusehat_validate_payload: 'Validasi JSON FHIR R4 (+07:00, field context/patient, Bundle)',
+        satusehat_validate_payload: 'Validasi JSON FHIR R4 (UTC +00:00, field context/patient, Bundle)',
         satusehat_get_simrs_blueprint: 'Blueprint tabel SIMRS generik dan pola Transactional Outbox',
         satusehat_check_config: 'Cek environment aktif dan kesiapan kredensial OAuth2 secara aman',
         satusehat_test_auth: 'Uji pengambilan token OAuth2 client_credentials dan masa berlakunya',
@@ -298,15 +291,14 @@ export const COPY: Record<Locale, SiteCopy> = {
     install: {
       heading: 'Hubungkan ke agent Anda',
       lead: 'Pakai remote HTTP endpoint stateless untuk dokumentasi & validasi instan, atau jalankan lokal via bunx/npx untuk akses sandbox fasyankes.',
-      copy: 'Salin',
-      copied: 'Tersalin',
       hints: {
         claude: 'Hubungkan langsung ke remote endpoint HTTP stateless dalam satu perintah.',
         cursor: 'Simpan di .cursor/mcp.json (proyek) atau ~/.cursor/mcp.json (global).',
         vscode: 'Simpan di .vscode/mcp.json untuk mengaktifkan MCP di VS Code Copilot Agent.',
         bun: 'Jalan lokal via bunx dengan 13 tools lengkap. Kosongkan env untuk mode offline.',
-        npx: 'Jalan lokal via Node.js (>= 20) dengan 13 tools lengkap. Kosongkan env untuk mode offline.',
-        remote: 'Endpoint Streamable HTTP untuk client yang mendukung remote MCP URL (6 tools offline, nol PHI).',
+        npx: 'Jalan lokal via Node.js (>= 22.12) dengan 13 tools lengkap. Kosongkan env untuk mode offline.',
+        remote:
+          'Endpoint Streamable HTTP untuk client yang mendukung remote MCP URL (6 tools offline, khusus data dummy).',
       },
     },
     validatorSection: {
@@ -315,17 +307,18 @@ export const COPY: Record<Locale, SiteCopy> = {
       validateBtn: 'Validasi',
       rawToggle: 'Raw JSON',
       structuredToggle: 'Diagnostik',
-      validBadge: 'PAYLOAD VALID',
+      validBadge: 'LOLOS CEK LOKAL',
       invalidBadge: 'VALIDASI GAGAL',
       errorsHeading: 'Error',
       warningsHeading: 'Peringatan',
-      noIssues: 'Tidak ada error atau peringatan. Siap diuji di SATUSEHAT staging.',
+      noIssues: 'Tidak ada error atau peringatan. Cek persyaratan modul sebelum pengiriman.',
       sampleDispense: 'MedicationDispense (error)',
       sampleEncounter: 'Encounter finished (error)',
       sampleImmunization: 'Immunization (valid)',
     },
     footer: {
-      disclaimer: 'Proyek komunitas tidak resmi oleh IgnitronDev. Tidak berafiliasi dengan Kementerian Kesehatan RI / DTO Kemenkes.',
+      disclaimer:
+        'Proyek komunitas tidak resmi oleh IgnitronDev. Tidak berafiliasi dengan Kementerian Kesehatan RI / DTO Kemenkes.',
       architecture: 'Arsitektur',
       flows: 'Alur Bisnis',
       health: 'Remote Health',

@@ -1,0 +1,73 @@
+---
+import { ArrowRight, ChevronRight } from 'lucide-react';
+import { loadSatusehatConfig } from '../../../../src/config/env';
+import type { Locale } from '../../i18n/translations';
+import { docs } from '../links';
+interface Props { locale: Locale }
+const { locale } = Astro.props;
+const id = locale === 'id';
+const services = { oauth2: 'OAuth2', fhirR4: 'FHIR R4', kfaV2: 'KFA v2', consent: 'Consent v1', kyc: 'KYC v1' };
+const paths = [
+  ['Organization', 'Location', 'Encounter'],
+  ['RelatedPerson', 'Patient', 'Encounter'],
+  ['Practitioner', 'Encounter'],
+  ['EpisodeOfCare', 'Encounter'],
+  ['Encounter', 'Condition', 'Composition'],
+  ['Encounter', 'Observation'], ['Encounter', 'Procedure'],
+  ['Encounter', 'AllergyIntolerance'], ['Encounter', 'Immunization'], ['Encounter', 'NutritionOrder'],
+  ['Encounter', 'ServiceRequest', 'Specimen', 'DiagnosticReport'],
+  ['ServiceRequest', 'ImagingStudy', 'DiagnosticReport'],
+  ['Medication', 'MedicationRequest', 'MedicationDispense'],
+  ['Encounter', 'MedicationRequest', 'MedicationAdministration'],
+  ['Encounter', 'MedicationStatement'],
+];
+const steps = id ? [
+  'Simpan catatan klinis dan entri outbox dalam satu transaksi database. Beri setiap entri ID yang stabil.',
+  'Worker mengambil entri yang siap dikirim, memeriksa ID resource terkait, lalu menggunakan token OAuth2 yang masih berlaku.',
+  'Catat ID dari SATUSEHAT saat berhasil. Jika respons tidak pasti, periksa status pengiriman sebelum mengulang. Gunakan exponential backoff untuk kegagalan sementara.',
+] : [
+  'Save the clinical record and the outbox entry in one database transaction. Give each entry a stable ID.',
+  'A background worker picks up ready entries, resolves resource IDs, and reuses a valid OAuth2 token.',
+  'Store the SATUSEHAT ID on success. If delivery is uncertain, reconcile the result before retrying. Use exponential backoff for transient errors.',
+];
+---
+<section id="environments">
+  <h2>{id ? 'Lingkungan API' : 'API environments'}</h2>
+  <p>{id ? 'Server lokal membaca' : 'The local server reads'} <code>SATUSEHAT_ENV</code>.
+    {id ? 'Nilai bawaannya staging. Tool sandbox_write hanya bisa mengirim POST atau PUT di development dan staging jika diaktifkan secara eksplisit.' :
+      'The default is staging. The sandbox_write tool allows POST and PUT in development and staging only when explicitly enabled.'}</p>
+  <div class="divide-y rounded-xl border">
+    {['staging','development','production'].map(env => {
+      const { baseUrls } = loadSatusehatConfig({ SATUSEHAT_ENV: env });
+      return <details class="px-4 py-3" open={env === 'staging'}>
+        <summary class="capitalize">{env}</summary>
+        <dl class="mt-3 divide-y text-sm">
+          {Object.entries(baseUrls).map(([key, value]) => <div class="grid gap-1 py-2 sm:grid-cols-[90px_1fr]">
+            <dt class="text-subtle">{services[key as keyof typeof services]}</dt><dd class="font-mono text-[13px]">{value}</dd>
+          </div>)}
+        </dl>
+      </details>;
+    })}
+  </div>
+</section>
+<section id="relationships">
+  <h2>{id ? 'Relasi resource' : 'Resource relationships'}</h2>
+  <p>{id ? 'Setiap baris menunjukkan kaitan antar-resource dalam satu proses. Pilih nama resource untuk membuka referensinya. Urutan pengiriman bergantung pada modul.' :
+    'Each row shows related resources in a process. Select a resource to open its reference. Submission order depends on the module.'}</p>
+  <div class="divide-y rounded-xl border px-4">
+    {paths.map(path => <div class="flex flex-wrap items-center gap-2 py-3">
+      {path.map((name, i) => <>{i > 0 && <ChevronRight size={14} className="text-subtle"/>}
+        <a class="rounded-md bg-panel px-2 py-1 font-mono text-xs hover:text-accent" href={docs(locale,'catalog') + '#' + name}>{name}</a>
+      </>)}
+    </div>)}
+  </div>
+</section>
+<section id="outbox">
+  <h2>Transactional outbox</h2>
+  <p>{id ? 'Pisahkan waktu respons aplikasi klinis dari waktu respons API SATUSEHAT. Pola berikut bisa diterapkan di backend SIMRS.' :
+    'Keep clinical requests independent of SATUSEHAT response times. This pattern can be implemented in the hospital backend.'}</p>
+  <ol class="list-decimal space-y-3 pl-5 marker:text-accent">{steps.map(step => <li>{step}</li>)}</ol>
+  <a href={docs(locale,'catalog') + '#satusehat_get_simrs_blueprint'} class="inline-flex items-center gap-2 font-medium text-accent">
+    {id ? 'Lihat tool blueprint SIMRS' : 'View the SIMRS blueprint tool'} <ArrowRight size={16}/>
+  </a>
+</section>

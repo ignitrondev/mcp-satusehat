@@ -70,11 +70,11 @@ Credentials are optional. Without `SATUSEHAT_CLIENT_ID` and `SATUSEHAT_CLIENT_SE
 
 | Tool | Mode | Purpose |
 | :--- | :--- | :--- |
-| `satusehat_get_workflow` | Offline | Step-by-step FHIR R4 flow for 16 Kemenkes playbooks |
-| `satusehat_list_endpoints` | Offline | Search 35+ OAuth2, FHIR R4, KFA v2, Consent, and KYC endpoints |
-| `satusehat_get_resource_spec` | Offline | Required fields, pitfalls, and valid JSON examples for 27 FHIR R4 resources |
+| `satusehat_get_workflow` | Offline | 48 integration guides with Postman references |
+| `satusehat_list_endpoints` | Offline | Search 204 entries by collection, method, category or query key |
+| `satusehat_get_resource_spec` | Offline | Local rules, sources and synthetic examples for 61 targets |
 | `satusehat_get_terminology` | Offline | LOINC, SNOMED-CT, ICD-10/9-CM, DICOM, vaccines, and Kemkes system URIs |
-| `satusehat_validate_payload` | Offline | Validate FHIR R4 JSON (`+07:00`, `context` vs `encounter`, `patient` vs `subject`, `Bundle`) |
+| `satusehat_validate_payload` | Offline | Validate FHIR R4 JSON (`UTC +00:00`, `context` vs `encounter`, `patient` vs `subject`, `Bundle`) |
 | `satusehat_get_simrs_blueprint` | Offline | Generic SIMRS schema mapping and Transactional Outbox pattern |
 | `satusehat_check_config` | Local | Inspect active environment and credential readiness without leaking secrets |
 | `satusehat_test_auth` | Live | Test OAuth2 `client_credentials` token acquisition and expiry |
@@ -84,7 +84,22 @@ Credentials are optional. Without `SATUSEHAT_CLIENT_ID` and `SATUSEHAT_CLIENT_SE
 | `satusehat_consent_get` | Live | Check patient General Consent status (`OPTIN`/`OPTOUT`) |
 | `satusehat_sandbox_write` | Sandbox | Test `POST`/`PUT` in staging/dev (requires `SATUSEHAT_ALLOW_SANDBOX_WRITE=true`) |
 
-## Covered Playbooks (16)
+## Validation scope and privacy
+
+The validator checks 61 targets against the local catalog, including required fields, selected FHIR choices, references and timestamps. A `valid: true` result does not guarantee API acceptance. Verify use-case rules and terminology in the sandbox with synthetic data.
+
+- Use [UTC +00:00 for submissions](https://satusehat.kemkes.go.id/platform/docs/id/api-catalogue/validasi/list-response/). The validator accepts `Z` and `+00:00`. Other offsets trigger a warning and leave the payload unchanged.
+- For transaction/batch `Bundle` submissions use `POST /`, a unique `urn:uuid` fullUrl and a matching POST/PUT request per entry.
+- Local tools mask NIK values and remove URL queries from results. The AI client can still see tool inputs and other clinical data. Use synthetic data and keep real patient data off public endpoints.
+- HTTP failures return `isError: true` and the HTTP status without the raw response body.
+
+## Catalog coverage
+
+The [catalog](https://satusehat-mcp.ignitrondev.space/docs/catalog/) covers 39 numbered collections, 4 supporting collections and 5 additional SIMRS guides. The 61 targets combine 57 observed Postman targets with 4 documentation-only entries. Two targets are custom SATUSEHAT JSON. The 204 endpoint entries represent 200 observed operations, one additional patient search variant and 3 standalone Consent/KYC operations.
+
+Use `collection: "49"` with the workflow or endpoint tool to explore birth registration. Endpoint results support `method`, `offset` and `limit`. The catalog includes PATCH for reference. The sandbox tool only executes POST and PUT. For JSON without a FHIR resourceType, pass `resource_type` as `BillingStatus` or `ChargeItemResponse` to the validator, or use `/api/validate?resource_type=BillingStatus`.
+
+## Core workflows
 
 - **Foundation:** `master_org_location`, `patient_practitioner_lookup` (`nik` & `nik-ibu`), `consent_kyc`
 - **Core EMR:** `outpatient` (`AMB`), `emergency` (`EMER`), `inpatient` (`IMP`)
@@ -93,15 +108,20 @@ Credentials are optional. Without `SATUSEHAT_CLIENT_ID` and `SATUSEHAT_CLIENT_SE
 
 ## Documentation
 
-- Architecture: [English](./docs/architecture.en.md) | [Bahasa Indonesia](./docs/architecture.md)
-- Business Flows: [English](./docs/business-flows.en.md) | [Bahasa Indonesia](./docs/business-flows.md)
+[Quickstart](https://satusehat-mcp.ignitrondev.space/docs/)
+
+- Architecture: [English](https://satusehat-mcp.ignitrondev.space/docs/architecture/) | [Bahasa Indonesia](https://satusehat-mcp.ignitrondev.space/id/docs/architecture/)
+- Business Flows: [English](https://satusehat-mcp.ignitrondev.space/docs/business-flows/) | [Bahasa Indonesia](https://satusehat-mcp.ignitrondev.space/id/docs/business-flows/)
 
 ## Development
 
 ```bash
-npm install
+# Node.js 22.12+
+npm ci
+npm run typecheck
 npm run build
 npm test
+(cd site && bun install --frozen-lockfile && npm run build)
 ```
 
 ## License

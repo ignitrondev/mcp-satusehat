@@ -1,0 +1,40 @@
+---
+import { ArrowRight, ShieldCheck } from 'lucide-react';
+import type { Locale } from '../../i18n/translations';
+import { home, docs } from '../links';
+import InstallBox from '../InstallBox';
+import { CodePanel } from '../ui/Controls';
+interface Props { locale: Locale }
+const { locale } = Astro.props;
+const id = locale === 'id';
+const prompt = id
+  ? 'Gunakan satusehat_get_resource_spec untuk Encounter.\nJelaskan field wajib lokal dan tampilkan contoh JSON sintetis.'
+  : 'Use satusehat_get_resource_spec for Encounter.\nExplain the locally required fields and show a synthetic JSON example.';
+---
+<InstallBox locale={locale} compact client:load />
+<section id="example">
+  <h2>{id ? 'Coba permintaan pertama' : 'Make your first request'}</h2>
+  <p>{id ? 'Aktifkan server satusehat di klien AI, lalu kirim instruksi berikut. Pencarian spesifikasi ini bisa dijalankan tanpa kredensial fasyankes.' :
+    'Enable the satusehat server in your AI client and send this prompt. You can look up the specification without facility credentials.'}</p>
+  <CodePanel client:visible label="Prompt" value={prompt} locale={locale} />
+  <p>{id ? 'Hasilnya memuat aturan lokal, contoh payload, dan tautan sumber. Untuk melihat alur kunjungan, panggil ' :
+    'The result includes local rules, a sample payload, and source links. For a visit workflow, call '}
+    <code>satusehat_get_workflow</code> {id ? 'dengan' : 'with'} <code>workflow_id = outpatient</code>.
+  </p>
+  <a href={docs(locale, 'business-flows') + '#outpatient'} class="inline-flex items-center gap-2 font-medium text-accent">
+    {id ? 'Buka alur rawat jalan' : 'View the outpatient workflow'}<ArrowRight size={16} />
+  </a>
+</section>
+<section id="validation">
+  <h2>{id ? 'Periksa payload' : 'Check a payload'}</h2>
+  <p>{id ? 'Buka validator, pilih Muat contoh, lalu jalankan validasi. Gunakan Raw JSON untuk melihat lokasi error dan peringatan.' :
+    'Open the validator, choose Load example, and run validation. Switch to Raw JSON to inspect error paths and warnings.'}</p>
+  <div class="mb-5 flex items-start gap-3 rounded-xl border bg-panel p-4 text-sm leading-relaxed">
+    <ShieldCheck size={20} className="shrink-0 text-accent" />
+    {id ? 'Gunakan data sintetis. Validator web berjalan di browser. Hasil yang lolos pemeriksaan lokal masih perlu diuji terhadap profil layanan di sandbox.' :
+      'Use synthetic data. The web validator runs in your browser. Test locally valid payloads against the service profile in the sandbox.'}
+  </div>
+  <a href={home(locale) + '#validator'} class="inline-flex items-center gap-2 font-medium text-accent">
+    {id ? 'Buka validator' : 'Open validator'}<ArrowRight size={16} />
+  </a>
+</section>

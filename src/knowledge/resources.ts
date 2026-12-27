@@ -1,3 +1,5 @@
+import { ADDITIONAL_RESOURCES } from './additionalResources.js';
+import { OPERATIONS, resourceSources } from './sources.js';
 import type { SatusehatResourceSpec } from '../types/satusehat.js';
 import { EXTENDED_SATUSEHAT_RESOURCES } from './resourcesExtended.js';
 
@@ -16,14 +18,14 @@ const CORE_SATUSEHAT_RESOURCES: Record<string, SatusehatResourceSpec> = {
       { path: 'class', required: true, type: 'Coding', description: 'v3-ActCode: AMB (Rajal), EMER (IGD), IMP (Ranap).' },
       { path: 'subject.reference', required: true, type: 'Reference', description: 'Format: Patient/{patientIhsId}.' },
       { path: 'participant[].individual.reference', required: true, type: 'Reference', description: 'Format: Practitioner/{practitionerIhsId}.' },
-      { path: 'period.start', required: true, type: 'dateTime', description: 'ISO-8601 dengan offset zona waktu (+07:00).' },
+      { path: 'period.start', required: true, type: 'dateTime', description: 'ISO-8601 dengan offset zona waktu (UTC +00:00).' },
       { path: 'location[].location.reference', required: true, type: 'Reference', description: 'Format: Location/{locationId}.' },
       { path: 'statusHistory[]', required: true, type: 'BackboneElement[]', description: 'Riwayat transisi status beserta period start/end.' },
       { path: 'serviceProvider.reference', required: true, type: 'Reference', description: 'Format: Organization/{organizationId}.' },
     ],
     commonPitfalls: [
       'Lupa menambahkan diagnosis[] saat mengubah status menjadi finished.',
-      'Format timestamp tanpa offset +07:00.',
+      'Lupa mengonversi waktu lokal ke UTC +00:00.',
     ],
     examplePayload: {
       resourceType: 'Encounter',
@@ -37,11 +39,11 @@ const CORE_SATUSEHAT_RESOURCES: Record<string, SatusehatResourceSpec> = {
           individual: { reference: 'Practitioner/N10000001', display: 'dr. Budi Santoso, Sp.OG' },
         },
       ],
-      period: { start: '2026-12-27T08:00:00+07:00' },
+      period: { start: '2026-12-27T01:00:00+00:00' },
       location: [{ location: { reference: 'Location/loc-ward-01', display: 'Kamar Rawat Inap 101' } }],
       statusHistory: [
-        { status: 'arrived', period: { start: '2026-12-27T07:55:00+07:00', end: '2026-12-27T08:00:00+07:00' } },
-        { status: 'in-progress', period: { start: '2026-12-27T08:00:00+07:00' } },
+        { status: 'arrived', period: { start: '2026-12-27T00:55:00+00:00', end: '2026-12-27T01:00:00+00:00' } },
+        { status: 'in-progress', period: { start: '2026-12-27T01:00:00+00:00' } },
       ],
       serviceProvider: { reference: 'Organization/10000004' },
     },
@@ -70,8 +72,8 @@ const CORE_SATUSEHAT_RESOURCES: Record<string, SatusehatResourceSpec> = {
       code: { coding: [{ system: 'http://hl7.org/fhir/sid/icd-10', code: 'O80.0', display: 'Spontaneous vertex delivery' }] },
       subject: { reference: 'Patient/P00000000001' },
       encounter: { reference: 'Encounter/enc-uuid-001' },
-      onsetDateTime: '2026-12-27T08:05:00+07:00',
-      recordedDate: '2026-12-27T08:10:00+07:00',
+      onsetDateTime: '2026-12-27T01:05:00+00:00',
+      recordedDate: '2026-12-27T01:10:00+00:00',
     },
   },
 
@@ -89,7 +91,7 @@ const CORE_SATUSEHAT_RESOURCES: Record<string, SatusehatResourceSpec> = {
       { path: 'code.coding[]', required: true, type: 'Coding[]', description: 'LOINC (http://loinc.org).' },
       { path: 'subject.reference', required: true, type: 'Reference', description: 'Patient/{patientIhsId}.' },
       { path: 'encounter.reference', required: true, type: 'Reference', description: 'Encounter/{encounterId}.' },
-      { path: 'effectiveDateTime', required: true, type: 'dateTime', description: 'Waktu pengukuran (+07:00).' },
+      { path: 'effectiveDateTime', required: true, type: 'dateTime', description: 'Waktu pengukuran (UTC +00:00).' },
       { path: 'value[x] | component[]', required: true, type: 'choice', description: 'Nilai hasil beserta satuan UCUM.' },
     ],
     commonPitfalls: ['Memakai satuan non-UCUM seperti "°C" alih-alih "Cel" pada valueQuantity.code.'],
@@ -100,8 +102,8 @@ const CORE_SATUSEHAT_RESOURCES: Record<string, SatusehatResourceSpec> = {
       code: { coding: [{ system: 'http://loinc.org', code: '8310-5', display: 'Body temperature' }] },
       subject: { reference: 'Patient/P00000000001' },
       encounter: { reference: 'Encounter/enc-uuid-001' },
-      effectiveDateTime: '2026-12-27T08:15:00+07:00',
-      issued: '2026-12-27T08:15:00+07:00',
+      effectiveDateTime: '2026-12-27T01:15:00+00:00',
+      issued: '2026-12-27T01:15:00+00:00',
       performer: [{ reference: 'Practitioner/N10000002' }],
       valueQuantity: { value: 36.8, unit: 'C', system: 'http://unitsofmeasure.org', code: 'Cel' },
     },
@@ -120,7 +122,7 @@ const CORE_SATUSEHAT_RESOURCES: Record<string, SatusehatResourceSpec> = {
       { path: 'code.coding[]', required: true, type: 'Coding[]', description: 'ICD-9-CM (http://hl7.org/fhir/sid/icd-9-cm).' },
       { path: 'subject.reference', required: true, type: 'Reference', description: 'Patient/{patientIhsId}.' },
       { path: 'encounter.reference', required: true, type: 'Reference', description: 'Encounter/{encounterId}.' },
-      { path: 'performedPeriod', required: true, type: 'Period', description: 'start & end waktu tindakan (+07:00).' },
+      { path: 'performedPeriod', required: true, type: 'Period', description: 'start & end waktu tindakan (UTC +00:00).' },
     ],
     commonPitfalls: ['Lupa mengisi performedPeriod.end saat status = completed.'],
     examplePayload: {
@@ -130,7 +132,7 @@ const CORE_SATUSEHAT_RESOURCES: Record<string, SatusehatResourceSpec> = {
       code: { coding: [{ system: 'http://hl7.org/fhir/sid/icd-9-cm', code: '74.1', display: 'Low cervical cesarean section' }] },
       subject: { reference: 'Patient/P00000000001' },
       encounter: { reference: 'Encounter/enc-uuid-001' },
-      performedPeriod: { start: '2026-12-27T09:00:00+07:00', end: '2026-12-27T10:15:00+07:00' },
+      performedPeriod: { start: '2026-12-27T02:00:00+00:00', end: '2026-12-27T03:15:00+00:00' },
       performer: [{ actor: { reference: 'Practitioner/N10000001', display: 'dr. Budi Santoso, Sp.OG' } }],
     },
   },
@@ -146,7 +148,7 @@ const CORE_SATUSEHAT_RESOURCES: Record<string, SatusehatResourceSpec> = {
     mandatoryFields: [
       { path: 'code.coding[]', required: true, type: 'Coding[]', description: 'Kode KFA (system: http://sys-ids.kemkes.go.id/kfa).' },
       { path: 'status', required: true, type: 'code', description: 'active.' },
-      { path: 'extension (MedicationType)', required: true, type: 'Extension', description: 'NC (non-compound) atau SD (compound/racikan).' },
+      { path: 'extension[]', required: true, type: 'Extension[]', description: 'MedicationType NC (non-compound) atau SD (compound/racikan).' },
     ],
     commonPitfalls: ['Lupa mengisi ingredient[] untuk obat racikan bertipe SD.'],
     examplePayload: {
@@ -181,7 +183,7 @@ const CORE_SATUSEHAT_RESOURCES: Record<string, SatusehatResourceSpec> = {
       { path: 'medicationReference.reference', required: true, type: 'Reference', description: 'Medication/{medicationId}.' },
       { path: 'subject.reference', required: true, type: 'Reference', description: 'Patient/{patientIhsId}.' },
       { path: 'encounter.reference', required: true, type: 'Reference', description: 'Encounter/{encounterId}.' },
-      { path: 'authoredOn', required: true, type: 'dateTime', description: 'Waktu resep ditulis (+07:00).' },
+      { path: 'authoredOn', required: true, type: 'dateTime', description: 'Waktu resep ditulis (UTC +00:00).' },
       { path: 'requester.reference', required: true, type: 'Reference', description: 'Practitioner/{doctorIhsId}.' },
     ],
     commonPitfalls: ['Mengirim MedicationRequest tanpa kode KFA valid di resource Medication terkait.'],
@@ -194,7 +196,7 @@ const CORE_SATUSEHAT_RESOURCES: Record<string, SatusehatResourceSpec> = {
       medicationReference: { reference: 'Medication/med-uuid-001', display: 'Paracetamol 500 mg Tablet' },
       subject: { reference: 'Patient/P00000000001' },
       encounter: { reference: 'Encounter/enc-uuid-001' },
-      authoredOn: '2026-12-27T08:30:00+07:00',
+      authoredOn: '2026-12-27T01:30:00+00:00',
       requester: { reference: 'Practitioner/N10000001', display: 'dr. Budi Santoso, Sp.OG' },
       dosageInstruction: [{ sequence: 1, text: '3x1 tablet sesudah makan', timing: { repeat: { frequency: 3, period: 1, periodUnit: 'd' } } }],
       dispenseRequest: {
@@ -217,7 +219,7 @@ const CORE_SATUSEHAT_RESOURCES: Record<string, SatusehatResourceSpec> = {
       { path: 'subject.reference', required: true, type: 'Reference', description: 'Patient/{patientIhsId}.' },
       { path: 'context.reference', required: true, type: 'Reference', description: 'Encounter/{encounterId} (bukan field encounter!).' },
       { path: 'authorizingPrescription[].reference', required: true, type: 'Reference[]', description: 'MedicationRequest/{medReqId}.' },
-      { path: 'whenHandedOver', required: true, type: 'dateTime', description: 'Waktu penyerahan (+07:00).' },
+      { path: 'whenHandedOver', required: true, type: 'dateTime', description: 'Waktu penyerahan (UTC +00:00).' },
     ],
     commonPitfalls: ['Memakai field "encounter" alih-alih "context" — pada FHIR R4 MedicationDispense, referensi kunjungan menggunakan "context".'],
     examplePayload: {
@@ -230,8 +232,8 @@ const CORE_SATUSEHAT_RESOURCES: Record<string, SatusehatResourceSpec> = {
       location: { reference: 'Location/loc-farmasi-01' },
       authorizingPrescription: [{ reference: 'MedicationRequest/mr-uuid-001' }],
       quantity: { value: 10, unit: 'TAB', system: 'http://terminology.hl7.org/CodeSystem/v3-orderableDrugForm', code: 'TAB' },
-      whenPrepared: '2026-12-27T08:40:00+07:00',
-      whenHandedOver: '2026-12-27T08:50:00+07:00',
+      whenPrepared: '2026-12-27T01:40:00+00:00',
+      whenHandedOver: '2026-12-27T01:50:00+00:00',
     },
   },
 
@@ -260,7 +262,7 @@ const CORE_SATUSEHAT_RESOURCES: Record<string, SatusehatResourceSpec> = {
       code: { coding: [{ system: 'http://loinc.org', code: '58410-2', display: 'CBC panel - Blood by Automated count' }] },
       subject: { reference: 'Patient/P00000000001' },
       encounter: { reference: 'Encounter/enc-uuid-001' },
-      occurrenceDateTime: '2026-12-27T08:20:00+07:00',
+      occurrenceDateTime: '2026-12-27T01:20:00+00:00',
       requester: { reference: 'Practitioner/N10000001' },
     },
   },
@@ -286,8 +288,8 @@ const CORE_SATUSEHAT_RESOURCES: Record<string, SatusehatResourceSpec> = {
       type: { coding: [{ system: 'http://snomed.info/sct', code: '122555007', display: 'Venous blood specimen' }] },
       subject: { reference: 'Patient/P00000000001' },
       request: [{ reference: 'ServiceRequest/sr-uuid-001' }],
-      receivedTime: '2026-12-27T08:35:00+07:00',
-      collection: { collectedDateTime: '2026-12-27T08:25:00+07:00' },
+      receivedTime: '2026-12-27T01:35:00+00:00',
+      collection: { collectedDateTime: '2026-12-27T01:25:00+00:00' },
     },
   },
 
@@ -316,8 +318,8 @@ const CORE_SATUSEHAT_RESOURCES: Record<string, SatusehatResourceSpec> = {
       code: { coding: [{ system: 'http://loinc.org', code: '58410-2', display: 'CBC panel - Blood by Automated count' }] },
       subject: { reference: 'Patient/P00000000001' },
       encounter: { reference: 'Encounter/enc-uuid-001' },
-      effectiveDateTime: '2026-12-27T09:10:00+07:00',
-      issued: '2026-12-27T09:15:00+07:00',
+      effectiveDateTime: '2026-12-27T02:10:00+00:00',
+      issued: '2026-12-27T02:15:00+00:00',
       basedOn: [{ reference: 'ServiceRequest/sr-uuid-001' }],
       specimen: [{ reference: 'Specimen/spec-uuid-001' }],
       result: [{ reference: 'Observation/obs-hb-001' }],
@@ -337,7 +339,7 @@ const CORE_SATUSEHAT_RESOURCES: Record<string, SatusehatResourceSpec> = {
       { path: 'type.coding[]', required: true, type: 'Coding[]', description: 'LOINC 18842-5 (Discharge summary).' },
       { path: 'subject.reference', required: true, type: 'Reference', description: 'Patient/{patientIhsId}.' },
       { path: 'encounter.reference', required: true, type: 'Reference', description: 'Encounter/{encounterId}.' },
-      { path: 'date', required: true, type: 'dateTime', description: 'Waktu finalisasi resume (+07:00).' },
+      { path: 'date', required: true, type: 'dateTime', description: 'Waktu finalisasi resume (UTC +00:00).' },
       { path: 'author[].reference', required: true, type: 'Reference[]', description: 'Practitioner/{dpjpIhsId}.' },
       { path: 'title', required: true, type: 'string', description: 'Judul dokumen (mis. Resume Medis Rawat Inap).' },
       { path: 'custodian.reference', required: true, type: 'Reference', description: 'Organization/{orgId}.' },
@@ -350,7 +352,7 @@ const CORE_SATUSEHAT_RESOURCES: Record<string, SatusehatResourceSpec> = {
       type: { coding: [{ system: 'http://loinc.org', code: '18842-5', display: 'Discharge summary' }] },
       subject: { reference: 'Patient/P00000000001' },
       encounter: { reference: 'Encounter/enc-uuid-001' },
-      date: '2026-12-29T11:00:00+07:00',
+      date: '2026-12-29T04:00:00+00:00',
       author: [{ reference: 'Practitioner/N10000001', display: 'dr. Budi Santoso, Sp.OG' }],
       title: 'Resume Medis Rawat Inap',
       custodian: { reference: 'Organization/10000004' },
@@ -367,7 +369,21 @@ const CORE_SATUSEHAT_RESOURCES: Record<string, SatusehatResourceSpec> = {
 export const SATUSEHAT_RESOURCES: Record<string, SatusehatResourceSpec> = {
   ...CORE_SATUSEHAT_RESOURCES,
   ...EXTENDED_SATUSEHAT_RESOURCES,
+  ...Object.fromEntries(ADDITIONAL_RESOURCES.map(spec => [spec.resourceType, spec])),
 };
+
+for (const spec of Object.values(SATUSEHAT_RESOURCES)) {
+  const type = spec.resourceType;
+  spec.format = ['BillingStatus', 'ChargeItemResponse'].includes(type) ? 'SATUSEHAT JSON' : 'FHIR';
+  spec.sources = resourceSources(type);
+  const routes = OPERATIONS.filter(op => op.resourceType === type);
+  spec.allowedMethods = [...new Set(routes.map(r => r.method))];
+  spec.endpoint = !routes.length ? '' : '/fhir-r4/v1/' + (type === 'Bundle' ? '' : type);
+  if (!routes.length) spec.commonPitfalls.push('Belum ada operasi langsung pada koleksi Postman yang diaudit.');
+  if (spec.format !== 'FHIR') {
+    delete spec.examplePayload.resourceType;
+  }
+}
 
 export function listSupportedResourceTypes(): string[] {
   return Object.keys(SATUSEHAT_RESOURCES);
@@ -378,11 +394,15 @@ export function listResourceSummaries(): Array<{
   indonesianName: string;
   category: string;
   endpoint: string;
+  format: SatusehatResourceSpec['format'];
+  allowedMethods: SatusehatResourceSpec['allowedMethods'];
 }> {
   return Object.values(SATUSEHAT_RESOURCES).map((res) => ({
     resourceType: res.resourceType,
     indonesianName: res.indonesianName,
     category: res.category,
+    format: res.format,
+    allowedMethods: res.allowedMethods,
     endpoint: res.endpoint,
   }));
 }

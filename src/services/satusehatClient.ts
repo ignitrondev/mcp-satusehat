@@ -1,3 +1,4 @@
+import { matchesWriteTarget, validateSatusehatPayload } from './payloadValidator.js';
 import type { SatusehatEnvConfig } from '../types/satusehat.js';
 
 interface CachedToken {
@@ -20,6 +21,18 @@ export interface SatusehatApiResult {
 
 const TOKEN_REFRESH_MARGIN_MS = 5 * 60 * 1_000;
 
+// Keep IHS resource IDs usable, but avoid echoing lookup identifiers or search links.
+function redactIdentifiers(key: string, value: unknown): unknown {
+  if (/^(nik|nik[-_]ibu|access_token|client_secret)$/i.test(key)) return '[REDACTED]';
+  if (typeof value === 'object' && value !== null && 'system' in value &&
+      typeof value.system === 'string' && /\/id\/nik(-ibu)?$/.test(value.system)) {
+    return { ...value, value: '[REDACTED]' };
+  }
+  if (typeof value !== 'string') return value;
+  const clean = /^(url|fullUrl)$/i.test(key) ? value.split('?')[0]! : value;
+  return clean.replace(/\b\d{16}\b/g, '[REDACTED]');
+}
+
 export class SatusehatClient {
   private readonly config: SatusehatEnvConfig;
   private cachedToken: CachedToken | null = null;
@@ -36,27 +49,41 @@ export class SatusehatClient {
     return Boolean(this.config.clientId && this.config.clientSecret);
   }
 
-  private async fetchWithTimeout(url: string, init: RequestInit): Promise<Response> {
-    const controller = new AbortController();
-    const timer = setTimeout(() => controller.abort(), this.config.timeoutMs);
-
+  private async request(url: URL, init: RequestInit, reviver?: typeof redactIdentifiers): Promise<{ status: number; data: unknown }> {
+    const signal = AbortSignal.timeout(this.config.timeoutMs);
+    let response: Response;
+    let body: string;
     try {
-      return await fetch(url, { ...init, signal: controller.signal });
-    } catch (error: unknown) {
-      const detail = error instanceof Error ? error.message : String(error);
-      throw new Error(`HTTP request ke SATUSEHAT gagal (${url}): ${detail}`);
-    } finally {
-      clearTimeout(timer);
+      response = await fetch(url.toString(), { ...init, signal, redirect: 'error' });
+      body = await response.text();
+    } catch {
+      throw new Error(signal.aborted ? 'Request SATUSEHAT timeout.' : 'Koneksi ke SATUSEHAT gagal.');
+    }
+    // Error bodies and parser exceptions may include credentials, NIK, or clinical data.
+    if (!response.ok) {
+      if (response.status === 401) this.cachedToken = null;
+      throw new Error(`Request SATUSEHAT gagal (HTTP ${response.status}).`);
+    }
+    try {
+      return { status: response.status, data: body ? JSON.parse(body, reviver) : null };
+    } catch {
+      throw new Error('Respons SATUSEHAT bukan JSON yang valid.');
     }
   }
 
-  private async parseResponseBody(response: Response): Promise<unknown> {
-    const text = await response.text();
-    try {
-      return JSON.parse(text) as unknown;
-    } catch {
-      return text;
-    }
+  private async apiRequest(url: URL, method = 'GET', payload?: Record<string, unknown>): Promise<SatusehatApiResult> {
+    const { accessToken } = await this.getAccessToken();
+    const { status, data } = await this.request(url, {
+      method,
+      headers: {
+        Authorization: `Bearer ${accessToken}`,
+        Accept: 'application/fhir+json, application/json',
+        ...(payload && { 'Content-Type': 'application/json' }),
+      },
+      body: payload ? JSON.stringify(payload) : undefined,
+    }, redactIdentifiers);
+    const safePath = url.pathname.replace(/(\/fhir-r4\/v1\/[^/]+)\/.+$/, '$1/[id]');
+    return { status, url: url.origin + safePath, data };
   }
 
   public async getAccessToken(forceRefresh = false): Promise<CachedToken> {
@@ -77,15 +104,15 @@ export class SatusehatClient {
       client_secret: this.config.clientSecret,
     });
 
-    const response = await this.fetchWithTimeout(url, {
+    const { data } = await this.request(new URL(url), {
       method: 'POST',
       headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
       body: body.toString(),
     });
 
-    const payload = (await response.json()) as OAuthTokenResponse;
-    if (!response.ok || !payload.access_token) {
-      throw new Error(`Gagal mengambil OAuth2 token SATUSEHAT (HTTP ${response.status}): ${JSON.stringify(payload)}`);
+    const payload = data as OAuthTokenResponse | null;
+    if (typeof payload?.access_token !== 'string' || !payload.access_token.trim()) {
+      throw new Error('Respons OAuth2 SATUSEHAT tidak memuat access token.');
     }
 
     const expiresInSeconds = Number(payload.expires_in ?? 3599);
@@ -100,11 +127,11 @@ export class SatusehatClient {
 
   public async fhirGet(resourcePath: string, query?: Record<string, string>): Promise<SatusehatApiResult> {
     const sanitizedPath = resourcePath.startsWith('/') ? resourcePath : `/${resourcePath}`;
-    if (sanitizedPath.includes('..') || sanitizedPath.includes('://')) {
+    if (!/^\/[A-Z][A-Za-z]+(?:\/[A-Za-z0-9.-]{1,64})?(?:\?[^#]*)?$/.test(sanitizedPath) ||
+        /\/\.{1,2}(?:\?|$)/.test(sanitizedPath)) {
       throw new Error('resourcePath harus path relatif FHIR R4 seperti "/Patient" atau "/Encounter/123".');
     }
 
-    const token = await this.getAccessToken();
     const urlObj = new URL(`${this.config.baseUrls.fhirR4}${sanitizedPath}`);
     if (query) {
       for (const [key, value] of Object.entries(query)) {
@@ -112,19 +139,7 @@ export class SatusehatClient {
       }
     }
 
-    const response = await this.fetchWithTimeout(urlObj.toString(), {
-      method: 'GET',
-      headers: {
-        Authorization: `Bearer ${token.accessToken}`,
-        Accept: 'application/fhir+json, application/json',
-      },
-    });
-
-    return {
-      status: response.status,
-      url: urlObj.toString(),
-      data: await this.parseResponseBody(response),
-    };
+    return this.apiRequest(urlObj);
   }
 
   public async fhirSandboxWrite(
@@ -139,28 +154,15 @@ export class SatusehatClient {
       throw new Error('Write ke sandbox dinonaktifkan secara default. Set SATUSEHAT_ALLOW_SANDBOX_WRITE=true (hanya di staging/development) untuk menguji POST/PUT.');
     }
 
-    const sanitizedPath = resourcePath.startsWith('/') ? resourcePath : `/${resourcePath}`;
-    if (sanitizedPath.includes('..') || sanitizedPath.includes('://')) {
-      throw new Error('resourcePath harus path relatif FHIR R4.');
+    const validation = validateSatusehatPayload(payload);
+    if (!validation.valid || !validation.resourceType) {
+      throw new Error(`Payload gagal validasi sebelum kirim:\n${JSON.stringify(validation.errors, null, 2)}`);
     }
-
-    const token = await this.getAccessToken();
-    const url = `${this.config.baseUrls.fhirR4}${sanitizedPath}`;
-    const response = await this.fetchWithTimeout(url, {
-      method,
-      headers: {
-        Authorization: `Bearer ${token.accessToken}`,
-        'Content-Type': 'application/json',
-        Accept: 'application/fhir+json, application/json',
-      },
-      body: JSON.stringify(payload),
-    });
-
-    return {
-      status: response.status,
-      url,
-      data: await this.parseResponseBody(response),
-    };
+    if (!matchesWriteTarget(method, resourcePath, validation.resourceType)) {
+      throw new Error('Method dan resourcePath harus sesuai dengan resourceType. Gunakan POST / untuk Bundle.');
+    }
+    const path = resourcePath.startsWith('/') ? resourcePath : `/${resourcePath}`;
+    return this.apiRequest(new URL(this.config.baseUrls.fhirR4 + path), method, payload);
   }
 
   public async searchKfa(params: {
@@ -169,7 +171,6 @@ export class SatusehatClient {
     page: number;
     size: number;
   }): Promise<SatusehatApiResult> {
-    const token = await this.getAccessToken();
     const urlObj = new URL(`${this.config.baseUrls.kfaV2}/products/all`);
     urlObj.searchParams.set('page', String(params.page));
     urlObj.searchParams.set('size', String(params.size));
@@ -178,19 +179,7 @@ export class SatusehatClient {
       urlObj.searchParams.set('keyword', params.keyword.trim());
     }
 
-    const response = await this.fetchWithTimeout(urlObj.toString(), {
-      method: 'GET',
-      headers: {
-        Authorization: `Bearer ${token.accessToken}`,
-        Accept: 'application/json',
-      },
-    });
-
-    return {
-      status: response.status,
-      url: urlObj.toString(),
-      data: await this.parseResponseBody(response),
-    };
+    return this.apiRequest(urlObj);
   }
 
   public async getKfaDetail(kfaCode: string): Promise<SatusehatApiResult> {
@@ -198,24 +187,11 @@ export class SatusehatClient {
     if (!code) {
       throw new Error('Kode KFA wajib diisi.');
     }
-    const token = await this.getAccessToken();
     const urlObj = new URL(`${this.config.baseUrls.kfaV2}/products`);
     urlObj.searchParams.set('identifier', 'kfa');
     urlObj.searchParams.set('code', code);
 
-    const response = await this.fetchWithTimeout(urlObj.toString(), {
-      method: 'GET',
-      headers: {
-        Authorization: `Bearer ${token.accessToken}`,
-        Accept: 'application/json',
-      },
-    });
-
-    return {
-      status: response.status,
-      url: urlObj.toString(),
-      data: await this.parseResponseBody(response),
-    };
+    return this.apiRequest(urlObj);
   }
 
   public async getConsent(patientIhsId: string): Promise<SatusehatApiResult> {
@@ -223,22 +199,9 @@ export class SatusehatClient {
     if (!ihs) {
       throw new Error('patient_ihs_id wajib diisi.');
     }
-    const token = await this.getAccessToken();
     const urlObj = new URL(`${this.config.baseUrls.consent}/Consent`);
     urlObj.searchParams.set('patient_id', ihs);
 
-    const response = await this.fetchWithTimeout(urlObj.toString(), {
-      method: 'GET',
-      headers: {
-        Authorization: `Bearer ${token.accessToken}`,
-        Accept: 'application/json',
-      },
-    });
-
-    return {
-      status: response.status,
-      url: urlObj.toString(),
-      data: await this.parseResponseBody(response),
-    };
+    return this.apiRequest(urlObj);
   }
 }

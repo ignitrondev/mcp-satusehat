@@ -1,0 +1,121 @@
+---
+import { ArrowLeft, ArrowRight, BookOpen, Boxes, ChevronRight, Network, Workflow } from 'lucide-react';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Header from '../components/Header';
+import Footer from '../components/Footer.astro';
+import { docs, docPages, type DocPage } from '../components/links';
+import { COPY, type Locale } from '../i18n/translations';
+import QuickStart from '../components/docs/QuickStart.astro';
+import Architecture from '../components/docs/Architecture.astro';
+import Flows from '../components/docs/Flows.astro';
+import Catalog from '../components/docs/Catalog.astro';
+
+export function getStaticPaths() {
+  return (['en', 'id'] as const).flatMap(locale => docPages.map(page => ({
+    params: { docPath: docs(locale, page).slice(1, -1) },
+    props: { locale, page },
+  })));
+}
+interface Props { locale: Locale; page: DocPage }
+const { locale, page } = Astro.props;
+const id = locale === 'id';
+const copy = COPY[locale];
+const guides = {
+  '': {
+    title: id ? 'Mulai cepat' : 'Quickstart', Icon: BookOpen, Content: QuickStart,
+    description: id ? 'Pasang SATUSEHAT MCP di klien AI, lalu coba cari spesifikasi FHIR R4 dan periksa contoh payload.' :
+      'Connect your AI client to SATUSEHAT MCP, look up a FHIR R4 resource, and validate a sample payload.',
+  },
+  architecture: {
+    title: copy.footer.architecture, Icon: Network, Content: Architecture,
+    description: id ? 'Pilih lingkungan API, petakan hubungan antar-resource, dan rancang pengiriman data dari SIMRS.' :
+      'Choose an API environment, map FHIR resource relationships, and plan asynchronous delivery from your hospital system.',
+  },
+  'business-flows': {
+    title: copy.footer.flows, Icon: Workflow, Content: Flows,
+    description: id ? 'Temukan urutan operasi dan ID workflow berdasarkan proses layanan di fasilitas kesehatan.' :
+      'Find workflow IDs and example operations for clinical and administrative processes.',
+  },
+  catalog: {
+    title: id ? 'Katalog referensi' : 'Reference catalog', Icon: Boxes, Content: Catalog,
+    description: id ? 'Telusuri nama tool MCP, method HTTP, dan sumber spesifikasi tiap resource.' :
+      'Look up MCP tools, observed HTTP methods, and the sources behind each resource.',
+  },
+};
+const { title, description, Content } = guides[page];
+const index = docPages.indexOf(page);
+const heading = id ? 'Dokumentasi' : 'Documentation';
+---
+<BaseLayout lang={locale} title={title + ' · ' + heading + ' | SATUSEHAT MCP'} description={description}>
+  <Header client:load locale={locale} nav={copy.nav} docPage={page} />
+  <main class="shell grid items-start gap-7 pt-6 md:grid-cols-[185px_minmax(0,1fr)] md:gap-10 md:pt-12 lg:grid-cols-[210px_minmax(0,1fr)_155px] lg:gap-12">
+    <nav aria-label={heading} class="md:sticky md:top-26">
+      <div class="mb-4 hidden px-3 text-xs font-semibold tracking-widest text-subtle uppercase md:block">{heading}</div>
+      <div class="grid grid-cols-2 gap-1 border-b pb-4 md:grid-cols-1 md:border-0">
+        {docPages.map(key => {
+          const { title: label, Icon } = guides[key];
+          return <a href={docs(locale, key)} aria-current={page === key ? 'page' : undefined}
+            class="flex items-center gap-2 rounded-lg px-2 py-2.5 text-sm font-medium text-subtle hover:bg-panel hover:text-ink aria-[current=page]:bg-brand/10 aria-[current=page]:text-accent md:gap-3 md:px-3">
+            <Icon size={16} className="shrink-0" />{label}
+          </a>;
+        })}
+      </div>
+    </nav>
+    <article class="min-w-0 wrap-anywhere">
+      <div class="flex items-center gap-2 text-sm font-medium text-subtle">
+        <a href={docs(locale)} class="hover:text-accent">{heading}</a>
+        <ChevronRight size={14} /><span class="text-accent">{title}</span>
+      </div>
+      <h1 class="mt-4 text-4xl font-semibold tracking-tight sm:text-[42px]">{title}</h1>
+      <p class="mt-4 text-lg leading-relaxed text-subtle">{description}</p>
+      <div class="guide mt-8 grid min-w-0 grid-cols-1 gap-10 border-t pt-8">
+        <Content locale={locale} />
+      </div>
+      <div class="mt-12 flex justify-between gap-4 border-t pt-6 text-sm font-medium">
+        {[index-1, index+1].map(i => i >= 0 && i < docPages.length &&
+          <a class:list={['flex items-center gap-2 hover:text-accent', i > index && 'ml-auto']} href={docs(locale, docPages[i])}>
+            {i < index && <ArrowLeft size={16}/>}{guides[docPages[i]].title}{i > index && <ArrowRight size={16}/>}
+          </a>)}
+      </div>
+    </article>
+    <aside class="sticky top-26 hidden text-sm lg:block">
+      <h2 class="font-semibold">{id ? 'Di halaman ini' : 'On this page'}</h2>
+      <nav id="outline" aria-label={id ? 'Daftar isi' : 'Table of contents'} class="mt-4 border-l"></nav>
+    </aside>
+  </main>
+  <Footer locale={locale} />
+</BaseLayout>
+
+<style>
+  .guide :global(pre) { white-space: pre-wrap; overflow-wrap: anywhere; }
+  .guide :global(section > h2) { font-size: 1.45rem; line-height: 1.3; font-weight: 600; letter-spacing: -.03em; }
+  .guide :global(section > p), .guide :global(section > ol) { margin-block: 1rem; color: var(--subtle); line-height: 1.75; }
+  .guide :global(section > p code), .guide :global(li code) { font-size: .875em; color: var(--ink); background: var(--panel); padding: .1em .32em; border-radius: .25rem; }
+  .guide :global(summary) { font-weight: 500; }
+  .guide :global(summary:hover) { color: var(--accent); }
+  .guide :global(details:target) { outline: 2px solid var(--accent); outline-offset: 2px; }
+</style>
+<script>
+  const outline = document.querySelector('#outline')!;
+  const sections = [...document.querySelectorAll<HTMLElement>('.guide section[id]')];
+  const links = sections.map(section => {
+    const link = document.createElement('a');
+    link.textContent = section.querySelector('h2')!.textContent;
+    link.href = '#' + section.id;
+    link.className = 'block -ml-px border-l border-transparent py-1.5 pl-3 text-subtle hover:text-ink aria-[current=location]:border-brand aria-[current=location]:text-accent';
+    outline.append(link);
+    return link;
+  });
+  function update() {
+    const active = sections.reduce((i, section, j) => section.getBoundingClientRect().top <= 125 ? j : i, 0);
+    links.forEach((link,i) => link.setAttribute('aria-current', i === active ? 'location' : 'false'));
+  }
+  function reveal() {
+    const target = document.getElementById(location.hash.slice(1));
+    if (target instanceof HTMLDetailsElement) target.open = true;
+  }
+  reveal();
+  update();
+  window.addEventListener('scroll', update, { passive: true });
+  window.addEventListener('hashchange', reveal);
+</script>

@@ -1,0 +1,37 @@
+{
+  "schemaVersion": "2025-03-26",
+  "name": "@ignitrondev/mcp-satusehat",
+  "title": "SATUSEHAT MCP Server",
+  "description": "Unofficial open-source Model Context Protocol (MCP) server for Indonesia's SATUSEHAT FHIR R4 platform: 61 API targets, 48 Kemenkes clinical integration guides, LOINC/ICD-10/KFA terminologies, payload validator, and local sandbox tools.",
+  "version": "1.1.0",
+  "vendor": "IgnitronDev",
+  "license": "MIT",
+  "homepage": "https://satusehat-mcp.ignitrondev.space",
+  "repository": "https://github.com/ignitrondev/mcp-satusehat",
+  "package": {
+    "registry": "npm",
+    "name": "@ignitrondev/mcp-satusehat",
+    "url": "https://www.npmjs.com/package/@ignitrondev/mcp-satusehat"
+  },
+  "transports": [
+    {
+      "type": "streamable-http",
+      "url": "https://satusehat-mcp.ignitrondev.space/mcp",
+      "auth": "none",
+      "scope": "offline-knowledge-and-validator",
+      "privacy": "stateless-zero-phi"
+    },
+    {
+      "type": "stdio",
+      "command": "bunx",
+      "args": ["@ignitrondev/mcp-satusehat"],
+      "scope": "full-13-tools-including-local-sandbox-and-kfa"
+    }
+  ],
+  "documentation": {
+    "en": "https://satusehat-mcp.ignitrondev.space/docs/",
+    "id": "https://satusehat-mcp.ignitrondev.space/id/docs/",
+    "llms": "https://satusehat-mcp.ignitrondev.space/llms.txt",
+    "llmsFull": "https://satusehat-mcp.ignitrondev.space/llms-full.txt"
+  }
+}

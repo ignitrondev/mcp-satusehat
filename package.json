@@ -1,7 +1,7 @@
 {
   "name": "@ignitrondev/mcp-satusehat",
-  "version": "1.0.0",
-  "description": "Unofficial open-source MCP Server for Indonesia's SATUSEHAT FHIR R4 platform: 16 Kemenkes playbooks, 27 FHIR R4 resource specs, terminology lookup, payload validator, and optional Sandbox/KFA API tools. Built by IgnitronDev.",
+  "version": "1.1.0",
+  "description": "Unofficial SATUSEHAT MCP server for clinical and administrative workflows, FHIR and custom JSON checks, Postman references and optional sandbox tools.",
   "license": "MIT",
   "author": "IgnitronDev",
   "homepage": "https://satusehat-mcp.ignitrondev.space",
@@ -37,16 +37,20 @@
     "build": "rm -rf dist && tsc",
     "dev": "tsx src/index.ts",
     "start": "node dist/index.js",
-    "typecheck": "tsc --noEmit",
+    "typecheck": "tsc -p tsconfig.check.json",
     "test": "vitest run",
-    "prepublishOnly": "npm run build && npm test"
+    "test:site": "node scripts/test-site.mjs",
+    "prepublishOnly": "npm run build && npm test",
+    "audit:upstream": "node scripts/audit.mjs",
+    "catalog": "node scripts/catalog.mjs"
   },
   "dependencies": {
     "@modelcontextprotocol/sdk": "^1.25.2",
-    "zod": "^3.25.0"
+    "zod": "^3.25.76"
   },
   "devDependencies": {
     "@types/node": "^22.15.0",
+    "playwright-core": "1.66.1",
     "tsx": "^4.19.4",
     "typescript": "^5.8.3",
     "vitest": "^3.1.3"

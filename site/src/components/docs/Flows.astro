@@ -1,0 +1,52 @@
+---
+import { SATUSEHAT_WORKFLOWS } from '../../../../src/knowledge/workflows';
+import type { Locale } from '../../i18n/translations';
+import { docs } from '../links';
+import { Methods } from '../CatalogDetails';
+interface Props { locale: Locale }
+const { locale } = Astro.props;
+const id = locale === 'id';
+const flows = Object.values(SATUSEHAT_WORKFLOWS);
+const groups = [
+  ['Foundation', 'foundation', 'Fondasi', 'Foundation'],
+  ['Core RME', 'emr', 'Rekam medis', 'Core EMR'],
+  ['Penunjang & Farmasi', 'diagnostics', 'Penunjang & farmasi', 'Diagnostics & pharmacy'],
+  ['KIA & Program Nasional', 'programs', 'KIA & program', 'Maternity & programs'],
+  ['Pembiayaan', 'billing', 'Pembiayaan', 'Billing'],
+  ['Platform', 'platform', 'Platform', 'Platform'],
+];
+---
+<section id="workflow">
+  <h2>{id ? 'Pilih alur layanan' : 'Choose a workflow'}</h2>
+  <p>{id ? 'Buka salah satu panduan untuk melihat urutan contoh. Gunakan ID yang tercantum sebagai' :
+    'Expand a guide to see a sample sequence. Use the listed ID as the'} <code>workflow_id</code>
+    {id ? 'saat memanggil' : 'when calling'} <code>satusehat_get_workflow</code>.
+    {id ? 'Sesuaikan langkahnya dengan profil modul dan peran pengirim.' :
+    'Check each step against the module profile and sender role. Source titles and notes are in Indonesian.'}
+  </p>
+  <div class="rounded-xl border bg-panel px-4 py-3 font-mono text-sm">{JSON.stringify({ workflow_id: 'outpatient' })}</div>
+</section>
+{groups.map(([group, anchor, indo, english]) => {
+  const list = flows.filter(flow => flow.playbookGroup === group);
+  return list.length > 0 && <section id={anchor}>
+    <h2>{id ? indo : english}</h2>
+    <div class="mt-4 divide-y rounded-xl border">
+      {list.map(flow => <details id={flow.id} class="px-4 py-4" data-flow>
+        <summary><code class="text-sm text-accent">{flow.id}</code>
+          <span class="mt-1 block text-sm text-subtle">{flow.title}</span>
+        </summary>
+        <p class="my-4 text-sm leading-relaxed text-subtle" lang="id">{flow.summary}</p>
+        <ol class="space-y-4 border-l pl-4">
+          {flow.steps.map(step => <li class="text-sm">
+            <div class="flex flex-wrap items-center gap-2"><Methods methods={[step.method]} /><code>{step.endpointPath}</code></div>
+            <p class="mt-1" lang="id">{step.stage}</p>
+            {step.requiredReferences.length > 0 && <p class="mt-1 text-xs text-subtle">{id ? 'Referensi' : 'References'} · {step.requiredReferences.join(', ')}</p>}
+          </li>)}
+        </ol>
+        {flow.commonPitfalls.length > 0 && <ul lang="id" class="mt-5 list-disc space-y-2 pl-4 text-sm text-subtle">{flow.commonPitfalls.map(note => <li>{note}</li>)}</ul>}
+        {flow.collection && <a class="mt-4 inline-block text-sm font-medium text-accent" href={flow.collection.url} target="_blank" rel="noreferrer">Postman · {flow.collection.updatedAt.slice(0,10)} ↗</a>}
+        <a class="mt-4 block text-sm text-accent" href={docs(locale, 'catalog') + '#resources'}>{id ? 'Lihat resource' : 'Browse resources'} →</a>
+      </details>)}
+    </div>
+  </section>;
+})}
