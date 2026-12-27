@@ -59,14 +59,14 @@ export function CopyButton({ value, locale }: { value: string; locale: Locale })
   );
 }
 
-export function CodePanel({ label, value, locale }: { label: string; value: string; locale: Locale }) {
+export function CodePanel({ label, value, locale, wrap = false }: { label: string; value: string; locale: Locale; wrap?: boolean }) {
   return (
     <div className="overflow-hidden rounded-xl border bg-panel">
       <div className="flex items-center justify-between border-b px-4 py-2 text-sm text-subtle">
         {label}
         <CopyButton value={value} locale={locale} />
       </div>
-      <pre className="max-h-96 overflow-auto p-5 text-[13px] leading-relaxed" tabIndex={0}>
+      <pre className={"max-h-96 overflow-auto p-5 text-[13px] leading-relaxed" + (wrap ? " whitespace-pre-wrap wrap-anywhere" : "")} tabIndex={0}>
         {value}
       </pre>
     </div>

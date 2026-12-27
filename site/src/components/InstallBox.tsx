@@ -3,6 +3,7 @@ import { ArrowUpRight } from 'lucide-react';
 import { COPY, type Locale } from '../i18n/translations';
 import { CodePanel, TabStrip, button } from './ui/Controls';
 import { remote } from './links';
+import { agentSetupPrompt } from './agentSetup';
 
 const json = (config: object) => JSON.stringify(config, null, 2);
 const local = (command: 'bunx' | 'npx') =>
@@ -30,6 +31,7 @@ const cursor =
 
 export default function InstallBox({ locale, compact = false }: { locale: Locale; compact?: boolean }) {
   const { install, hero } = COPY[locale];
+  const options = [{ id: 'agent' as const, label: install.agentTab, code: agentSetupPrompt(locale) }, ...clients];
   return (
     <section
       id="install"
@@ -49,12 +51,12 @@ export default function InstallBox({ locale, compact = false }: { locale: Locale
           <ArrowUpRight size={16} />
         </a>
       </div>
-      <Tabs.Root defaultValue="claude" className="min-w-0">
-        <TabStrip label={install.heading} options={[...clients]} />
-        {clients.map((client) => (
+      <Tabs.Root defaultValue="agent" className="min-w-0">
+        <TabStrip label={install.heading} options={options} />
+        {options.map((client) => (
           <Tabs.Content key={client.id} value={client.id}>
-            <CodePanel value={client.code} label={client.label} locale={locale} />
-            <p className="mt-3 text-sm text-subtle">{install.hints[client.id]}</p>
+            <CodePanel value={client.code} label={client.label} locale={locale} wrap={client.id === 'agent'} />
+            <p className="mt-3 text-sm text-subtle">{client.id === 'agent' ? install.agentHint : install.hints[client.id]}</p>
           </Tabs.Content>
         ))}
       </Tabs.Root>

@@ -74,6 +74,17 @@ try {
     await button(/satusehat_sandbox_write/).click();
     await button(/Close|Tutup/).click();
     await page.locator('main a[href="#install"]').click();
+    const setupTab=page.getByRole('tab',{name:path==='/'?'AI prompt':'Prompt AI',selected:true});
+    await setupTab.waitFor();
+    const prompt=await page.locator('#install pre').innerText();
+    assert.ok(prompt.includes('https://satusehat-mcp.ignitrondev.space/llms.txt'));
+    assert.ok(prompt.includes('https://satusehat-mcp.ignitrondev.space'+path+'docs/'));
+    assert.ok(prompt.includes('https://satusehat-mcp.ignitrondev.space/mcp'));
+    assert.ok(prompt.includes('satusehat_get_resource_spec'));
+    assert.ok(/synthetic data only|data sintetis/i.test(prompt));
+    assert.equal(await page.locator('#install pre').evaluate(el=>getComputedStyle(el).whiteSpace),'pre-wrap');
+    await page.locator('#install').getByRole('button',{name:/^(Copy|Salin)$/}).click();
+    assert.equal(await page.evaluate(()=>window.copiedSnippet),prompt);
     await tab('Cursor').click();
     const cursor = JSON.parse(await page.locator('#install pre').innerText());
     assert.equal(cursor.mcpServers.satusehat.url, 'https://satusehat-mcp.ignitrondev.space/mcp');
@@ -95,6 +106,8 @@ try {
     if (width < 768) await button('Menu').click();
     await page.locator('header nav a[href="' + base + '"]').click();
     await page.waitForURL('https://site.invalid' + base);
+    await page.getByRole('tab',{name:path==='/'?'Prompt AI':'AI prompt',selected:true}).waitFor();
+    assert.ok((await page.locator('#install pre').innerText()).includes('https://satusehat-mcp.ignitrondev.space'+base));
     await tab('VS Code').click();
     assert.equal(JSON.parse(await page.locator('#install pre').innerText()).servers.satusehat.type, 'http');
     await page.locator('article a[href$="#outpatient"]').click();
