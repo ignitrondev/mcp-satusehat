@@ -124,21 +124,23 @@ try {
     await packet.waitFor({state:'visible'});
     const sample=()=>packet.evaluate(el=>{
       const bounds=el.getBoundingClientRect();
-      const style=getComputedStyle(el);
       const path=el.parentElement.querySelector('path');
       const length=path.getTotalLength();
-      const traveled=style.offsetDistance.endsWith('%') ? length*parseFloat(style.offsetDistance)/100 : parseFloat(style.offsetDistance);
-      const expected=path.getPointAtLength(traveled).matrixTransform(path.getScreenCTM());
       const x=bounds.x+bounds.width/2, y=bounds.y+bounds.height/2;
-      return { x,y,distance:style.offsetDistance, animation:style.animationName, pathError:Math.hypot(x-expected.x,y-expected.y) };
+      // Sample the illustrated trace in screen space. This detects coordinate
+      // offset bugs rather than just checking that an animation exists.
+      let pathError=Infinity;
+      for(let i=0;i<=150;i++){
+        const p=path.getPointAtLength(length*i/150).matrixTransform(path.getScreenCTM());
+        pathError=Math.min(pathError,Math.hypot(x-p.x,y-p.y));
+      }
+      return {x,y,pathError};
     });
     const before=await sample();
     await page.waitForTimeout(350);
     const after=await sample();
-    assert.notEqual(before.animation,'none');
-    assert.notEqual(before.distance,after.distance);
     assert.ok(Math.hypot(before.x-after.x,before.y-after.y)>1,'Packet must actually move on screen');
-    assert.ok(before.pathError<3 && after.pathError<3,'Packet must follow the illustrated trace');
+    assert.ok(before.pathError<3 && after.pathError<3,'Packet must follow the illustrated trace: '+JSON.stringify({before,after}));
     assert.equal(await page.locator('.trace-still').filter({visible:true}).count(),0);
     await page.emulateMedia({reducedMotion:'reduce'});
     assert.equal(await page.locator('.trace-still').filter({visible:true}).count(),4);
