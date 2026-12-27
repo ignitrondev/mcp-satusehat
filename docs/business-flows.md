@@ -1,5 +1,7 @@
 # 16 Playbook Alur Bisnis SATUSEHAT (`@ignitrondev/mcp-satusehat`)
 
+Bahasa Indonesia | [English](./business-flows.en.md)
+
 1. **Foundation (`master_org_location`, `patient_practitioner_lookup`, `consent_kyc`)**
    - Registrasi satu kali `Organization` & `Location`; lookup `Patient` (`nik` / `nik-ibu` BBL) + `RelatedPerson` + `Practitioner`; kirim `Consent` (`OPTIN`).
 2. **Core RME (`outpatient`, `emergency`, `inpatient`)**

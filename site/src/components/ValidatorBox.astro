@@ -1,0 +1,169 @@
+---
+import type { SiteCopy } from '../i18n/translations';
+
+interface Props {
+  copy: SiteCopy['validatorSection'];
+}
+
+const { copy } = Astro.props;
+---
+
+<section id="validator">
+  <h2>{copy.heading}</h2>
+  <p class="lead">{copy.lead}</p>
+
+  <div class="panel">
+    <div class="bar">
+      <div class="tabs" id="valTabs">
+        <button type="button" class="tab active" data-sample="dispense">{copy.sampleDispense}</button>
+        <button type="button" class="tab" data-sample="encounter">{copy.sampleEncounter}</button>
+        <button type="button" class="tab" data-sample="immunization">{copy.sampleImmunization}</button>
+      </div>
+      <button type="button" class="btn-solid" id="valRun">{copy.validateBtn}</button>
+    </div>
+
+    <textarea id="valInput" class="editor mono" spellcheck="false"></textarea>
+    <pre id="valOutput" class="output mono" hidden></pre>
+  </div>
+</section>
+
+<style>
+  .bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 8px 12px;
+    border-bottom: 1px solid var(--border);
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+
+  .tabs {
+    display: flex;
+    gap: 4px;
+    flex-wrap: wrap;
+  }
+
+  .tab {
+    background: transparent;
+    border: 1px solid transparent;
+    border-radius: 5px;
+    color: var(--muted);
+    padding: 4px 10px;
+    font-size: 12px;
+    font-family: 'JetBrains Mono', monospace;
+    cursor: pointer;
+  }
+
+  .tab.active {
+    background: #1b1b1f;
+    border-color: var(--border);
+    color: var(--text);
+  }
+
+  .editor {
+    width: 100%;
+    min-height: 210px;
+    background: #0c0c0e;
+    color: #d4d4d8;
+    border: 0;
+    padding: 14px;
+    font-size: 12.5px;
+    line-height: 1.55;
+    resize: vertical;
+    display: block;
+  }
+
+  .editor:focus {
+    outline: none;
+  }
+
+  .output {
+    border-top: 1px solid var(--border);
+    padding: 14px;
+    font-size: 12px;
+    line-height: 1.6;
+    background: #09090b;
+    white-space: pre-wrap;
+  }
+
+  .output.ok {
+    color: var(--green);
+  }
+
+  .output.err {
+    color: var(--red);
+  }
+</style>
+
+<script>
+  import { validateSatusehatPayload } from '../../../src/services/payloadValidator';
+
+  const SAMPLES: Record<string, Record<string, unknown>> = {
+    dispense: {
+      resourceType: 'MedicationDispense',
+      status: 'completed',
+      medicationReference: { reference: 'Medication/med-001' },
+      subject: { reference: 'Patient/P00000000001' },
+      encounter: { reference: 'Encounter/enc-001' },
+      whenHandedOver: '2026-08-25T09:00:00Z',
+    },
+    encounter: {
+      resourceType: 'Encounter',
+      status: 'finished',
+      class: { system: 'http://terminology.hl7.org/CodeSystem/v3-ActCode', code: 'IMP' },
+      subject: { reference: 'Patient/P00000000001' },
+      serviceProvider: { reference: 'Organization/10000004' },
+      period: { start: '2026-08-25T08:00:00+07:00' },
+      location: [{ location: { reference: 'Location/loc-01' } }],
+    },
+    immunization: {
+      resourceType: 'Immunization',
+      status: 'completed',
+      vaccineCode: {
+        coding: [{ system: 'http://sys-ids.kemkes.go.id/kfa', code: 'VG17', display: 'Vaksin Hepatitis B (HB-0)' }],
+      },
+      patient: { reference: 'Patient/P00000000999' },
+      encounter: { reference: 'Encounter/enc-baby-001' },
+      occurrenceDateTime: '2026-08-25T11:30:00+07:00',
+      primarySource: true,
+      protocolApplied: [{ doseNumberPositiveInt: 1 }],
+    },
+  };
+
+  const inputEl = document.getElementById('valInput') as HTMLTextAreaElement | null;
+  const outputEl = document.getElementById('valOutput');
+  const runBtn = document.getElementById('valRun');
+
+  if (inputEl) inputEl.value = JSON.stringify(SAMPLES.dispense, null, 2);
+
+  document.querySelectorAll<HTMLButtonElement>('#valTabs .tab').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('#valTabs .tab').forEach((b) => b.classList.remove('active'));
+      btn.classList.add('active');
+      const key = btn.dataset.sample;
+      if (key && SAMPLES[key] && inputEl) {
+        inputEl.value = JSON.stringify(SAMPLES[key], null, 2);
+        if (outputEl) outputEl.hidden = true;
+      }
+    });
+  });
+
+  runBtn?.addEventListener('click', () => {
+    if (!inputEl || !outputEl) return;
+    let parsed: unknown;
+    try {
+      parsed = JSON.parse(inputEl.value);
+    } catch (err: unknown) {
+      outputEl.hidden = false;
+      outputEl.className = 'output mono err';
+      outputEl.textContent = `JSON Parse Error: ${err instanceof Error ? err.message : String(err)}`;
+      return;
+    }
+
+    const res = validateSatusehatPayload(parsed);
+    outputEl.hidden = false;
+    outputEl.className = `output mono ${res.valid ? 'ok' : 'err'}`;
+    outputEl.textContent = JSON.stringify(res, null, 2);
+  });
+</script>

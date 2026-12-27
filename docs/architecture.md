@@ -1,5 +1,7 @@
 # Arsitektur Integrasi SATUSEHAT FHIR R4 (`@ignitrondev/mcp-satusehat`)
 
+Bahasa Indonesia | [English](./architecture.en.md)
+
 ## 1. Peta Layanan & Base URL Resmi SATUSEHAT
 
 | Layanan | Development / Sandbox | Staging | Production |

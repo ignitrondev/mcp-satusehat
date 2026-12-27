@@ -1,0 +1,313 @@
+---
+import type { SiteCopy } from '../i18n/translations';
+import { SATUSEHAT_WORKFLOWS } from '../../../src/knowledge/workflows';
+import { SATUSEHAT_RESOURCES } from '../../../src/knowledge/resources';
+
+interface Props {
+  copy: SiteCopy;
+}
+
+const { copy } = Astro.props;
+const workflows = Object.values(SATUSEHAT_WORKFLOWS);
+const resources = Object.values(SATUSEHAT_RESOURCES);
+
+const toolModes: Array<{ name: string; mode: string }> = [
+  { name: 'satusehat_get_workflow', mode: 'offline' },
+  { name: 'satusehat_list_endpoints', mode: 'offline' },
+  { name: 'satusehat_get_resource_spec', mode: 'offline' },
+  { name: 'satusehat_get_terminology', mode: 'offline' },
+  { name: 'satusehat_validate_payload', mode: 'offline' },
+  { name: 'satusehat_get_simrs_blueprint', mode: 'offline' },
+  { name: 'satusehat_check_config', mode: 'local' },
+  { name: 'satusehat_test_auth', mode: 'live' },
+  { name: 'satusehat_fhir_get', mode: 'live' },
+  { name: 'satusehat_kfa_search', mode: 'live' },
+  { name: 'satusehat_kfa_detail', mode: 'live' },
+  { name: 'satusehat_consent_get', mode: 'live' },
+  { name: 'satusehat_sandbox_write', mode: 'sandbox' },
+];
+---
+
+<section id="tools">
+  <h2>{copy.toolsSection.heading} ({toolModes.length})</h2>
+  <p class="lead">{copy.toolsSection.lead}</p>
+
+  <div class="panel">
+    <table class="tbl">
+      <thead>
+        <tr>
+          <th>{copy.toolsSection.colTool}</th>
+          <th>{copy.toolsSection.colMode}</th>
+          <th>{copy.toolsSection.colDesc}</th>
+        </tr>
+      </thead>
+      <tbody>
+        {toolModes.map((tool) => (
+          <tr>
+            <td class="mono name">{tool.name}</td>
+            <td><span class={`pill ${tool.mode}`}>{tool.mode}</span></td>
+            <td class="muted">{copy.toolsSection.descriptions[tool.name]}</td>
+          </tr>
+        ))}
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<hr class="divider" />
+
+<section id="playbooks">
+  <h2>{copy.playbooksSection.heading} ({workflows.length})</h2>
+  <p class="lead">{copy.playbooksSection.lead}</p>
+
+  <div class="panel list">
+    {workflows.map((wf) => (
+      <details class="row">
+        <summary>
+          <span class="mono id">{wf.id}</span>
+          <span class="title">{wf.title}</span>
+          <span class="mono meta">{wf.steps.length} {copy.playbooksSection.stepsLabel}</span>
+        </summary>
+        <div class="body">
+          <p class="muted">{wf.summary}</p>
+          <ol class="steps">
+            {wf.steps.map((step) => (
+              <li>
+                <span class="mono method">{step.method} {step.endpointPath}</span>
+                <span class="sep">·</span>
+                <span>{step.stage}</span>
+                <span class="muted"> ({step.fhirResource})</span>
+              </li>
+            ))}
+          </ol>
+        </div>
+      </details>
+    ))}
+  </div>
+</section>
+
+<hr class="divider" />
+
+<section id="resources">
+  <div class="head-row">
+    <div>
+      <h2>{copy.resourcesSection.heading} ({resources.length})</h2>
+      <p class="lead">{copy.resourcesSection.lead}</p>
+    </div>
+    <input
+      type="search"
+      id="resourceSearch"
+      class="search mono"
+      placeholder={copy.resourcesSection.placeholder}
+      aria-label={copy.resourcesSection.placeholder}
+    />
+  </div>
+
+  <div class="res-grid" id="resourceGrid">
+    {resources.map((res) => (
+      <div class="res-item" data-search={`${res.resourceType} ${res.indonesianName} ${res.category}`.toLowerCase()}>
+        <div class="mono res-name">{res.resourceType}</div>
+        <div class="res-sub">{res.indonesianName}</div>
+        <div class="mono res-ep">{res.allowedMethods.join(' ')} {res.endpoint}</div>
+      </div>
+    ))}
+  </div>
+</section>
+
+<style>
+  .tbl {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 13px;
+  }
+
+  .tbl th {
+    text-align: left;
+    font-weight: 500;
+    font-size: 11.5px;
+    color: var(--subtle);
+    padding: 10px 14px;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .tbl td {
+    padding: 10px 14px;
+    border-bottom: 1px solid var(--border-subtle);
+    vertical-align: top;
+  }
+
+  .tbl tr:last-child td {
+    border-bottom: 0;
+  }
+
+  .name {
+    color: var(--text);
+    font-size: 12.5px;
+    white-space: nowrap;
+  }
+
+  .muted {
+    color: var(--muted);
+  }
+
+  .pill {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10.5px;
+    padding: 2px 6px;
+    border-radius: 4px;
+    border: 1px solid var(--border);
+    color: var(--muted);
+  }
+
+  .pill.offline {
+    color: var(--green);
+    border-color: rgba(52, 211, 153, 0.25);
+  }
+
+  .pill.sandbox {
+    color: var(--amber);
+    border-color: rgba(251, 191, 36, 0.25);
+  }
+
+  .list .row {
+    border-bottom: 1px solid var(--border-subtle);
+  }
+
+  .list .row:last-child {
+    border-bottom: 0;
+  }
+
+  .row summary {
+    padding: 11px 14px;
+    cursor: pointer;
+    display: grid;
+    grid-template-columns: 200px 1fr auto;
+    gap: 12px;
+    align-items: center;
+    list-style: none;
+    font-size: 13px;
+  }
+
+  .row summary:hover {
+    background: var(--surface-hover);
+  }
+
+  .row .id {
+    color: var(--green);
+    font-size: 12px;
+  }
+
+  .row .title {
+    color: var(--text);
+  }
+
+  .row .meta {
+    color: var(--subtle);
+    font-size: 11.5px;
+  }
+
+  .row .body {
+    padding: 0 14px 14px 14px;
+    font-size: 12.5px;
+  }
+
+  .steps {
+    margin: 10px 0 0 18px;
+    display: grid;
+    gap: 5px;
+  }
+
+  .method {
+    font-size: 11.5px;
+    color: #d4d4d8;
+  }
+
+  .sep {
+    color: var(--subtle);
+    margin: 0 6px;
+  }
+
+  .head-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 12px;
+    flex-wrap: wrap;
+  }
+
+  .search {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    color: var(--text);
+    padding: 6px 10px;
+    font-size: 12px;
+    width: 210px;
+  }
+
+  .search:focus {
+    outline: none;
+    border-color: #3f3f46;
+  }
+
+  .res-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 1px;
+    background: var(--border-subtle);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    overflow: hidden;
+  }
+
+  .res-item {
+    background: var(--surface);
+    padding: 12px 14px;
+    display: grid;
+    gap: 3px;
+  }
+
+  .res-name {
+    font-size: 12.5px;
+    font-weight: 500;
+    color: var(--text);
+  }
+
+  .res-sub {
+    font-size: 12px;
+    color: var(--muted);
+  }
+
+  .res-ep {
+    font-size: 10.5px;
+    color: var(--subtle);
+    margin-top: 2px;
+  }
+
+  @media (max-width: 720px) {
+    .row summary {
+      grid-template-columns: 1fr;
+      gap: 4px;
+    }
+    .res-grid {
+      grid-template-columns: 1fr;
+    }
+    .tbl td:nth-child(2),
+    .tbl th:nth-child(2) {
+      display: none;
+    }
+  }
+</style>
+
+<script>
+  const searchInput = document.getElementById('resourceSearch') as HTMLInputElement | null;
+  const items = document.querySelectorAll<HTMLElement>('#resourceGrid .res-item');
+
+  searchInput?.addEventListener('input', () => {
+    const q = searchInput.value.trim().toLowerCase();
+    items.forEach((el) => {
+      const text = el.dataset.search ?? '';
+      el.style.display = !q || text.includes(q) ? '' : 'none';
+    });
+  });
+</script>
