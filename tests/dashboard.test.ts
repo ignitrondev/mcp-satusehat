@@ -69,6 +69,27 @@ describe('developer dashboard requires a real OAuth session', () => {
     expect(await page.text()).toContain('Konfigurasi autentikasi GitHub perlu diperiksa');
     expect(await (await request('/login/?error=oauth&reason=mock-sensitive-message')).text()).not.toContain('mock-sensitive-message');
   });
+  it('uses a compatible manual redirect mode and refuses redirects at both OAuth endpoints',async()=>{
+    const start=await request('/auth/github');
+    const state=new URL(start.headers.get('Location')!).searchParams.get('state');
+    const oauthCookie=cookiePair(start,'__Host-satusehat_oauth');
+    const callback='/auth/github/callback?code=mock-code&state='+state;
+    const init={headers:{Cookie:oauthCookie}};
+    for(const stage of ['token','profile']){
+      const fetch=vi.fn(async (_url: string, options: RequestInit)=>{
+        // Workers compatibility_date 2025-04-01 rejects redirect:error before sending.
+        if(options.redirect==='error') throw new TypeError('unsupported redirect mode');
+        expect(options.redirect).toBe('manual');
+        if(stage==='profile' && fetch.mock.calls.length===1) return Response.json({access_token:'mock-token'});
+        return new Response(null,{status:302,headers:{Location:'https://unexpected.invalid/'}});
+      });
+      vi.stubGlobal('fetch',fetch);
+      const response=await request(callback,init);
+      expect(response.headers.get('Location')).toContain(stage==='token'?'reason=exchange':'reason=profile');
+      expect(fetch).toHaveBeenCalledTimes(stage==='token'?1:2);
+      expect(response.headers.getSetCookie().some(value=>value.startsWith('__Host-satusehat_session='))).toBe(false);
+    }
+  });
   it('authenticates with GitHub, serves a no-store dashboard, rejects cookie tampering, and logs out',async()=>{
     const start=await request('/auth/github');
     const state=new URL(start.headers.get('Location')!).searchParams.get('state');

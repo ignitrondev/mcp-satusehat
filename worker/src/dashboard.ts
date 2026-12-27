@@ -117,8 +117,10 @@ export async function handleDashboard(request: Request, env: DashboardEnv, stats
     if (typeof state.state !== 'string' || state.state !== url.searchParams.get('state') || typeof state.verifier !== 'string') return fail('state');
     if (!code || code.length > 512) return fail('code');
     try {
+      // Manual redirect mode works with older Workers compatibility dates.
+      // Reject non-2xx responses below; never forward OAuth credentials to redirect targets.
       const tokenRes = await fetch('https://github.com/login/oauth/access_token', {
-        method:'POST', redirect:'error', signal:AbortSignal.timeout(10000),
+        method:'POST', redirect:'manual', signal:AbortSignal.timeout(10000),
         headers:{ Accept:'application/json', 'Content-Type':'application/x-www-form-urlencoded' },
         body:new URLSearchParams({ client_id:env.GITHUB_CLIENT_ID!, client_secret:env.GITHUB_CLIENT_SECRET!, code, redirect_uri:callback, code_verifier:state.verifier }),
       });
@@ -128,7 +130,7 @@ export async function handleDashboard(request: Request, env: DashboardEnv, stats
       if (token.error === 'redirect_uri_mismatch') return fail('callback');
       if (typeof token.access_token !== 'string' || !token.access_token) return fail('exchange');
       const userRes = await fetch('https://api.github.com/user', {
-        redirect:'error', signal:AbortSignal.timeout(10000),
+        redirect:'manual', signal:AbortSignal.timeout(10000),
         headers:{ Authorization:`Bearer ${token.access_token}`, Accept:'application/vnd.github+json', 'User-Agent':'IgnitronDev-SATUSEHAT-MCP' },
       });
       if (!userRes.ok) return fail('profile');
