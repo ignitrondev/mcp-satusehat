@@ -36,6 +36,31 @@ async function unseal(value: string | undefined, secret: string): Promise<unknow
     return JSON.parse(decoder.decode(decode(payload)));
   } catch { return null; }
 }
+function isSession(value: unknown): value is Session {
+  const session = value as Partial<Session> | null;
+  return Boolean(session && session.kind === 'session' && typeof session.id === 'number' &&
+    typeof session.login === 'string' && typeof session.exp === 'number' && session.exp > seconds());
+}
+const logoutMessage = (session: string) => encoder.encode('logout-csrf:' + session);
+async function logoutToken(session: string, secret: string): Promise<string> {
+  return b64(new Uint8Array(await crypto.subtle.sign('HMAC', await key(secret), logoutMessage(session))));
+}
+async function verifyLogoutToken(request: Request, session: string, secret: string): Promise<boolean> {
+  // A no-referrer HTML form can send Origin: null. Require a session-bound
+  // HMAC instead of trusting a nullable Origin header; refuse explicit cross-origin requests.
+  const source = request.headers.get('Origin');
+  const site = request.headers.get('Sec-Fetch-Site');
+  if ((source && source !== 'null' && source !== origin) || site === 'cross-site' || site === 'same-site') return false;
+  if (request.headers.get('Content-Type')?.split(';')[0]?.trim() !== 'application/x-www-form-urlencoded') return false;
+  if (Number(request.headers.get('Content-Length') || 0) > 1024) return false;
+  try {
+    const body = await request.text();
+    if (body.length > 1024) return false;
+    const values = new URLSearchParams(body).getAll('csrf');
+    if (values.length !== 1 || !/^[A-Za-z0-9_-]{43}$/.test(values[0]!)) return false;
+    return await crypto.subtle.verify('HMAC', await key(secret), decode(values[0]!), logoutMessage(session));
+  } catch { return false; }
+}
 function cookie(request: Request, name: string): string | undefined {
   const entry = request.headers.get('Cookie')?.split(';').map(v => v.trim()).find(v => v.startsWith(name + '='));
   return entry?.slice(name.length + 1);
@@ -80,8 +105,8 @@ function loginPage(configured: boolean, failed: boolean, reason: string | null) 
   const detail = reason && Object.hasOwn(oauthErrors, reason) ? oauthErrors[reason as OAuthError] : '';
   return page('Sign in', `<main class="login"><div class="card"><p class="eyebrow">Developer workspace</p><h1>Sign in to your dashboard</h1><p class="muted">Access your SATUSEHAT MCP developer workspace with GitHub.</p>${configured ? '<a class="btn primary wide" href="/auth/github">Continue with GitHub →</a>' : '<p class="login-error" role="status">Sign-in is unavailable. Contact the workspace administrator.</p>'}${failed ? '<p class="login-error" role="alert">' + escape(detail || 'Sign-in failed. Try again.') + '</p>' : ''}<p class="meta" style="margin-top:20px">GitHub identifies your sign-in session. Do not submit real patient data or secrets to this workspace.</p><a href="/">Back to website</a></div></main>`);
 }
-function dashboard(user: Session, stats: CatalogStats) {
-  return page('Dashboard', `<main><p class="eyebrow">Developer workspace</p><div style="display:flex;justify-content:space-between;align-items:start;gap:14px;flex-wrap:wrap"><div><h1>Hello, ${escape(user.login)}.</h1><p class="muted">Set up and validate your SATUSEHAT FHIR R4 integration.</p><span class="pill">Signed in with GitHub</span> <span class="pill">v${escape(stats.version)}</span></div><form method="post" action="/auth/logout"><button class="btn" type="submit">Sign out</button></form></div>
+function dashboard(user: Session, stats: CatalogStats, csrf: string) {
+  return page('Dashboard', `<main><p class="eyebrow">Developer workspace</p><div style="display:flex;justify-content:space-between;align-items:start;gap:14px;flex-wrap:wrap"><div><h1>Hello, ${escape(user.login)}.</h1><p class="muted">Set up and validate your SATUSEHAT FHIR R4 integration.</p><span class="pill">Signed in with GitHub</span> <span class="pill">v${escape(stats.version)}</span></div><form method="post" action="/auth/logout"><input type="hidden" name="csrf" value="${escape(csrf)}"><button class="btn" type="submit">Sign out</button></form></div>
   <div class="grid"><div class="card stat"><span>API targets</span><strong>${stats.resources}</strong><a href="/docs/catalog/">Browse catalog →</a></div><div class="card stat"><span>Integration playbooks</span><strong>${stats.workflows}</strong><a href="/docs/business-flows/">Browse workflows →</a></div><div class="card stat"><span>Reference endpoints</span><strong>${stats.endpoints}</strong><a href="/docs/catalog/#sources">View sources →</a></div></div>
   <div class="cols"><section class="card"><h2>Integration workspace</h2><p class="muted">Tools available in your workspace.</p><a class="row" href="/docs/"><h3>Connect your AI agent ↗</h3><span>Configure MCP for your preferred client.</span></a><a class="row" href="/#validator"><h3>Payload validator ↗</h3><span>Check FHIR JSON using synthetic examples in your browser.</span></a><a class="row" href="/docs/architecture/"><h3>Hospital system blueprint ↗</h3><span>Plan resource mapping and synchronization.</span></a><a class="row" href="/docs/catalog/#tools"><h3>MCP tool catalog ↗</h3><span>${stats.remoteTools} public tools; live API access runs locally.</span></a></section>
   <section class="card"><h2>Test your integration</h2><div class="stack"><p class="muted">1. Choose the workflow for your use case.</p><p class="muted">2. Build a payload using synthetic examples.</p><p class="muted">3. Validate locally and test in the sandbox using authorized credentials.</p></div><p class="notice">This dashboard does not store payloads or healthcare facility credentials. GitHub sign-in does not grant access to patient data or official APIs.</p></section></div></main>`);
@@ -142,14 +167,17 @@ export async function handleDashboard(request: Request, env: DashboardEnv, stats
     } catch { return fail('network'); }
   }
   if (path === '/auth/logout' && request.method === 'POST') {
-    if (request.headers.get('Origin') !== origin) return new Response('Forbidden', { status:403, headers:common });
+    const raw = cookie(request, sessionCookie);
+    if (!raw || !isSession(await unseal(raw,secret)) || !await verifyLogoutToken(request,raw,secret)) {
+      return page('Sign-out unavailable', '<main><h1>Sign-out request expired or invalid.</h1><p class="muted">Return to your dashboard and try again.</p><a href="/dashboard/">Back to dashboard</a></main>', 403);
+    }
     return redirect('/login/', [setCookie(sessionCookie,'',0),setCookie(stateCookie,'',0)]);
   }
   if (path === '/dashboard' && request.method === 'GET') {
-    const value = await unseal(cookie(request,sessionCookie),secret) as Partial<Session> | null;
-    if (!value || value.kind !== 'session' || typeof value.id !== 'number' || typeof value.login !== 'string' ||
-      typeof value.exp !== 'number' || value.exp <= seconds()) return redirect('/login/');
-    return dashboard(value as Session,stats);
+    const raw = cookie(request,sessionCookie);
+    const value = await unseal(raw,secret);
+    if (!raw || !isSession(value)) return redirect('/login/');
+    return dashboard(value,stats,await logoutToken(raw,secret));
   }
   return new Response('Not found', { status:404, headers:common });
 }
