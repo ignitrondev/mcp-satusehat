@@ -21,9 +21,9 @@ const config = loadSatusehatConfig({
   SATUSEHAT_ALLOW_SANDBOX_WRITE: 'true',
 });
 
-async function connectLocal() {
+async function connectLocal(activeConfig = config) {
   const server = new McpServer(info);
-  registerSatusehatToolsAndResources(server, new SatusehatClient(config));
+  registerSatusehatToolsAndResources(server, new SatusehatClient(activeConfig));
   const [clientTransport, serverTransport] = InMemoryTransport.createLinkedPair();
   await server.connect(serverTransport);
   await local.connect(clientTransport);
@@ -46,8 +46,25 @@ describe('Worker and local MCP', () => {
     expect(localTools).toHaveLength(13);
     expect((await local.listResources()).resources).toHaveLength(4);
     expect(remoteTools).toHaveLength(6);
+    for (const tool of localTools) {
+      expect(tool.description?.trim()).toBeTruthy();
+      const writes = tool.name === 'satusehat_sandbox_write';
+      const auth = tool.name === 'satusehat_test_auth';
+      const offline = remoteTools.some(remote => remote.name === tool.name) || tool.name === 'satusehat_check_config';
+      expect(tool.annotations).toMatchObject({
+        readOnlyHint: !writes && !auth,
+        destructiveHint: writes,
+        idempotentHint: !writes && !auth,
+        openWorldHint: !offline,
+      });
+      for (const property of Object.values(tool.inputSchema.properties ?? {})) {
+        expect((property as { description?: string }).description?.trim()).toBeTruthy();
+      }
+    }
     for (const tool of remoteTools) {
       const counterpart = localTools.find(t => t.name === tool.name)!;
+      expect(tool.description).toEqual(counterpart.description);
+      expect(tool.annotations).toEqual(counterpart.annotations);
       expect(tool.inputSchema.properties).toEqual(counterpart.inputSchema.properties);
       expect(tool.inputSchema.required).toEqual(counterpart.inputSchema.required);
     }
@@ -103,6 +120,64 @@ const medication = SATUSEHAT_RESOURCES.Medication!.examplePayload;
 const call = (name: string, args: Record<string, unknown> = {}) => local.callTool({ name: 'satusehat_' + name, arguments: args });
 
 describe('live tools with simulated SATUSEHAT responses', () => {
+  const bundle = (type: 'transaction' | 'batch' = 'transaction') => ({
+    resourceType: 'Bundle',
+    type,
+    entry: [{
+      fullUrl: 'urn:uuid:11111111-1111-4111-8111-111111111111',
+      resource: medication,
+      request: { method: 'POST', url: 'Medication' },
+    }],
+  });
+  const bundleArgs = (resource_path: string, type: 'transaction' | 'batch' = 'transaction') => ({
+    method: 'POST',
+    resource_path,
+    payload_json: JSON.stringify(bundle(type)),
+  });
+
+  it.each(['transaction', 'batch'] as const)('POSTs a valid %s Bundle to the sandbox FHIR root', async (type) => {
+    await connectLocal();
+    const response = { resourceType: 'Bundle', type: type + '-response', entry: [] };
+    const fetch = vi.fn().mockResolvedValueOnce(token()).mockResolvedValueOnce(Response.json(response));
+    vi.stubGlobal('fetch', fetch);
+    const result = await call('sandbox_write', bundleArgs('/', type));
+    expect(result.isError).toBeFalsy();
+    expect(fetch).toHaveBeenCalledTimes(2);
+    expect(fetch.mock.calls[1]![0]).toBe(config.baseUrls.fhirR4 + '/');
+    expect(fetch.mock.calls[1]![1].method).toBe('POST');
+    expect(JSON.parse(fetch.mock.calls[1]![1].body)).toEqual(bundle(type));
+    expect(JSON.parse((result.content as { text: string }[])[0]!.text)).toMatchObject({
+      status: 200, data: response,
+    });
+  });
+
+  it('rejects POST /Bundle before any upstream request', async () => {
+    await connectLocal();
+    const fetch = vi.fn();
+    vi.stubGlobal('fetch', fetch);
+    const result = await call('sandbox_write', bundleArgs('/Bundle'));
+    expect(result.isError).toBe(true);
+    expect(JSON.stringify(result)).toContain('resourcePath');
+    expect(fetch).not.toHaveBeenCalled();
+  });
+
+  it('blocks Bundle writes in production even if sandbox write was requested', async () => {
+    const production = loadSatusehatConfig({
+      SATUSEHAT_ENV: 'production',
+      SATUSEHAT_CLIENT_ID: 'test-client',
+      SATUSEHAT_CLIENT_SECRET: 'test-secret',
+      SATUSEHAT_ALLOW_SANDBOX_WRITE: 'true',
+    });
+    await connectLocal(production);
+    const fetch = vi.fn();
+    vi.stubGlobal('fetch', fetch);
+    const result = await call('sandbox_write', bundleArgs('/'));
+    expect(result.isError).toBe(true);
+    expect(JSON.stringify(result)).toContain('production');
+    expect(fetch).not.toHaveBeenCalled();
+  });
+
+
   it.each([
     ['fhir_get', { resource_path: '/Patient' }],
     ['kfa_search', { keyword: 'example' }],

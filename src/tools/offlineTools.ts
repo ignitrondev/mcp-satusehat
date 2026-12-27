@@ -47,6 +47,7 @@ function offlineTool<T extends z.ZodRawShape>(
   const schema = z.object(shape);
   return {
     name, description, schema,
+    annotations: { readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: false },
     run(args: unknown, config?: LocalConfig): ToolResult {
       const parsed = schema.safeParse(args);
       if (!parsed.success) return errorResult('Argumen tool tidak valid. Periksa inputSchema.');
@@ -59,9 +60,9 @@ export const OFFLINE_TOOLS = [
   // 1. Playbook Workflow Architecture
   offlineTool(
     'satusehat_get_workflow',
-    'Cari panduan integrasi SATUSEHAT, urutan contoh, referensi Postman dan cakupan modul. Kosongkan workflow_id untuk melihat semua alur.',
+    'Baca playbook integrasi SATUSEHAT dari katalog lokal, tanpa autentikasi atau konfigurasi environment. Hasil JSON berisi daftar alur atau satu playbook (urutan integrasi, contoh, referensi); koleksi dan workflow yang tidak cocok menghasilkan isError. Gunakan untuk urutan bisnis, bukan pencarian endpoint atau spesifikasi field.',
     {
-      collection: z.string().optional().describe('Nomor koleksi seperti 49, atau nama koleksi pendukung.'),
+      collection: z.string().optional().describe('Key koleksi yang persis, misalnya 49; jika diisi bersama workflow_id keduanya harus cocok.'),
       workflow_id: z.enum(WORKFLOW_IDS).optional().describe('ID playbook SATUSEHAT yang ingin dilihat detailnya.'),
     },
     ({ workflow_id, collection }) => {
@@ -83,12 +84,12 @@ export const OFFLINE_TOOLS = [
   // 2. Complete Endpoint Catalog
   offlineTool(
     'satusehat_list_endpoints',
-    'Cari dan tampilkan katalog lengkap endpoint resmi SATUSEHAT (OAuth2, FHIR R4, KFA v2, Consent v1, KYC v1, Radiologi, Imunisasi, Bundle) beserta method, path, header wajib, dan dependensi.',
+    'Baca katalog endpoint lokal (method, path, header, dependensi) tanpa kredensial atau request API. Hasil JSON count dan endpoints yang dipaginasi; pada server lokal juga memuat environment dan baseUrls. Filter tanpa hasil mengembalikan daftar kosong, argumen salah menghasilkan isError. Cocok untuk memilih endpoint, bukan menjalankan request.',
     {
-      method: z.enum(['GET', 'POST', 'PUT', 'PATCH']).optional(),
+      method: z.enum(['GET', 'POST', 'PUT', 'PATCH']).optional().describe('Filter HTTP method; kosongkan untuk semua method.'),
       collection: z.string().optional().describe('Nomor koleksi Postman, misalnya 01 atau 49.'),
-      offset: z.number().int().min(0).optional(),
-      limit: z.number().int().positive().max(250).optional(),
+      offset: z.number().int().min(0).optional().describe('Jumlah endpoint yang dilewati setelah filter (default 0).'),
+      limit: z.number().int().positive().max(250).optional().describe('Maksimum endpoint hasil (1–250); kosongkan untuk semua hasil tersisa.'),
       category: z.enum(ENDPOINT_CATEGORIES).optional().describe('Filter kategori endpoint.'),
       search: z.string().optional().describe('Kata kunci pencarian (mis. Encounter, Immunization, ImagingStudy, KFA, nik-ibu).'),
     },
@@ -107,7 +108,7 @@ export const OFFLINE_TOOLS = [
   // 3. Detailed FHIR Resource Spec + Example JSON
   offlineTool(
     'satusehat_get_resource_spec',
-    'Lihat aturan lokal, sumber dan contoh sintetis untuk resource FHIR atau JSON khusus SATUSEHAT. Kosongkan resource_type untuk daftar target.',
+    'Baca spesifikasi lokal resource FHIR atau JSON khusus SATUSEHAT tanpa autentikasi atau konfigurasi environment. Hasil JSON daftar target atau detail aturan field, sumber dan contoh sintetis; tipe tidak dikenal menghasilkan isError beserta pilihan. Gunakan untuk menyusun payload, bukan memvalidasi payload yang sudah dibuat.',
     {
       resource_type: z
         .string()
@@ -136,7 +137,7 @@ export const OFFLINE_TOOLS = [
   // 4. Terminology Lookup
   offlineTool(
     'satusehat_get_terminology',
-    'Cari kode terminologi standar SATUSEHAT (LOINC TTV/Obstetri/APGAR/Stunting, SNOMED Spesimen, DICOM Modality, Vaksin Imunisasi, ICD-10 TBC/PTM, Discharge Disposition, URI resmi Kemkes).',
+    'Cari terminologi (LOINC, SNOMED, ICD-10, DICOM, URI Kemkes) dalam katalog lokal read-only tanpa autentikasi atau environment khusus. Kembalikan JSON count dan terminologies; pencarian tanpa hasil memberi daftar kosong, argumen salah menghasilkan isError. Untuk pencarian produk KFA terbaru gunakan satusehat_kfa_search (hanya tersedia di server lokal).',
     {
       query: z.string().optional().describe('Kata kunci pencarian (mis. LOINC, APGAR, Stunting, Sputum, DICOM, BCG, BLPL, KFA).'),
     },
@@ -149,7 +150,7 @@ export const OFFLINE_TOOLS = [
   // 5. Payload Validator
   offlineTool(
     'satusehat_validate_payload',
-    'Validasi payload JSON FHIR R4 sebelum dikirim ke SATUSEHAT (cek resourceType, format Reference, timestamp UTC +00:00, URI http/https, jebakan context vs encounter pada MedicationDispense/Administration, patient vs subject pada Immunization/Allergy/NutritionOrder, Encounter finished, dan Bundle transaction).',
+    'Validasi JSON sintetis terhadap aturan FHIR R4, Bundle transaction/batch dan JSON khusus SATUSEHAT secara read-only tanpa kredensial atau request API. Hasil JSON valid, resourceType, errors, warnings; JSON/argumen tidak valid menghasilkan isError, pelanggaran aturan menghasilkan valid=false. Gunakan sebelum write; lolos cek lokal bukan jaminan diterima SATUSEHAT. Jangan masukkan data pasien asli.',
     {
       resource_type: z.string().optional().describe('Untuk JSON tanpa resourceType, pilih BillingStatus atau ChargeItemResponse.'),
       payload_json: z.string().describe('String JSON SATUSEHAT. Gunakan data dummy saja di endpoint publik.'),
@@ -167,7 +168,7 @@ export const OFFLINE_TOOLS = [
   // 6. Generic SIMRS Blueprint & Outbox Architecture
   offlineTool(
     'satusehat_get_simrs_blueprint',
-    'Tampilkan blueprint arsitektur integrasi SIMRS/EMR ke SATUSEHAT (kolom wajib per modul, trigger sinkronisasi, dan pola Transactional Outbox + Exponential Backoff).',
+    'Baca blueprint SIMRS/EMR dan Transactional Outbox lokal tanpa autentikasi atau environment khusus. Hasil JSON provider, moduleCount, blueprints dan recommendedOutboxArchitecture; filter tanpa kecocokan memberi nol modul, argumen salah menghasilkan isError. Gunakan untuk desain integrasi lintas modul, bukan urutan satu workflow.',
     {
       domain_filter: z.string().optional().describe('Filter domain (mis. Pasien, Farmasi, Lab, Radiologi, Imunisasi, Kunjungan).'),
     },

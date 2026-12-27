@@ -27,8 +27,8 @@ const CORS_HEADERS: Record<string, string> = {
   'Access-Control-Allow-Headers': 'Content-Type, Accept, Mcp-Session-Id, MCP-Protocol-Version, Last-Event-ID',
 };
 
-const REMOTE_TOOLS = OFFLINE_TOOLS.map(({ name, description, schema }) => ({
-  name, description,
+const REMOTE_TOOLS = OFFLINE_TOOLS.map(({ name, description, schema, annotations }) => ({
+  name, description, annotations,
   inputSchema: z.toJSONSchema(schema, { target: 'draft-7', io: 'input' }),
 }));
 
