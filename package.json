@@ -1,9 +1,9 @@
 {
   "name": "@ignitrondev/mcp-satusehat",
   "version": "1.0.0",
-  "description": "Unofficial open-source MCP Server for Indonesia's SATUSEHAT FHIR R4 platform — full Kemenkes playbook workflows, 27 FHIR resource specs, terminology lookup, payload validator, and optional Sandbox/KFA API tools. Built by IgnitronDev (PT Ignitron Infrastruktur Teknologi).",
+  "description": "Unofficial open-source MCP Server for Indonesia's SATUSEHAT FHIR R4 platform: 16 Kemenkes playbooks, 27 FHIR R4 resource specs, terminology lookup, payload validator, and optional Sandbox/KFA API tools. Built by IgnitronDev.",
   "license": "MIT",
-  "author": "PT Ignitron Infrastruktur Teknologi (IgnitronDev)",
+  "author": "IgnitronDev",
   "homepage": "https://satusehat-mcp.ignitrondev.space",
   "keywords": [
     "satusehat",
@@ -27,6 +27,7 @@
   },
   "files": [
     "dist",
+    "docs/assets",
     "README.md",
     "LICENSE"
   ],

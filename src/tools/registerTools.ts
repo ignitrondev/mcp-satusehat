@@ -172,7 +172,7 @@ export function registerSatusehatToolsAndResources(server: McpServer, client: Sa
           )
         : SIMRS_INTEGRATION_BLUEPRINTS;
       return jsonResult({
-        provider: 'IgnitronDev (PT Ignitron Infrastruktur Teknologi)',
+        provider: 'IgnitronDev',
         moduleCount: blueprints.length,
         blueprints,
         recommendedOutboxArchitecture: RECOMMENDED_OUTBOX_ARCHITECTURE,
