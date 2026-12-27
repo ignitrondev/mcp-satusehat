@@ -115,6 +115,24 @@ try {
     await page.close();
     console.log('Browser checks passed', path, width);
   }
+  // Real desktop wheel behavior; existing mobile/reduced-motion cases stay native.
+  const smooth = await browser.newPage({ viewport: { width: 1440, height: 900 }, reducedMotion: 'no-preference' });
+  await smooth.route('**/*', route => {
+    const url = new URL(route.request().url());
+    if (url.origin !== 'https://site.invalid') return route.abort();
+    const file = new URL('.' + url.pathname + (url.pathname.endsWith('/') ? 'index.html' : ''), dist);
+    assert.ok(file.href.startsWith(dist.href));
+    return route.fulfill({ path: fileURLToPath(file) });
+  });
+  await smooth.goto('https://site.invalid/');
+  await smooth.locator('html.lenis').waitFor({ state: 'attached' });
+  await smooth.mouse.move(20, 300);
+  await smooth.mouse.wheel(0, 400);
+  await smooth.waitForFunction(() => window.scrollY > 0);
+  await smooth.emulateMedia({ reducedMotion: 'reduce' });
+  await smooth.locator('html.lenis').waitFor({ state: 'detached' });
+  await smooth.close();
+  console.log('Desktop Lenis and reduced motion checks passed');
 } finally {
   await browser.close();
 }

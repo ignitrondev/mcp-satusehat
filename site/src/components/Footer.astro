@@ -15,7 +15,7 @@ const copy = COPY[locale];
       </div>
       <div class="flex flex-wrap items-start gap-5">
         {[[github, 'GitHub'], [npm, 'npm'], [docs(locale, 'architecture'), copy.footer.architecture],
-          [docs(locale, 'business-flows'), copy.footer.flows], ['/llms.txt', 'llms.txt'], ['/health', copy.footer.health]].map(([href, title]) =>
+          [docs(locale, 'business-flows'), copy.footer.flows], ['/dashboard/', 'Developer Dashboard'], ['/llms.txt', 'llms.txt'], ['/health', copy.footer.health]].map(([href, title]) =>
           <a href={href} class="inline-flex items-center gap-1 hover:text-ink" target={href.startsWith('https:') ? '_blank' : undefined} rel="noreferrer">{title}{href.startsWith('https:') && <ArrowUpRight size={14} />}</a>)}
       </div>
     </div>

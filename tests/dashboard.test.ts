@@ -1,0 +1,74 @@
+import { afterEach, describe, expect, it, vi } from 'vitest';
+import worker, { type WorkerEnv } from '../worker/src/worker.js';
+const origin = 'https://satusehat-mcp.ignitrondev.space';
+const env: WorkerEnv = {
+  ASSETS: { fetch: async () => new Response('public asset') },
+  GITHUB_CLIENT_ID: 'mock-client',
+  GITHUB_CLIENT_SECRET: 'mock-secret',
+  DASHBOARD_SESSION_SECRET: 'mock-session-secret-only-for-test-32-bytes',
+};
+const request = (path: string, init?: RequestInit, config = env) => worker.fetch(new Request(origin+path,init),config);
+const cookiePair = (res: Response, name: string) => res.headers.getSetCookie().find(value => value.startsWith(name+'='))!.split(';')[0]!;
+afterEach(()=>{vi.unstubAllGlobals();vi.useRealTimers()});
+describe('developer dashboard requires a real OAuth session', () => {
+  it('does not protect the public documentation or reference API', async()=>{
+    expect(await (await request('/id/')).text()).toBe('public asset');
+    expect((await request('/health')).status).toBe(200);
+    const tools=await request('/mcp',{method:'POST',body:JSON.stringify({jsonrpc:'2.0',id:1,method:'tools/list'})});
+    expect((await tools.json() as {result:{tools:unknown[]}}).result.tools).toHaveLength(6);
+  });
+  it('fails closed if auth is unconfigured or a visitor is signed out', async()=>{
+    expect((await request('/dashboard/')).headers.get('Location')).toBe('/login/');
+    expect((await request('/dashboard/',undefined,{ASSETS:env.ASSETS})).headers.get('Location')).toBe('/login/');
+    expect((await request('/auth/github',undefined,{ASSETS:env.ASSETS})).status).toBe(503);
+    const login=await request('/login/');
+    expect(await login.text()).toContain('Lanjutkan dengan GitHub');
+    expect(login.headers.get('Cache-Control')).toContain('no-store');
+  });
+  it('rejects missing, mismatched and expired OAuth state without exchanging a code',async()=>{
+    const fetch=vi.fn();vi.stubGlobal('fetch',fetch);
+    const start=await request('/auth/github');
+    const auth=new URL(start.headers.get('Location')!);
+    expect(auth.origin).toBe('https://github.com');
+    expect(auth.searchParams.get('code_challenge_method')).toBe('S256');
+    expect(start.headers.getSetCookie()[0]).toMatch(/Secure; HttpOnly; SameSite=Lax/);
+    const cookie=cookiePair(start,'__Host-satusehat_oauth');
+    expect((await request('/auth/github/callback?state=wrong&code=test',{headers:{Cookie:cookie}})).headers.get('Location')).toContain('error=oauth');
+    const valid='/auth/github/callback?state='+auth.searchParams.get('state')+'&code=test';
+    expect((await request(valid)).headers.get('Location')).toContain('error=oauth');
+    vi.useFakeTimers();vi.setSystemTime(Date.now()+11*60*1000);
+    expect((await request(valid,{headers:{Cookie:cookie}})).headers.get('Location')).toContain('error=oauth');
+    expect(fetch).not.toHaveBeenCalled();
+  });
+  it('authenticates with GitHub, serves a no-store dashboard, rejects cookie tampering, and logs out',async()=>{
+    const start=await request('/auth/github');
+    const state=new URL(start.headers.get('Location')!).searchParams.get('state');
+    const oauthCookie=cookiePair(start,'__Host-satusehat_oauth');
+    const fetch=vi.fn().mockResolvedValueOnce(Response.json({access_token:'mock-oauth-token'})).mockResolvedValueOnce(Response.json({id:123,login:'example-dev'}));
+    vi.stubGlobal('fetch',fetch);
+    const cb=await request('/auth/github/callback?code=test&state='+state,{headers:{Cookie:oauthCookie}});
+    expect(cb.headers.get('Location')).toBe('/dashboard/');
+    expect(fetch.mock.calls[0]![0]).toBe('https://github.com/login/oauth/access_token');
+    expect(fetch.mock.calls[0]![1].body.get('code_verifier')).toBeTruthy();
+    expect(fetch.mock.calls[1]![0]).toBe('https://api.github.com/user');
+    const session=cookiePair(cb,'__Host-satusehat_session');
+    expect(session).not.toContain('mock-oauth-token');
+    const home=await request('/dashboard/',{headers:{Cookie:session}});
+    expect(home.status).toBe(200);
+    expect(home.headers.get('Cache-Control')).toContain('no-store');
+    expect(await home.text()).toContain('Halo, example-dev.');
+    const split = session.lastIndexOf('.') + 1;
+    const tampered = session.slice(0, split) + (session[split] === 'A' ? 'B' : 'A') + session.slice(split + 1);
+    expect((await request('/dashboard/',{headers:{Cookie:tampered}})).headers.get('Location')).toBe('/login/');
+    expect((await request('/auth/logout',{method:'POST',headers:{Cookie:session,Origin:'https://other.invalid'}})).status).toBe(403);
+    const logout=await request('/auth/logout',{method:'POST',headers:{Cookie:session,Origin:origin}});
+    expect(logout.headers.get('Location')).toBe('/login/');
+    expect(logout.headers.getSetCookie()).toEqual(expect.arrayContaining([expect.stringContaining('Max-Age=0')]));
+    vi.useFakeTimers();vi.setSystemTime(Date.now()+9*60*60*1000);
+    expect((await request('/dashboard/',{headers:{Cookie:session}})).headers.get('Location')).toBe('/login/');
+  });
+  it('rejects auth on alternate hostnames',async()=>{
+    const res=await worker.fetch(new Request('https://preview.invalid/auth/github'),env);
+    expect(res.status).toBe(404);
+  });
+});
