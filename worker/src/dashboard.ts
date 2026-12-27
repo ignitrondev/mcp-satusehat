@@ -64,8 +64,21 @@ function page(title: string, content: string, status = 200) {
   @media(max-width:650px){main{padding:32px 16px 48px}.bar{padding:14px 16px}.grid{grid-template-columns:repeat(2,minmax(0,1fr))}.grid .stat:last-child{grid-column:1/-1}.cols{grid-template-columns:1fr}.card{padding:18px}.login .card{padding:24px}.brand{font-size:13px}}
   </style></head><body><header><div class="bar"><a class="brand" href="/id/"><img src="/mark.svg" alt=""> SATUSEHAT MCP</a><a class="meta" href="/id/docs/">Dokumentasi ↗</a></div></header>${content}<footer>IgnitronDev · Proyek independen, tidak berafiliasi dengan Kementerian Kesehatan RI.</footer></body></html>`, { status, headers: { ...common, 'Content-Type': 'text/html; charset=utf-8' } });
 }
-function loginPage(configured: boolean, failed: boolean) {
-  return page('Masuk', `<main class="login"><div class="card"><p class="eyebrow">Developer workspace</p><h1>Masuk ke dashboard</h1><p class="muted">Akses workspace developer SATUSEHAT MCP menggunakan akun GitHub.</p>${configured ? '<a class="btn primary wide" href="/auth/github">Lanjutkan dengan GitHub →</a>' : '<p class="notice">Login belum dikonfigurasi. Hubungi pengelola workspace.</p>'}${failed ? '<p class="notice" role="alert">Autentikasi gagal atau dibatalkan. Silakan coba lagi.</p>' : ''}<p class="meta" style="margin-top:20px">Kami menggunakan identitas GitHub untuk sesi login. Jangan kirim data pasien asli atau secret ke workspace ini.</p><a href="/id/">Kembali ke situs</a></div></main>`);
+const oauthErrors = {
+  cancelled: 'Otorisasi GitHub dibatalkan atau ditolak.',
+  session: 'Sesi login tidak ditemukan atau kedaluwarsa. Buka login di browser yang sama, lalu coba lagi.',
+  state: 'Sesi login tidak cocok. Mulai ulang dari halaman login.',
+  code: 'GitHub tidak memberikan kode otorisasi yang valid. Coba lagi.',
+  credentials: 'Konfigurasi autentikasi GitHub perlu diperiksa oleh pengelola.',
+  callback: 'Alamat callback GitHub perlu diperiksa oleh pengelola.',
+  exchange: 'Pertukaran kode otorisasi dengan GitHub gagal. Coba lagi.',
+  profile: 'Identitas GitHub tidak dapat diverifikasi. Coba lagi.',
+  network: 'Koneksi autentikasi ke GitHub gagal. Coba lagi.',
+} as const;
+type OAuthError = keyof typeof oauthErrors;
+function loginPage(configured: boolean, failed: boolean, reason: string | null) {
+  const detail = reason && Object.hasOwn(oauthErrors, reason) ? oauthErrors[reason as OAuthError] : '';
+  return page('Masuk', `<main class="login"><div class="card"><p class="eyebrow">Developer workspace</p><h1>Masuk ke dashboard</h1><p class="muted">Akses workspace developer SATUSEHAT MCP menggunakan akun GitHub.</p>${configured ? '<a class="btn primary wide" href="/auth/github">Lanjutkan dengan GitHub →</a>' : '<p class="notice">Login belum dikonfigurasi. Hubungi pengelola workspace.</p>'}${failed ? '<p class="notice" role="alert">Autentikasi gagal atau dibatalkan. Silakan coba lagi.</p>' + (detail ? '<p class="meta">' + escape(detail) + '</p>' : '') : ''}<p class="meta" style="margin-top:20px">Kami menggunakan identitas GitHub untuk sesi login. Jangan kirim data pasien asli atau secret ke workspace ini.</p><a href="/id/">Kembali ke situs</a></div></main>`);
 }
 function dashboard(user: Session, stats: CatalogStats) {
   return page('Dashboard', `<main><p class="eyebrow">Developer workspace</p><div style="display:flex;justify-content:space-between;align-items:start;gap:14px;flex-wrap:wrap"><div><h1>Halo, ${escape(user.login)}.</h1><p class="muted">Mulai dan periksa integrasi SATUSEHAT FHIR R4.</p><span class="pill">GitHub terautentikasi</span> <span class="pill">v${escape(stats.version)}</span></div><form method="post" action="/auth/logout"><button class="btn" type="submit">Keluar</button></form></div>
@@ -83,7 +96,7 @@ export async function handleDashboard(request: Request, env: DashboardEnv, stats
   const configured = Boolean(env.GITHUB_CLIENT_ID && env.GITHUB_CLIENT_SECRET && env.DASHBOARD_SESSION_SECRET && encoder.encode(env.DASHBOARD_SESSION_SECRET).length >= 32);
   const secret = configured ? env.DASHBOARD_SESSION_SECRET! : '';
   const path = url.pathname.replace(/\/$/, '');
-  if (path === '/login' && request.method === 'GET') return loginPage(configured, url.searchParams.has('error'));
+  if (path === '/login' && request.method === 'GET') return loginPage(configured, url.searchParams.has('error'), url.searchParams.get('reason'));
   if (!configured) return path === '/dashboard' && request.method === 'GET' ? redirect('/login/') : page('Login belum aktif', '<main><h1>Login belum dikonfigurasi</h1><a href="/login/">Kembali</a></main>', 503);
 
   if (path === '/auth/github' && request.method === 'GET') {
@@ -95,31 +108,36 @@ export async function handleDashboard(request: Request, env: DashboardEnv, stats
   }
   if (path === '/auth/github/callback' && request.method === 'GET') {
     const clear = setCookie(stateCookie, '', 0);
-    const fail = () => redirect('/login/?error=oauth', [clear]);
+    // Return only fixed diagnostic category values, never provider response bodies or credentials.
+    const fail = (reason: OAuthError) => redirect('/login/?error=oauth&reason=' + reason, [clear]);
+    if (url.searchParams.has('error')) return fail('cancelled');
     const state = await unseal(cookie(request,stateCookie),secret) as Partial<State> | null;
     const code = url.searchParams.get('code');
-    if (!state || state.kind !== 'oauth' || typeof state.exp !== 'number' || state.exp <= seconds() ||
-      typeof state.state !== 'string' || state.state !== url.searchParams.get('state') || typeof state.verifier !== 'string' || !code || code.length > 512 || url.searchParams.has('error')) return fail();
+    if (!state || state.kind !== 'oauth' || typeof state.exp !== 'number' || state.exp <= seconds()) return fail('session');
+    if (typeof state.state !== 'string' || state.state !== url.searchParams.get('state') || typeof state.verifier !== 'string') return fail('state');
+    if (!code || code.length > 512) return fail('code');
     try {
       const tokenRes = await fetch('https://github.com/login/oauth/access_token', {
         method:'POST', redirect:'error', signal:AbortSignal.timeout(10000),
         headers:{ Accept:'application/json', 'Content-Type':'application/x-www-form-urlencoded' },
         body:new URLSearchParams({ client_id:env.GITHUB_CLIENT_ID!, client_secret:env.GITHUB_CLIENT_SECRET!, code, redirect_uri:callback, code_verifier:state.verifier }),
       });
-      if (!tokenRes.ok) return fail();
-      const token = await tokenRes.json() as { access_token?: unknown };
-      if (typeof token.access_token !== 'string' || !token.access_token) return fail();
+      if (!tokenRes.ok) return fail('exchange');
+      const token = await tokenRes.json() as { access_token?: unknown; error?: unknown };
+      if (token.error === 'incorrect_client_credentials') return fail('credentials');
+      if (token.error === 'redirect_uri_mismatch') return fail('callback');
+      if (typeof token.access_token !== 'string' || !token.access_token) return fail('exchange');
       const userRes = await fetch('https://api.github.com/user', {
         redirect:'error', signal:AbortSignal.timeout(10000),
         headers:{ Authorization:`Bearer ${token.access_token}`, Accept:'application/vnd.github+json', 'User-Agent':'IgnitronDev-SATUSEHAT-MCP' },
       });
-      if (!userRes.ok) return fail();
+      if (!userRes.ok) return fail('profile');
       const user = await userRes.json() as { id?: unknown; login?: unknown };
       if (typeof user.id !== 'number' || !Number.isSafeInteger(user.id) || user.id <= 0 ||
-        typeof user.login !== 'string' || !/^[A-Za-z0-9][A-Za-z0-9-]{0,38}$/.test(user.login)) return fail();
+        typeof user.login !== 'string' || !/^[A-Za-z0-9][A-Za-z0-9-]{0,38}$/.test(user.login)) return fail('profile');
       const session: Session = { kind:'session', id:user.id, login:user.login, exp:seconds()+sessionAge };
       return redirect('/dashboard/', [clear,setCookie(sessionCookie,await seal(session,secret),sessionAge)]);
-    } catch { return fail(); }
+    } catch { return fail('network'); }
   }
   if (path === '/auth/logout' && request.method === 'POST') {
     if (request.headers.get('Origin') !== origin) return new Response('Forbidden', { status:403, headers:common });

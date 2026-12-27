@@ -33,12 +33,41 @@ describe('developer dashboard requires a real OAuth session', () => {
     expect(auth.searchParams.get('code_challenge_method')).toBe('S256');
     expect(start.headers.getSetCookie()[0]).toMatch(/Secure; HttpOnly; SameSite=Lax/);
     const cookie=cookiePair(start,'__Host-satusehat_oauth');
-    expect((await request('/auth/github/callback?state=wrong&code=test',{headers:{Cookie:cookie}})).headers.get('Location')).toContain('error=oauth');
+    expect((await request('/auth/github/callback?state=wrong&code=test',{headers:{Cookie:cookie}})).headers.get('Location')).toContain('reason=state');
     const valid='/auth/github/callback?state='+auth.searchParams.get('state')+'&code=test';
-    expect((await request(valid)).headers.get('Location')).toContain('error=oauth');
+    expect((await request(valid)).headers.get('Location')).toContain('reason=session');
     vi.useFakeTimers();vi.setSystemTime(Date.now()+11*60*1000);
-    expect((await request(valid,{headers:{Cookie:cookie}})).headers.get('Location')).toContain('error=oauth');
+    expect((await request(valid,{headers:{Cookie:cookie}})).headers.get('Location')).toContain('reason=session');
     expect(fetch).not.toHaveBeenCalled();
+  });
+  it('reports fixed OAuth failure categories without disclosing provider messages or tokens',async()=>{
+    const start=await request('/auth/github');
+    const state=new URL(start.headers.get('Location')!).searchParams.get('state');
+    const oauthCookie=cookiePair(start,'__Host-satusehat_oauth');
+    const callback='/auth/github/callback?code=mock-private-code&state='+state;
+    const init={headers:{Cookie:oauthCookie}};
+    const fetch=vi.fn();
+    vi.stubGlobal('fetch',fetch);
+    for(const [error,reason] of [
+      ['incorrect_client_credentials','credentials'],
+      ['redirect_uri_mismatch','callback'],
+      ['arbitrary-provider-error','exchange'],
+    ]){
+      fetch.mockResolvedValueOnce(Response.json({error,error_description:'mock-sensitive-message'}));
+      const res=await request(callback,init);
+      expect(res.headers.get('Location')).toBe('/login/?error=oauth&reason='+reason);
+      expect(res.headers.getSetCookie()).toEqual(expect.arrayContaining([expect.stringContaining('Max-Age=0')]));
+      expect(res.headers.getSetCookie().some(c=>c.startsWith('__Host-satusehat_session='))).toBe(false);
+      expect(res.headers.get('Location')).not.toContain('mock-private-code');
+    }
+    fetch.mockResolvedValueOnce(Response.json({access_token:'mock-private-token'})).mockResolvedValueOnce(new Response(null,{status:403}));
+    expect((await request(callback,init)).headers.get('Location')).toContain('reason=profile');
+    fetch.mockRejectedValueOnce(new Error('mock-sensitive-message'));
+    expect((await request(callback,init)).headers.get('Location')).toContain('reason=network');
+    expect((await request('/auth/github/callback?error=access_denied')).headers.get('Location')).toContain('reason=cancelled');
+    const page=await request('/login/?error=oauth&reason=credentials');
+    expect(await page.text()).toContain('Konfigurasi autentikasi GitHub perlu diperiksa');
+    expect(await (await request('/login/?error=oauth&reason=mock-sensitive-message')).text()).not.toContain('mock-sensitive-message');
   });
   it('authenticates with GitHub, serves a no-store dashboard, rejects cookie tampering, and logs out',async()=>{
     const start=await request('/auth/github');
