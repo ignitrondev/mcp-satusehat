@@ -5,12 +5,13 @@ import { listSupportedResourceTypes } from '../../src/knowledge/resources.js';
 import { SATUSEHAT_WORKFLOWS } from '../../src/knowledge/workflows.js';
 import { validateSatusehatPayload } from '../../src/services/payloadValidator.js';
 import { OFFLINE_TOOLS } from '../../src/tools/offlineTools.js';
+import { handleDashboard, isDashboardPath, type DashboardEnv } from './dashboard.js';
 
 interface AssetsBinding {
   fetch(request: Request): Promise<Response>;
 }
 
-export interface WorkerEnv {
+export interface WorkerEnv extends DashboardEnv {
   ASSETS: AssetsBinding;
 }
 
@@ -79,6 +80,12 @@ async function handleMcpPost(request: Request): Promise<Response> {
 export default {
   async fetch(request: Request, env: WorkerEnv): Promise<Response> {
     const url = new URL(request.url);
+
+    if (isDashboardPath(url.pathname)) return handleDashboard(request, env, {
+      version: manifest.version, resources: listSupportedResourceTypes().length,
+      workflows: Object.keys(SATUSEHAT_WORKFLOWS).length, endpoints: SATUSEHAT_ENDPOINTS.length,
+      remoteTools: OFFLINE_TOOLS.length,
+    });
 
     if (request.method === 'OPTIONS') {
       return new Response(null, { status: 204, headers: CORS_HEADERS });

@@ -127,3 +127,13 @@ npm test
 ## Lisensi
 
 MIT © 2026 IgnitronDev
+
+## Dashboard developer (MVP)
+
+Dashboard privat sesi tersedia pada `/dashboard/`; login GitHub wajib, sementara katalog, validator, dan MCP remote tetap publik. Dashboard merender HTML di Worker, tidak menyimpan payload, token GitHub atau kredensial SATUSEHAT. Cookie sesi ditandatangani, berlaku maksimal 8 jam; logout menghapus cookie browser, bukan revokasi server-side. Belum ada billing atau penyimpanan workspace per pengguna.
+
+Sebelum aktifkan deployment:
+1. Buat GitHub OAuth App milik IgnitronDev. Homepage URL: `https://satusehat-mcp.ignitrondev.space/`. Callback tepat: `https://satusehat-mcp.ignitrondev.space/auth/github/callback`.
+2. Set secret Worker dengan `wrangler secret put GITHUB_CLIENT_ID --config worker/wrangler.toml`, lalu `GITHUB_CLIENT_SECRET` dan `DASHBOARD_SESSION_SECRET` melalui input interaktif; session secret harus acak minimal 32 byte. Jangan commit nilai secret. Jangan aktifkan wildcard callback.
+3. Bangun site dan jalankan seluruh test, deploy Worker beserta aset dan verifikasi login/logout pada hostname resmi. Preview hostname sengaja ditolak oleh auth.
+4. Sebelum fitur Pro/billing, siapkan sesi yang dapat direvokasi server-side, rate limit, data protection dan review keamanan. Tidak boleh menyimpan atau memproses data pasien asli di dashboard ini.
