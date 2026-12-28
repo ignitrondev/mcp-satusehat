@@ -13,9 +13,11 @@ export const GET: APIRoute = ({ site }) => {
 
   const body = `# @ignitrondev/mcp-satusehat (SATUSEHAT MCP Server)
 
-> Unofficial open-source Model Context Protocol (MCP) server for Indonesia's SATUSEHAT FHIR R4 platform (Ministry of Health / Kementerian Kesehatan RI), built by IgnitronDev. Provides AI coding agents with ${resourceCount} FHIR R4 API targets, ${workflowCount} Kemenkes clinical integration guides, ${endpointCount} documented endpoints, LOINC/ICD-10/ICD-9-CM/SNOMED-CT/KFA terminologies, a real-time payload validator, and optional local stdio sandbox/KFA v2 tools.
+> Unofficial source-available Model Context Protocol (MCP) server for Indonesia's SATUSEHAT FHIR R4 platform (Ministry of Health / Kementerian Kesehatan RI), built by IgnitronDev. Provides AI coding agents with ${resourceCount} FHIR R4 API targets, ${workflowCount} Kemenkes clinical integration guides, ${endpointCount} documented endpoints, LOINC/ICD-10/ICD-9-CM/SNOMED-CT/KFA terminologies, a real-time payload validator, and optional local stdio sandbox/KFA v2 tools.
 
-- Version: ${version} (MIT License)
+- Version: ${version} (PolyForm Shield License 1.0.0)
+- License: https://polyformproject.org/licenses/shield/1.0.0 (non-competing purposes; prior MIT releases unchanged)
+- Third-party notices: https://github.com/ignitrondev/mcp-satusehat/blob/main/THIRD_PARTY_NOTICES.md
 - Maintainer: IgnitronDev (https://ignitrondev.space)
 - Website (EN): ${origin}/
 - Website (ID): ${origin}/id/

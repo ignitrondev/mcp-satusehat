@@ -101,7 +101,7 @@ export const COPY: Record<Locale, SiteCopy> = {
     lang: 'en',
     pageTitle: 'SATUSEHAT MCP | SATUSEHAT integration guides for AI agents',
     pageDesc:
-      'Open-source Model Context Protocol (MCP) server for SATUSEHAT FHIR R4: 61 API targets, 48 integration guides, terminology lookup, payload validator, and local sandbox tools.',
+      'Source-available Model Context Protocol (MCP) server for SATUSEHAT FHIR R4: 61 API targets, 48 integration guides, terminology lookup, payload validator, and local sandbox tools.',
     nav: {
       overview: 'Overview',
       install: 'Installation',
@@ -219,7 +219,7 @@ export const COPY: Record<Locale, SiteCopy> = {
     lang: 'id',
     pageTitle: 'SATUSEHAT MCP | Spesifikasi FHIR R4 untuk AI agent',
     pageDesc:
-      'Server Model Context Protocol (MCP) open-source untuk SATUSEHAT FHIR R4: 61 target API, 48 panduan integrasi, terminologi LOINC/ICD/KFA, validator payload, dan lookup sandbox lokal.',
+      'Server Model Context Protocol (MCP) source-available untuk SATUSEHAT FHIR R4: 61 target API, 48 panduan integrasi, terminologi LOINC/ICD/KFA, validator payload, dan lookup sandbox lokal.',
     nav: {
       overview: 'Ringkasan',
       install: 'Instalasi',

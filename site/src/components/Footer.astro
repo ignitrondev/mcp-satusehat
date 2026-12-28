@@ -10,11 +10,11 @@ const copy = COPY[locale];
   <footer class="mt-20 border-t py-9 text-sm text-subtle">
     <div class="shell flex flex-wrap justify-between gap-6">
       <div class="max-w-md text-[13px]">
-        <p class="mb-2 font-mono text-ink">@ignitrondev/mcp-satusehat · MIT</p>
+        <p class="mb-2 font-mono text-ink">@ignitrondev/mcp-satusehat · <a class="hover:text-ink underline" href="https://polyformproject.org/licenses/shield/1.0.0" target="_blank" rel="noreferrer">PolyForm Shield</a></p>
         {copy.footer.disclaimer}
       </div>
       <div class="flex flex-wrap items-start gap-5">
-        {[[github, 'GitHub'], [npm, 'npm'], [docs(locale, 'architecture'), copy.footer.architecture],
+        {[[github, 'GitHub'], [npm, 'npm'], [github + '/blob/main/THIRD_PARTY_NOTICES.md', locale === 'id' ? 'Lisensi & atribusi' : 'Licensing & notices'], [docs(locale, 'architecture'), copy.footer.architecture],
           [docs(locale, 'business-flows'), copy.footer.flows], ['/dashboard/', 'Developer Dashboard'], ['/llms.txt', 'llms.txt'], ['/health', copy.footer.health]].map(([href, title]) =>
           <a href={href} class="inline-flex items-center gap-1 hover:text-ink" target={href.startsWith('https:') ? '_blank' : undefined} rel="noreferrer">{title}{href.startsWith('https:') && <ArrowUpRight size={14} />}</a>)}
       </div>
