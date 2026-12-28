@@ -1,0 +1,84 @@
+---
+import MedicalMark from './MedicalMark.astro';
+---
+<svg id="hero-mark-flight" aria-hidden="true" class="pointer-events-none fixed top-0 left-0 z-40 origin-top-left" style="display:none">
+  <MedicalMark id="moving-medical-mark" />
+</svg>
+
+<script>
+  const flight = document.querySelector<SVGSVGElement>('#hero-mark-flight');
+  const source = document.querySelector<SVGGElement>('[data-hero-mark]');
+  const destination = document.querySelector<HTMLImageElement>('[data-navbar-mark]');
+  const header = destination?.closest('header');
+  const motion = matchMedia('(prefers-reduced-motion: no-preference)');
+  const spinEnd = .42;
+  const smoothstep = (value: number) => value * value * (3 - 2 * value);
+
+  if (flight && source && destination && header) {
+    const bounds = source.getBBox();
+    const padding = 2;
+    const width = bounds.width + padding * 2;
+    const height = bounds.height + padding * 2;
+    flight.setAttribute('viewBox', [bounds.x - padding, bounds.y - padding, width, height].join(' '));
+    flight.setAttribute('width', String(width));
+    flight.setAttribute('height', String(height));
+
+    let frame = 0;
+    let position: number | undefined;
+    let previousTime: number | undefined;
+
+    const render = (time: number) => {
+      frame = 0;
+      const from = source.getBoundingClientRect();
+      const to = destination.getBoundingClientRect();
+      const scrollY = window.scrollY;
+      const sourceY = scrollY + from.top + from.height / 2;
+      const end = Math.max(1, sourceY - header.offsetHeight + from.height * .16);
+      const start = Math.max(0, end - 360);
+      const target = Math.min(1, Math.max(0, (scrollY - start) / (end - start)));
+      const enabled = motion.matches && from.width > 0 && to.width > 0;
+      const elapsed = previousTime === undefined ? 16 : time - previousTime;
+      previousTime = time;
+      if (!enabled || position === undefined) position = enabled ? target : 0;
+      else position += (target - position) * (1 - Math.exp(-elapsed / 64));
+      if (enabled && Math.abs(target - position) < .003) position = target;
+
+      const moving = enabled && position > 0;
+      source.style.visibility = moving ? 'hidden' : '';
+      destination.style.opacity = moving ? String(1 - Math.max(0, (position - .65) / .35)) : '';
+      flight.style.display = moving ? 'block' : 'none';
+      if (moving) {
+        const spin = smoothstep(Math.min(1, position / spinEnd));
+        const travel = smoothstep(Math.max(0, (position - spinEnd) / (1 - spinEnd)));
+        const shrink = 1 - (1 - travel) ** 2;
+        const originalScale = from.width / bounds.width;
+        const dockedScale = Math.min(to.width / width, to.height / height);
+        const scale = originalScale + (dockedScale - originalScale) * shrink;
+        const fromX = from.left + from.width / 2;
+        const fromY = sourceY - (start + position * (end - start));
+        const x = fromX + (to.left + to.width / 2 - fromX) * travel;
+        const y = fromY + (to.top + to.height / 2 - fromY) * travel;
+        flight.style.transform =
+          `translate3d(${x}px, ${y}px, 0) perspective(850px) rotateY(${360 * spin}deg) scale(${scale}) translate(${-width / 2}px, ${-height / 2}px)`;
+      }
+
+      if (enabled && position !== target) update();
+      else previousTime = undefined;
+    };
+
+    function update() {
+      if (!frame) frame = requestAnimationFrame(render);
+    }
+
+    window.addEventListener('scroll', update, { passive: true });
+    window.addEventListener('resize', update);
+    window.addEventListener('pageshow', update);
+    motion.addEventListener('change', update);
+    if ('ResizeObserver' in window && source.ownerSVGElement) {
+      const observer = new ResizeObserver(update);
+      observer.observe(source.ownerSVGElement);
+      observer.observe(header);
+    }
+    update();
+  }
+</script>

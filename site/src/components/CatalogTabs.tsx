@@ -53,7 +53,7 @@ const icons: Record<string, LucideIcon> = {
   'Devices & Supply': Package,
 };
 const tints = [
-  'bg-orange-50 text-orange-600 dark:bg-orange-950 dark:text-orange-300',
+  'bg-teal-50 text-teal-700 dark:bg-teal-950 dark:text-teal-300',
   'bg-blue-50 text-blue-600 dark:bg-blue-950 dark:text-blue-300',
   'bg-emerald-50 text-emerald-600 dark:bg-emerald-950 dark:text-emerald-300',
   'bg-violet-50 text-violet-600 dark:bg-violet-950 dark:text-violet-300',

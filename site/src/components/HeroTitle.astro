@@ -1,0 +1,87 @@
+---
+const stars = [
+  { x: '19%', y: '59%', size: '3px', delay: '-1s' },
+  { x: '37%', y: '76%', size: '2px', delay: '-3s' },
+  { x: '52%', y: '54%', size: '4px', delay: '-2s' },
+  { x: '66%', y: '89%', size: '2px', delay: '-4s' },
+  { x: '84%', y: '63%', size: '3px', delay: '-0.4s' },
+  { x: '94%', y: '84%', size: '2px', delay: '-2.6s' },
+];
+---
+
+<h1 class="hero-title relative isolate mt-5 w-fit max-w-full text-[clamp(2.7rem,8.9vw,4.65rem)] leading-[1.025] font-semibold tracking-[-0.052em] md:text-[clamp(3.1rem,5.9vw,4.65rem)]">
+  <span class="title-light pointer-events-none absolute inset-0 -z-10" aria-hidden="true">
+    <span class="nebula"></span>
+    {stars.map(star => <span class="star" style={{ left: star.x, top: star.y, '--size': star.size, '--delay': star.delay }} />)}
+  </span>
+  <span class="title-line">SATUSEHAT</span>
+  <span class="title-line"><span class="mcp">MCP</span> Server</span>
+</h1>
+
+<style>
+  .hero-title {
+    --teal: var(--accent);
+    --aqua: #08747d;
+    --blue: #245d9b;
+  }
+  :global(.dark) .hero-title {
+    --aqua: #9cecf7;
+    --blue: #94baff;
+  }
+  .title-line { display: block; }
+  .mcp { color: var(--teal); }
+  .nebula {
+    position: absolute;
+    inset: 24% 0% -12% -9%;
+    background: radial-gradient(ellipse at 31% 59%, color-mix(in srgb, var(--teal) 21%, transparent), transparent 60%),
+      radial-gradient(ellipse at 66% 64%, color-mix(in srgb, var(--blue) 16%, transparent), transparent 57%);
+    mask-image: radial-gradient(ellipse, black 38%, transparent 74%);
+  }
+  .star {
+    position: absolute;
+    width: var(--size);
+    aspect-ratio: 1;
+    border-radius: 50%;
+    background: var(--blue);
+    box-shadow: 0 0 8px var(--blue);
+    opacity: .38;
+  }
+  .star:nth-child(2n) {
+    background: var(--aqua);
+    box-shadow: 0 0 8px var(--teal);
+  }
+  @supports (background-clip: text) {
+    .mcp {
+      background: linear-gradient(105deg, var(--teal) 28%, var(--aqua) 42%, var(--blue) 56%, var(--teal) 72%) 0% / 260%;
+      background-clip: text;
+      color: transparent;
+    }
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .title-line { animation: title-enter 650ms cubic-bezier(.2,.7,.3,1) both; }
+    .title-line:last-child { animation-delay: 100ms; }
+    .mcp { animation: light-pass 8s ease-in-out infinite; }
+    .nebula { animation: nebula-drift 8s ease-in-out infinite alternate; }
+    .star { animation: twinkle 4.5s var(--delay) ease-in-out infinite alternate; }
+  }
+  @media (forced-colors: active) {
+    .title-light { display: none; }
+    .mcp { background: none; color: CanvasText; }
+  }
+  @keyframes title-enter {
+    from { opacity: 0; transform: translateY(8px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  @keyframes light-pass {
+    0%, 18%, 100% { background-position: 0%; }
+    55%, 66% { background-position: 100%; }
+  }
+  @keyframes nebula-drift {
+    from { opacity: .6; transform: translateX(0); }
+    to { opacity: 1; transform: translateX(8px); }
+  }
+  @keyframes twinkle {
+    from { opacity: .14; transform: scale(.85); }
+    to { opacity: .7; transform: scale(1.2); }
+  }
+</style>

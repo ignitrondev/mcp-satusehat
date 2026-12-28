@@ -6,7 +6,7 @@ import type { Locale } from '../../i18n/translations';
 import { AgentLogo, type AgentLogoId } from '../AgentLogo';
 
 const variants = {
-  primary: 'bg-[#d84206] text-white border border-[#d93e04] hover:bg-[#cd3c05] shadow-xs',
+  primary: 'bg-action text-white border border-action hover:bg-action-hover shadow-xs',
   outline: 'border bg-paper hover:bg-panel shadow-xs',
   ghost: 'hover:bg-panel text-subtle hover:text-ink',
 };

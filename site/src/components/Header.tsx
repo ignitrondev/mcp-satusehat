@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { ChevronDown, Globe, Menu, Moon, Sun, X } from 'lucide-react';
+import { ChevronDown, Globe, LogIn, Menu, Moon, Sun, X } from 'lucide-react';
 import type { Locale, SiteCopy } from '../i18n/translations';
 import { ChoiceMenu, IconButton, button } from './ui/Controls';
 import { docs, home, type DocPage } from './links';
@@ -67,13 +67,13 @@ export default function Header({
         if (e.key === 'Escape') setExpanded(false);
       }}
     >
-      <div className="shell flex h-16 items-center justify-between gap-3 md:h-[72px]">
+      <div className="shell flex h-16 items-center justify-between gap-1 min-[370px]:gap-3 md:h-[72px]">
         <a
           className="flex items-center gap-1 whitespace-nowrap text-[13px] min-[370px]:gap-2 min-[370px]:text-base font-bold tracking-tight sm:text-[18px]"
           href={prefix + '#overview'}
           onClick={() => setExpanded(false)}
         >
-          <img src="/mark.svg" className="size-7 min-[370px]:size-8 sm:size-9" alt="" />
+          <img data-navbar-mark src="/mark.svg" className="size-7 min-[370px]:size-8 sm:size-9" alt="" />
           <span>
             SATUSEHAT <span className="font-medium text-subtle">MCP</span>
           </span>
@@ -83,7 +83,7 @@ export default function Header({
           onClick={() => setExpanded(false)}
           className={
             (expanded ? 'flex' : 'hidden') +
-            ' absolute inset-x-0 top-full flex-col border-b bg-paper px-5 py-3 text-sm font-medium text-subtle shadow-md md:static md:flex md:flex-row md:gap-6 md:border-0 md:bg-transparent md:p-0 md:shadow-none lg:gap-8'
+            ' absolute inset-x-0 top-full flex-col border-b bg-paper px-5 py-3 text-sm font-medium text-subtle shadow-md lg:static lg:flex lg:flex-row lg:gap-6 lg:border-0 lg:bg-transparent lg:p-0 lg:shadow-none xl:gap-8'
           }
         >
           {links}
@@ -114,8 +114,16 @@ export default function Header({
             <Moon size={18} className="text-ink dark:hidden" />
             <Sun size={18} className="hidden text-ink dark:block" />
           </IconButton>
+          <a
+            href="/login/"
+            aria-label={nav.signIn}
+            className={button('outline', 'h-9 shrink-0 whitespace-nowrap px-2.5 sm:px-3')}
+          >
+            <LogIn size={16} aria-hidden="true" />
+            <span className="hidden min-[420px]:inline">{nav.signIn}</span>
+          </a>
           <IconButton
-            className="md:hidden"
+            className="lg:hidden"
             aria-label="Menu"
             aria-expanded={expanded}
             aria-controls="navigation"

@@ -1,0 +1,35 @@
+---
+interface Props {
+  id: string;
+  source?: boolean;
+}
+
+const { id, source = false } = Astro.props;
+const edge = id + '-edge';
+const face = id + '-face';
+const topPath = 'M-125 -11 -19 -70Q0 -80 19 -70L125 -11Q145 0 125 11L19 70Q0 80-19 70L-125 11Q-145 0-125-11Z';
+const crossPath = 'M-23-41H23V-13H72V13H23V41H-23V13H-72V-13H-23Z';
+---
+<g data-hero-mark={source ? '' : undefined}>
+  <defs>
+    <linearGradient id={edge}>
+      <stop stop-color="#16b7a5" />
+      <stop offset=".44" stop-color="#0d948c" />
+      <stop offset=".55" stop-color="#08766b" />
+      <stop offset="1" stop-color="#0c8e86" />
+    </linearGradient>
+    <linearGradient id={face} x1="0" y1="0" x2=".9" y2="1">
+      <stop stop-color="#5bddd0" />
+      <stop offset=".68" stop-color="#1aafa2" />
+      <stop offset="1" stop-color="#098778" />
+    </linearGradient>
+  </defs>
+  <path d="M-135 0v29q0 6 10 11l106 59q19 10 38 0l106-59q10-5 10-11V0Z" fill={`url(#${edge})`} stroke="#08796f" />
+  <path d={topPath} fill={`url(#${face})`} stroke="#2cbaad" />
+  <path d={topPath} transform="scale(.984)" fill="none" stroke="#a1f0e5" stroke-width="1.6" opacity=".8" />
+  <path d={crossPath} fill="#08796f" transform="translate(0 4)" opacity=".55" />
+  <path d={crossPath} fill="white" stroke="white" stroke-width="4" stroke-linejoin="round" />
+  <g transform="matrix(1 .56 0 1 -112 32)" fill="#e8fffb">
+    <circle r="3" /><circle cx="10" r="3" /><circle cx="20" r="3" />
+  </g>
+</g>

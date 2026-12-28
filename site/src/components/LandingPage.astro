@@ -3,6 +3,8 @@ import { ArrowRight, ChevronRight } from 'lucide-react';
 import { version } from '../../../package.json';
 import BaseLayout from '../layouts/BaseLayout.astro';
 import Header from './Header';
+import HeroTitle from './HeroTitle.astro';
+import HeroMarkTransition from './HeroMarkTransition.astro';
 import Footer from './Footer.astro';
 import ServerStack from './ServerStack.astro';
 import AgentStrip from './AgentStrip.astro';
@@ -29,9 +31,7 @@ const copy = COPY[locale];
           <span class="font-mono text-ink">v{version}</span>
           <span class="h-3 w-px bg-line"></span> Open source <ChevronRight size={13} />
         </a>
-        <h1 class="mt-5 text-[clamp(2.9rem,8.9vw,4.65rem)] leading-[1.025] font-semibold tracking-[-0.052em] md:text-[clamp(3.1rem,5.9vw,4.65rem)]">
-          SATUSEHAT<br /><span class="text-brand">MCP</span> Server
-        </h1>
+        <HeroTitle />
         <p class="mt-5 max-w-[475px] text-base text-pretty leading-relaxed text-subtle lg:text-[18px]">{copy.hero.subtitle}</p>
         <div class="mt-7 flex flex-wrap items-center gap-3">
           <a href="#install" class={button('primary','h-11 px-2.5 min-[370px]:px-4 sm:px-5')}>{copy.hero.start} <ArrowRight size={17} /></a>
@@ -46,6 +46,7 @@ const copy = COPY[locale];
     <ValidatorBox client:load locale={locale} />
   </main>
   <Footer locale={locale} />
+  <HeroMarkTransition />
 </BaseLayout>
 
 

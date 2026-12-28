@@ -1,4 +1,5 @@
 ---
+import MedicalMark from './MedicalMark.astro';
 import { Database, HeartPulse, FileJson, Terminal } from 'lucide-react';
 
 const nodes = [
@@ -28,12 +29,6 @@ const traces = [
     <linearGradient id="side">
       <stop stop-color="var(--rim)"/><stop offset=".45" stop-color="var(--rim)"/><stop offset=".53" stop-color="var(--shade)"/><stop offset="1" stop-color="var(--rim)"/>
     </linearGradient>
-    <linearGradient id="amber">
-      <stop stop-color="#ff7228"/><stop offset=".44" stop-color="#ff560b"/><stop offset=".55" stop-color="#dd3700"/><stop offset="1" stop-color="#f85308"/>
-    </linearGradient>
-    <linearGradient id="orange" x1="0" y1="0" x2=".9" y2="1">
-      <stop stop-color="#ff903e"/><stop offset=".68" stop-color="#ff6415"/><stop offset="1" stop-color="#ff5400"/>
-    </linearGradient>
     <linearGradient id="ceramic" x1="0" y1="1" x2=".9" y2="0">
       <stop stop-color="var(--face)"/><stop offset="1" stop-color="var(--back)"/>
     </linearGradient>
@@ -48,7 +43,7 @@ const traces = [
       <g transform="matrix(1 .56 0 1 -112 32)">
         <rect x="0" y="-3" width="28" height="6" rx="3" fill="#c3c5ca"/>
         <rect x="1" y="-2" width="26" height="4" rx="2" fill="#fff"/>
-        <circle cx="40" r="3.2" fill="#ff6414"/><circle cx="51" r="3.2" fill="#ff6414"/>
+        <circle cx="40" r="3.2" fill="var(--brand)"/><circle cx="51" r="3.2" fill="var(--brand)"/>
       </g>
       <g transform="matrix(1 -.56 0 1 61 61)">
         {Array.from({length: 9}, (_, i) => <rect x={i * 6} y="-5" width="2.6" height="10" rx="1.3" fill="#a3a5ad"/>)}
@@ -62,9 +57,9 @@ const traces = [
       <circle cx={cx} cy={cy} r="3" fill="var(--paper)"/>)}
   </g>
   {traces.map((d, i) => <g style={`--flow-direction: ${i < 2 ? 'normal' : 'reverse'}`}>
-    <path d={d} stroke="#ff762b" stroke-width="1.7" stroke-linecap="round"/>
+    <path d={d} stroke="var(--brand)" stroke-width="1.7" stroke-linecap="round"/>
     <path class="trace-dashes" d={d} stroke="var(--paper)" stroke-dasharray="1 8" stroke-width="2"/>
-    <circle class="trace-packet" cx="0" cy="0" r="4.2" fill="#ff6518" stroke="var(--paper)" stroke-width="1.5" opacity="0">
+    <circle class="trace-packet" cx="0" cy="0" r="4.2" fill="var(--brand)" stroke="var(--paper)" stroke-width="1.5" opacity="0">
       <animateMotion path={d} dur={`${[3.8,4.2,4.6,4.0][i]}s`} begin={`${[-1.3,-2.8,-3.1,-.6][i]}s`}
         repeatCount="indefinite" calcMode="linear" keyPoints={i < 2 ? '0;1' : '1;0'} keyTimes="0;1"/>
       <animate attributeName="opacity" values="0;1;1;0" keyTimes="0;.12;.84;1" dur={`${[3.8,4.2,4.6,4.0][i]}s`}
@@ -72,28 +67,21 @@ const traces = [
     </circle>
   </g>)}
   {[[155,262],[463,266],[165,180],[455,175]].map(([cx,cy]) =>
-    <circle class="trace-still" cx={cx} cy={cy} r="4" fill="#ff6518" stroke="var(--paper)" stroke-width="1.5"/>)}
+    <circle class="trace-still" cx={cx} cy={cy} r="4" fill="var(--brand)" stroke="var(--paper)" stroke-width="1.5"/>)}
   {[[232,53],[375,381]].map(([cx,cy], i) =>
-    <circle class="trace-beacon" style={`--beacon-delay: ${i * -1.7}s`} cx={cx} cy={cy} r="4" fill="#ff6518" stroke="var(--paper)" stroke-width="1.5"/>)}
+    <circle class="trace-beacon" style={`--beacon-delay: ${i * -1.7}s`} cx={cx} cy={cy} r="4" fill="var(--brand)" stroke="var(--paper)" stroke-width="1.5"/>)}
   <g transform="translate(310 0)">
-    <use href="#top" y="321" fill="#28221f" opacity=".2" filter="url(#blur)"/>
+    <use href="#top" y="321" fill="#17363b" opacity=".2" filter="url(#blur)"/>
     {[276,215].map(y => <g transform={`translate(0 ${y})`}>
       <use href="#base"/>
-      <use href="#top" transform="translate(0 7) scale(.91)" fill={y===215 ? '#f7641a' : '#282325'} opacity={y===215 ? '.32' : '.19'} filter="url(#blur)"/>
+      <use href="#top" transform="translate(0 7) scale(.91)" fill={y===215 ? 'var(--brand)' : '#17363b'} opacity={y===215 ? '.32' : '.19'} filter="url(#blur)"/>
     </g>)}
     <g transform="translate(0 147)">
-      <use href="#edge" fill="url(#amber)" stroke="#dd4806"/>
-      <use href="#top" fill="url(#orange)" stroke="#ff762a" />
-      <use href="#top" transform="scale(.984)" stroke="#ffb784" stroke-width="1.6" opacity=".8"/>
-      <path d="M-23-41H23V-13H72V13H23V41H-23V13H-72V-13H-23Z" fill="#de4204" transform="translate(0 4)" opacity=".55"/>
-      <path d="M-23-41H23V-13H72V13H23V41H-23V13H-72V-13H-23Z" fill="white" stroke="white" stroke-width="4" stroke-linejoin="round"/>
-      <g transform="matrix(1 .56 0 1 -112 32)" fill="#fff6e9">
-        <circle r="3"/><circle cx="10" r="3"/><circle cx="20" r="3"/>
-      </g>
+      <MedicalMark id="hero-medical-mark" source />
     </g>
   </g>
   {nodes.map(({x,y,Icon}) => <g transform={`translate(${x} ${y})`}>
-    <use href="#top" transform="translate(0 21) scale(.41 .49)" fill="#302720" opacity=".18" filter="url(#blur)"/>
+    <use href="#top" transform="translate(0 21) scale(.41 .49)" fill="#17363b" opacity=".18" filter="url(#blur)"/>
     <g transform="scale(.39 .46)" stroke-width="2.2" stroke="var(--outline)">
       <use href="#edge" fill="url(#side)" />
       <use href="#top" fill="var(--face)"/>
@@ -107,10 +95,10 @@ const traces = [
 <style>
   .stack {
     --face: #fff;
-    --back: #f4f5f6;
-    --rim: #f2f2f5;
-    --shade: #d7d8db;
-    --outline: #cbccd0;
+    --back: #f1f8f7;
+    --rim: #eef7f6;
+    --shade: #c8dcd9;
+    --outline: #b9d1cf;
   }
   /* Motion uses native SVG path coordinates instead of CSS offset-path, whose
      reference box can differ from the transformed SVG artwork. */
@@ -129,10 +117,10 @@ const traces = [
     50% { opacity: 1; }
   }
   :global(.dark) .stack {
-    --face: #38383e;
-    --back: #2c2c32;
-    --rim: #2e2e35;
-    --shade: #17171d;
-    --outline: #56565f;
+    --face: #2a474c;
+    --back: #233b40;
+    --rim: #21373c;
+    --shade: #112428;
+    --outline: #48666b;
   }
 </style>

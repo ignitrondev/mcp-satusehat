@@ -9,6 +9,7 @@ export interface SiteCopy {
     install: string;
     validator: string;
     docs: string;
+    signIn: string;
     theme: string;
     language: string;
   };
@@ -106,6 +107,7 @@ export const COPY: Record<Locale, SiteCopy> = {
       install: 'Installation',
       validator: 'Validator',
       docs: 'Docs',
+      signIn: 'Sign in',
       theme: 'Toggle theme',
       language: 'Language',
     },
@@ -223,6 +225,7 @@ export const COPY: Record<Locale, SiteCopy> = {
       install: 'Instalasi',
       validator: 'Validator',
       docs: 'Dokumentasi',
+      signIn: 'Masuk',
       theme: 'Ubah tema',
       language: 'Bahasa',
     },
