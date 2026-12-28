@@ -126,4 +126,6 @@ npm test
 
 ## License
 
-MIT © 2026 IgnitronDev
+Copyright (c) 2026 IgnitronDev. Starting with v2.0.0, the IgnitronDev-owned portions of this release are available under the [PolyForm Shield License 1.0.0](LICENSE). The project is source-available, not OSI open source. Developers may use and modify it for permitted, non-competing purposes, including integrating SATUSEHAT into their own non-competing products; the full license controls. Use to provide a competing product is restricted, even if offered free of charge.
+
+Previously distributed versions, including npm v1.1.1, retain their original MIT grants. Third-party components, standards, and reference material retain their own terms; see [Third-party notices](THIRD_PARTY_NOTICES.md). This change does not restrict independently developed implementations.

@@ -126,7 +126,9 @@ npm test
 
 ## Lisensi
 
-MIT © 2026 IgnitronDev
+Hak cipta (c) 2026 IgnitronDev. Mulai v2.0.0, bagian rilis yang hak lisensinya dimiliki IgnitronDev tersedia berdasarkan [PolyForm Shield License 1.0.0](LICENSE). Proyek ini bersifat source-available, bukan open source dalam definisi OSI. Developer boleh menggunakan dan memodifikasinya untuk tujuan yang diizinkan dan tidak bersaing, termasuk integrasi SATUSEHAT pada produk yang tidak bersaing. Ketentuan lengkap lisensi berlaku; penggunaan untuk menyediakan produk pesaing dibatasi, termasuk jika gratis.
+
+Versi yang telah didistribusikan sebelumnya, termasuk npm v1.1.1, tetap mengikuti izin MIT saat dirilis. Komponen, standar, dan materi referensi pihak ketiga tetap mengikuti ketentuan masing-masing; lihat [Pemberitahuan pihak ketiga](THIRD_PARTY_NOTICES.md). Perubahan ini tidak membatasi implementasi yang dikembangkan secara independen.
 
 ## Dashboard developer (MVP)
 

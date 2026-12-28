@@ -37,6 +37,7 @@ ${wf.steps.map((s) => `  ${s.stepNumber}. ${s.method} ${s.endpointPath} (${s.fhi
 
   const body = `# @ignitrondev/mcp-satusehat — Full Reference Catalog (v${version})
 
+License: PolyForm Shield 1.0.0 (IgnitronDev-owned material; third-party rights retained). Prior MIT releases unchanged.
 Source: ${origin}/
 Remote MCP: ${origin}/mcp
 GitHub: https://github.com/ignitrondev/mcp-satusehat

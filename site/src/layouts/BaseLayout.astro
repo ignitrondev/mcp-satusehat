@@ -12,7 +12,7 @@ interface Props {
 const {
   lang = 'en',
   title = 'SATUSEHAT MCP | Up-to-date FHIR R4 specs for AI agents',
-  description = 'Open-source Model Context Protocol (MCP) server for SATUSEHAT FHIR R4: 61 API targets, 48 integration guides, terminology lookup, payload validator, and local sandbox tools.',
+  description = 'Source-available Model Context Protocol (MCP) server for SATUSEHAT FHIR R4: 61 API targets, 48 integration guides, terminology lookup, payload validator, and local sandbox tools.',
 } = Astro.props;
 
 const siteOrigin = (Astro.site?.toString() ?? 'https://satusehat-mcp.ignitrondev.space/').replace(/\/$/, '');
@@ -34,7 +34,7 @@ const faqItems =
     ? [
         {
           q: 'Apa itu @ignitrondev/mcp-satusehat?',
-          a: '@ignitrondev/mcp-satusehat adalah server Model Context Protocol (MCP) open-source tidak resmi buatan IgnitronDev untuk platform SATUSEHAT FHIR R4 Kemenkes RI, berisi 61 target API FHIR R4, 48 panduan integrasi klinis, terminologi LOINC/ICD-10/KFA, validator payload real-time, dan tools sandbox lokal.',
+          a: '@ignitrondev/mcp-satusehat adalah server Model Context Protocol (MCP) source-available tidak resmi buatan IgnitronDev untuk platform SATUSEHAT FHIR R4 Kemenkes RI, berisi 61 target API FHIR R4, 48 panduan integrasi klinis, terminologi LOINC/ICD-10/KFA, validator payload real-time, dan tools sandbox lokal.',
         },
         {
           q: 'Bagaimana cara memasang SATUSEHAT MCP di Claude Code, Cursor, atau VS Code?',
@@ -42,13 +42,13 @@ const faqItems =
         },
         {
           q: 'Apakah aman untuk data pasien (NIK/PHI) dan apakah resmi dari Kemenkes?',
-          a: 'Ini proyek komunitas open-source (MIT) oleh IgnitronDev dan tidak berafiliasi dengan Kementerian Kesehatan RI / DTO Kemenkes. Endpoint remote /mcp bersifat 100% stateless khusus dokumentasi dan validator (nol penyimpanan PHI), sedangkan akses API live hanya berjalan lokal di mesin Anda dan write ke production diblokir permanen di kode.',
+          a: 'Ini proyek source-available berlisensi PolyForm Shield 1.0.0 oleh IgnitronDev dan tidak berafiliasi dengan Kementerian Kesehatan RI / DTO Kemenkes. Endpoint remote /mcp bersifat 100% stateless khusus dokumentasi dan validator (nol penyimpanan PHI), sedangkan akses API live hanya berjalan lokal di mesin Anda dan write ke production diblokir permanen di kode.',
         },
       ]
     : [
         {
           q: 'What is @ignitrondev/mcp-satusehat?',
-          a: '@ignitrondev/mcp-satusehat is an unofficial open-source Model Context Protocol (MCP) server by IgnitronDev for Indonesia\'s SATUSEHAT FHIR R4 platform, providing 61 FHIR R4 API targets, 48 Kemenkes clinical integration guides, LOINC/ICD-10/KFA terminologies, a real-time payload validator, and local sandbox tools.',
+          a: '@ignitrondev/mcp-satusehat is an unofficial source-available Model Context Protocol (MCP) server by IgnitronDev for Indonesia\'s SATUSEHAT FHIR R4 platform, providing 61 FHIR R4 API targets, 48 Kemenkes clinical integration guides, LOINC/ICD-10/KFA terminologies, a real-time payload validator, and local sandbox tools.',
         },
         {
           q: 'How do I connect SATUSEHAT MCP to Claude Code, Cursor, or VS Code?',
@@ -56,7 +56,7 @@ const faqItems =
         },
         {
           q: 'Is SATUSEHAT MCP safe for patient PHI and affiliated with Kemenkes RI?',
-          a: 'It is an independent MIT-licensed community project by IgnitronDev and is not affiliated with Kementerian Kesehatan RI / DTO Kemenkes. The public remote /mcp endpoint is strictly stateless offline reference & validation (zero PHI stored), live API lookups run only locally over stdio, and production writes are permanently blocked in code.',
+          a: 'It is an independent source-available project licensed under PolyForm Shield 1.0.0 by IgnitronDev and is not affiliated with Kementerian Kesehatan RI / DTO Kemenkes. The public remote /mcp endpoint is strictly stateless offline reference & validation (zero PHI stored), live API lookups run only locally over stdio, and production writes are permanently blocked in code.',
         },
       ];
 
@@ -101,7 +101,7 @@ const jsonLd = path.startsWith('/docs/') ? {
       operatingSystem: 'Cross-platform (Linux, macOS, Windows)',
       programmingLanguage: 'TypeScript',
       runtimePlatform: 'Node.js, Bun, Cloudflare Workers',
-      license: 'https://opensource.org/licenses/MIT',
+      license: 'https://polyformproject.org/licenses/shield/1.0.0',
       isAccessibleForFree: true,
       offers: {
         '@type': 'Offer',
