@@ -166,6 +166,7 @@ export const COPY: Record<Locale, SiteCopy> = {
         satusehat_list_endpoints: 'Search 204 endpoint entries by collection, method or query parameter',
         satusehat_get_resource_spec: 'Local checks, sources and JSON examples for 61 targets',
         satusehat_get_terminology: 'LOINC, SNOMED-CT, ICD-10/9-CM, DICOM, vaccines, and Kemkes URIs',
+        satusehat_diagnose_response: 'Diagnose HTTP errors, empty FHIR searches, and Bundle entry failures',
         satusehat_validate_payload: 'Validate FHIR R4 JSON (UTC +00:00, context/patient fields, Bundle)',
         satusehat_get_simrs_blueprint: 'Generic SIMRS table mapping and Transactional Outbox pattern',
         satusehat_check_config: 'Check active environment and OAuth2 credential readiness safely',
@@ -186,10 +187,10 @@ export const COPY: Record<Locale, SiteCopy> = {
         claude: 'Connect directly to the stateless remote HTTP MCP endpoint in one command.',
         cursor: 'Save in .cursor/mcp.json (project) or ~/.cursor/mcp.json (global).',
         vscode: 'Save in .vscode/mcp.json to enable MCP tools in VS Code Copilot Agent mode.',
-        bun: 'Runs locally via bunx with all 13 tools. Leave env empty for offline mode.',
-        npx: 'Runs locally via Node.js (>= 22.12) with all 13 tools. Leave env empty for offline mode.',
+        bun: 'Runs locally via bunx with all 14 tools. Leave env empty for offline mode.',
+        npx: 'Runs locally via Node.js (>= 22.12) with all 14 tools. Leave env empty for offline mode.',
         remote:
-          'Streamable HTTP endpoint for clients supporting remote MCP URLs (6 offline tools, synthetic data only).',
+          'Streamable HTTP endpoint for clients supporting remote MCP URLs (7 offline tools, synthetic data only).',
       },
     },
     validatorSection: {
@@ -284,6 +285,7 @@ export const COPY: Record<Locale, SiteCopy> = {
         satusehat_list_endpoints: 'Cari 204 entri endpoint menurut koleksi, method atau parameter',
         satusehat_get_resource_spec: 'Aturan lokal, sumber, dan contoh JSON untuk 61 target',
         satusehat_get_terminology: 'Lookup LOINC, SNOMED-CT, ICD-10/9-CM, DICOM, vaksin, dan URI Kemkes',
+        satusehat_diagnose_response: 'Diagnosis error HTTP, hasil lookup kosong, dan kegagalan entri Bundle',
         satusehat_validate_payload: 'Validasi JSON FHIR R4 (UTC +00:00, field context/patient, Bundle)',
         satusehat_get_simrs_blueprint: 'Blueprint tabel SIMRS generik dan pola Transactional Outbox',
         satusehat_check_config: 'Cek environment aktif dan kesiapan kredensial OAuth2 secara aman',
@@ -304,10 +306,10 @@ export const COPY: Record<Locale, SiteCopy> = {
         claude: 'Hubungkan langsung ke remote endpoint HTTP stateless dalam satu perintah.',
         cursor: 'Simpan di .cursor/mcp.json (proyek) atau ~/.cursor/mcp.json (global).',
         vscode: 'Simpan di .vscode/mcp.json untuk mengaktifkan MCP di VS Code Copilot Agent.',
-        bun: 'Jalan lokal via bunx dengan 13 tools lengkap. Kosongkan env untuk mode offline.',
-        npx: 'Jalan lokal via Node.js (>= 22.12) dengan 13 tools lengkap. Kosongkan env untuk mode offline.',
+        bun: 'Jalan lokal via bunx dengan 14 tools lengkap. Kosongkan env untuk mode offline.',
+        npx: 'Jalan lokal via Node.js (>= 22.12) dengan 14 tools lengkap. Kosongkan env untuk mode offline.',
         remote:
-          'Endpoint Streamable HTTP untuk client yang mendukung remote MCP URL (6 tools offline, khusus data dummy).',
+          'Endpoint Streamable HTTP untuk client yang mendukung remote MCP URL (7 tools offline, khusus data dummy).',
       },
     },
     validatorSection: {

@@ -43,9 +43,9 @@ describe('Worker and local MCP', () => {
     expect(await protocol.ping()).toEqual({});
     const remoteTools = (await protocol.listTools()).tools;
     const localTools = (await local.listTools()).tools;
-    expect(localTools).toHaveLength(13);
+    expect(localTools).toHaveLength(14);
     expect((await local.listResources()).resources).toHaveLength(4);
-    expect(remoteTools).toHaveLength(6);
+    expect(remoteTools).toHaveLength(7);
     for (const tool of localTools) {
       expect(tool.description?.trim()).toBeTruthy();
       const writes = tool.name === 'satusehat_sandbox_write';
@@ -82,6 +82,9 @@ describe('Worker and local MCP', () => {
         expect(result.isError).toBeFalsy();
         return JSON.parse((result.content as { text: string }[])[0]!.text);
       };
+      expect(await request('diagnose_response', {
+        http_status: 200, response_json: '{"resourceType":"Bundle","type":"searchset","total":0}',
+      })).toMatchObject({ category: 'no_match' });
       expect((await request('get_workflow', { collection: '49' })).id).toBe('birth_registration');
       expect((await request('get_resource_spec', { resource_type: 'task' })).sources.kemkes.fieldPaths).toContain('intent');
       expect((await request('list_endpoints', { method: 'PATCH', limit: 2 })).endpoints).toHaveLength(2);

@@ -4,6 +4,7 @@ import { listResourceSummaries, listSupportedResourceTypes, SATUSEHAT_RESOURCES 
 import { RECOMMENDED_OUTBOX_ARCHITECTURE, SIMRS_INTEGRATION_BLUEPRINTS } from '../knowledge/simrsBlueprint.js';
 import { searchTerminologies } from '../knowledge/terminologies.js';
 import { listWorkflowSummaries, SATUSEHAT_WORKFLOWS } from '../knowledge/workflows.js';
+import { diagnoseSatusehatResponse } from '../services/responseDiagnosis.js';
 import { validateSatusehatPayload } from '../services/payloadValidator.js';
 import type { SatusehatEnvConfig, WorkflowId } from '../types/satusehat.js';
 
@@ -162,6 +163,28 @@ export const OFFLINE_TOOLS = [
       } catch {
         return errorResult('JSON tidak valid.');
       }
+    },
+  ),
+
+  offlineTool(
+    'satusehat_diagnose_response',
+    'Diagnosis respons SATUSEHAT secara offline dari status HTTP atau respons JSON yang sudah disanitasi. Bedakan kegagalan autentikasi, lookup tanpa hasil, OperationOutcome, dan kegagalan per entri Bundle. Hasil berisi kategori, ringkasan dan langkah cek. Gunakan contoh sintetis di endpoint publik. Jangan sertakan kredensial, NIK, atau data pasien.',
+    {
+      http_status: z.number().int().min(100).max(599).optional().describe('Status HTTP seperti 200, 401, 404, atau 422.'),
+      response_json: z.string().max(262144).optional().describe('Respons JSON yang sudah disanitasi dan bebas data pasien, maksimal 262144 karakter.'),
+    },
+    ({ http_status, response_json }) => {
+      if (http_status === undefined && response_json === undefined) return errorResult('Berikan status HTTP atau respons JSON.');
+      let response: unknown;
+      if (response_json !== undefined) {
+        try {
+          response = JSON.parse(response_json);
+        } catch {
+          return errorResult('Respons JSON tidak valid.');
+        }
+        if (!response || typeof response !== 'object' || Array.isArray(response)) return errorResult('Respons JSON harus berupa objek.');
+      }
+      return jsonResult(diagnoseSatusehatResponse(http_status, response));
     },
   ),
 

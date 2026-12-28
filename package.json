@@ -1,6 +1,6 @@
 {
   "name": "@ignitrondev/mcp-satusehat",
-  "version": "2.0.0",
+  "version": "2.1.0",
   "description": "Unofficial SATUSEHAT MCP server for clinical and administrative workflows, FHIR and custom JSON checks, Postman references and optional sandbox tools.",
   "license": "SEE LICENSE IN LICENSE",
   "author": "IgnitronDev",

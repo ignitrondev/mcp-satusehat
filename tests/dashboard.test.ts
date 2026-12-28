@@ -15,7 +15,7 @@ describe('developer dashboard requires a real OAuth session', () => {
     expect(await (await request('/id/')).text()).toBe('public asset');
     expect((await request('/health')).status).toBe(200);
     const tools=await request('/mcp',{method:'POST',body:JSON.stringify({jsonrpc:'2.0',id:1,method:'tools/list'})});
-    expect((await tools.json() as {result:{tools:unknown[]}}).result.tools).toHaveLength(6);
+    expect((await tools.json() as {result:{tools:unknown[]}}).result.tools).toHaveLength(7);
   });
   it('fails closed if auth is unconfigured or a visitor is signed out', async()=>{
     expect((await request('/dashboard/')).headers.get('Location')).toBe('/login/');

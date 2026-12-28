@@ -64,7 +64,7 @@ claude mcp add -t http satusehat https://satusehat-mcp.ignitrondev.space/mcp
 }
 ```
 
-Credentials are optional. Without `SATUSEHAT_CLIENT_ID` and `SATUSEHAT_CLIENT_SECRET`, all 6 offline knowledge and validation tools work out of the box. Write operations (`satusehat_sandbox_write`) are permanently blocked when `SATUSEHAT_ENV=production`.
+Credentials are optional. Without `SATUSEHAT_CLIENT_ID` and `SATUSEHAT_CLIENT_SECRET`, all 7 offline knowledge and validation tools work out of the box. Write operations (`satusehat_sandbox_write`) are permanently blocked when `SATUSEHAT_ENV=production`.
 
 ## Tools
 
@@ -74,6 +74,7 @@ Credentials are optional. Without `SATUSEHAT_CLIENT_ID` and `SATUSEHAT_CLIENT_SE
 | `satusehat_list_endpoints` | Offline | Search 204 entries by collection, method, category or query key |
 | `satusehat_get_resource_spec` | Offline | Local rules, sources and synthetic examples for 61 targets |
 | `satusehat_get_terminology` | Offline | LOINC, SNOMED-CT, ICD-10/9-CM, DICOM, vaccines, and Kemkes system URIs |
+| `satusehat_diagnose_response` | Offline | Diagnose HTTP errors, empty FHIR search results, and per-entry Bundle failures from a sanitized response |
 | `satusehat_validate_payload` | Offline | Validate FHIR R4 JSON (`UTC +00:00`, `context` vs `encounter`, `patient` vs `subject`, `Bundle`) |
 | `satusehat_get_simrs_blueprint` | Offline | Generic SIMRS schema mapping and Transactional Outbox pattern |
 | `satusehat_check_config` | Local | Inspect active environment and credential readiness without leaking secrets |
@@ -83,6 +84,16 @@ Credentials are optional. Without `SATUSEHAT_CLIENT_ID` and `SATUSEHAT_CLIENT_SE
 | `satusehat_kfa_detail` | Live | Fetch full product detail for a single KFA code |
 | `satusehat_consent_get` | Live | Check patient General Consent status (`OPTIN`/`OPTOUT`) |
 | `satusehat_sandbox_write` | Sandbox | Test `POST`/`PUT` in staging/dev (requires `SATUSEHAT_ALLOW_SANDBOX_WRITE=true`) |
+
+## Diagnose SATUSEHAT responses
+
+Call `satusehat_diagnose_response` with an HTTP status or sanitized JSON response. These example arguments represent a successful lookup with no matches.
+
+```json
+{"http_status":200,"response_json":"{\"resourceType\":\"Bundle\",\"type\":\"searchset\",\"total\":0}"}
+```
+
+The tool returns `no_match` and suggests checking the environment, identifier system, and filters. It checks the status of each Bundle entry and excludes server messages, URLs, and payloads from its output.
 
 ## Validation scope and privacy
 

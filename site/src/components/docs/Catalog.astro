@@ -12,8 +12,8 @@ const resources = Object.values(SATUSEHAT_RESOURCES).sort((a,b) => a.resourceTyp
 ---
 <section id="tools">
   <h2>{id ? 'Tool MCP' : 'MCP tools'} ({TOOLS.length})</h2>
-  <p>{id ? 'Remote HTTP menyediakan enam tool referensi dan validasi. Server lokal melalui stdio juga menyediakan tool konfigurasi dan akses API sesuai kredensial.' :
-    'Remote HTTP exposes six reference and validation tools. Local stdio also includes configuration checks and credentialed API tools.'}</p>
+  <p>{id ? 'Remote HTTP menyediakan tujuh tool referensi, validasi, dan diagnosis. Server lokal melalui stdio juga menyediakan tool konfigurasi dan akses API sesuai kredensial.' :
+    'Remote HTTP exposes seven reference, validation, and diagnostic tools. Local stdio also includes configuration checks and credentialed API tools.'}</p>
   <div class="divide-y rounded-xl border">
     {TOOLS.map(tool => <details id={tool.name} class="px-4 py-3">
       <summary class="font-mono text-sm">{tool.name}</summary>

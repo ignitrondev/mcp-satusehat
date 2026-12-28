@@ -3,7 +3,7 @@
   "name": "@ignitrondev/mcp-satusehat",
   "title": "SATUSEHAT MCP Server",
   "description": "Unofficial source-available Model Context Protocol (MCP) server for Indonesia's SATUSEHAT FHIR R4 platform: 61 API targets, 48 Kemenkes clinical integration guides, LOINC/ICD-10/KFA terminologies, payload validator, and local sandbox tools.",
-  "version": "2.0.0",
+  "version": "2.1.0",
   "vendor": "IgnitronDev",
   "license": "PolyForm Shield License 1.0.0",
   "homepage": "https://satusehat-mcp.ignitrondev.space",
@@ -25,7 +25,7 @@
       "type": "stdio",
       "command": "bunx",
       "args": ["@ignitrondev/mcp-satusehat"],
-      "scope": "full-13-tools-including-local-sandbox-and-kfa"
+      "scope": "full-14-tools-including-local-sandbox-and-kfa"
     }
   ],
   "documentation": {

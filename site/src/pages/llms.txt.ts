@@ -59,7 +59,7 @@ claude mcp add --transport http satusehat ${origin}/mcp
 }
 \`\`\`
 
-### Local stdio (Bun or Node.js >= 22.12, Full 13 Tools incl. Live Sandbox & KFA v2)
+### Local stdio (Bun or Node.js >= 22.12, Full 14 Tools incl. Live Sandbox & KFA v2)
 \`\`\`json
 {
   "mcpServers": {

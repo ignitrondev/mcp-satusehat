@@ -64,7 +64,7 @@ claude mcp add -t http satusehat https://satusehat-mcp.ignitrondev.space/mcp
 }
 ```
 
-Kredensial bersifat opsional. Tanpa `SATUSEHAT_CLIENT_ID` dan `SATUSEHAT_CLIENT_SECRET`, seluruh 6 tools offline tetap berjalan normal. Operasi tulis (`satusehat_sandbox_write`) diblokir permanen saat `SATUSEHAT_ENV=production`.
+Kredensial bersifat opsional. Tanpa `SATUSEHAT_CLIENT_ID` dan `SATUSEHAT_CLIENT_SECRET`, seluruh 7 tools offline tetap berjalan normal. Operasi tulis (`satusehat_sandbox_write`) diblokir permanen saat `SATUSEHAT_ENV=production`.
 
 ## Daftar Tools
 
@@ -74,6 +74,7 @@ Kredensial bersifat opsional. Tanpa `SATUSEHAT_CLIENT_ID` dan `SATUSEHAT_CLIENT_
 | `satusehat_list_endpoints` | Offline | Cari 204 entri menurut koleksi, method, kategori atau parameter |
 | `satusehat_get_resource_spec` | Offline | Aturan lokal, sumber dan contoh sintetis untuk 61 target |
 | `satusehat_get_terminology` | Offline | Lookup LOINC, SNOMED-CT, ICD-10/9-CM, DICOM, vaksin, dan URI Kemkes |
+| `satusehat_diagnose_response` | Offline | Diagnosis error HTTP, hasil pencarian FHIR kosong, dan kegagalan per entri Bundle dari respons yang disanitasi |
 | `satusehat_validate_payload` | Offline | Validasi JSON FHIR R4 (`UTC +00:00`, `context` vs `encounter`, `patient` vs `subject`, `Bundle`) |
 | `satusehat_get_simrs_blueprint` | Offline | Blueprint pemetaan tabel SIMRS dan pola Transactional Outbox |
 | `satusehat_check_config` | Local | Cek environment aktif dan kesiapan kredensial tanpa membocorkan secret |
@@ -83,6 +84,16 @@ Kredensial bersifat opsional. Tanpa `SATUSEHAT_CLIENT_ID` dan `SATUSEHAT_CLIENT_
 | `satusehat_kfa_detail` | Live | Ambil detail lengkap satu kode KFA v2 |
 | `satusehat_consent_get` | Live | Cek status General Consent pasien (`OPTIN`/`OPTOUT`) |
 | `satusehat_sandbox_write` | Sandbox | Uji `POST`/`PUT` di staging/dev (butuh `SATUSEHAT_ALLOW_SANDBOX_WRITE=true`) |
+
+## Diagnosis respons SATUSEHAT
+
+Panggil `satusehat_diagnose_response` dengan status HTTP atau respons JSON yang sudah disanitasi. Contoh argumen untuk lookup yang berhasil tetapi tidak menemukan hasil.
+
+```json
+{"http_status":200,"response_json":"{\"resourceType\":\"Bundle\",\"type\":\"searchset\",\"total\":0}"}
+```
+
+Hasilnya berkategori `no_match` dan menyarankan pemeriksaan environment, jenis dan sistem identifier, serta filter. Tool memeriksa status per entri Bundle dan tidak menyalin pesan server, URL, atau payload ke hasilnya.
 
 ## Batas validator dan privasi
 

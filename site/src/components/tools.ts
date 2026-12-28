@@ -7,6 +7,7 @@ export const TOOLS: Array<{
   { name: 'satusehat_list_endpoints', transport: 'stdio + HTTP', mode: 'offline' },
   { name: 'satusehat_get_resource_spec', transport: 'stdio + HTTP', mode: 'offline' },
   { name: 'satusehat_get_terminology', transport: 'stdio + HTTP', mode: 'offline' },
+  { name: 'satusehat_diagnose_response', transport: 'stdio + HTTP', mode: 'offline' },
   { name: 'satusehat_validate_payload', transport: 'stdio + HTTP', mode: 'offline' },
   { name: 'satusehat_get_simrs_blueprint', transport: 'stdio + HTTP', mode: 'offline' },
   { name: 'satusehat_check_config', transport: 'stdio', mode: 'local' },
